@@ -1,8 +1,8 @@
 # Screen inventory
 | Screen | Key contents/actions | Checkpoint |
 |---|---|---|
-| Sign-in/access denied | enterprise SSO, safe errors, session expiry | CP-01 |
-| Access admin/audit | role/scope mappings, audit filters | CP-01 |
+| Sign-in/access denied | enterprise SSO via Next.js BFF (synthetic selector local/test only), safe errors, session expiry, sign-out | CP-01 |
+| Access admin/audit | roles/permissions/SoD view, role-assignment grant/revoke with scope and reason, audit search, integrity verification result | CP-01 |
 | Callback case list | ID, source/reference, program, market, status, assignment/outcome, due, filters, pagination | CP-02 |
 | Case detail | immutable context snapshot authorised, assignment versions & reason, timeline, cancellation; attempts/evidence/review tabs progressively | CP-02 |
 | Program configuration | input/output schema, survey assignment, profile refs, status/version | CP-03 |

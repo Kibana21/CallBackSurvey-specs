@@ -45,6 +45,7 @@
       ]
     },
     "outcome": {
+      "description": "Case effective outcome (state-machines.md section 5); null = not determined. INCOMPLETE is a run status, not an outcome.",
       "oneOf": [
         {
           "type": "string",
@@ -52,8 +53,7 @@
             "PASS",
             "REVIEW",
             "ESCALATE",
-            "UNVERIFIABLE",
-            "INCOMPLETE"
+            "UNVERIFIABLE"
           ]
         },
         {

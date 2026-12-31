@@ -1,6 +1,6 @@
 # F011 — Call queue, scheduling and retry policy
 
-Status: Proposed | Checkpoint: CP-08 | Business requirement(s): BR-011,BR-010 | Dependencies: F003,F007,F008
+Status: Proposed | Checkpoint: CP-08 | Business requirement(s): BR-011,BR-010 | Dependencies: F003,F007,F008,F009,F010
 
 ## Objective
 

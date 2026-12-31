@@ -1,5 +1,7 @@
 # Personas and responsibilities
 
+Role codes, permissions, scopes and separation-of-duty rules: [access-control-model.md](../02-architecture/access-control-model.md).
+
 | Role | Key jobs | Boundaries |
 |---|---|---|
 | Integration client | Submit/read its own cases, receive outcomes | No other source's records or internal audit |

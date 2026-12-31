@@ -3,13 +3,17 @@
   "type": "object",
   "properties": {
     "survey_outcome": {
-      "type": "string",
+      "description": "Case effective outcome; null = not determined.",
+      "type": [
+        "string",
+        "null"
+      ],
       "enum": [
         "PASS",
         "REVIEW",
         "ESCALATE",
         "UNVERIFIABLE",
-        "INCOMPLETE"
+        null
       ]
     },
     "mandatory_questions_complete": {
@@ -26,10 +30,19 @@
     },
     "review_required": {
       "type": "boolean"
+    },
+    "survey_run_status": {
+      "type": "string",
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "UNVERIFIABLE"
+      ]
     }
   },
   "required": [
     "survey_outcome",
+    "survey_run_status",
     "mandatory_questions_complete",
     "identity_verified",
     "suspected_mis_selling",

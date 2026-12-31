@@ -1,6 +1,15 @@
 {
   "survey_code": "SYNTH_ILP_VERIFICATION",
   "version": 1,
+  "metadata": {
+    "title": "Synthetic ILP verification (illustrative)",
+    "product": "ILP",
+    "channel": "NFTF",
+    "tags": [
+      "synthetic"
+    ],
+    "focus": "Illustrative only: confirm identity gate and unprompted premium recall."
+  },
   "start_state": "greeting",
   "variable_access": {
     "customer_name": "POST_VERIFICATION",

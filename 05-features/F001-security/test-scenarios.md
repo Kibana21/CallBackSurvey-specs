@@ -1,13 +1,30 @@
 # F001 — Test scenarios
 
-Use fixtures/fake provider unless explicitly authorised. Verify persisted state, emitted events/audit and negative permissions, not only UI output.
+Revision 0.2.0-proposed. These scenarios are planned and have not been executed. They use synthetic identities, fake dependencies and an isolated `_test` database. Each scenario verifies persisted state and audit rows, not only HTTP output, and records exact commands and observed results in the CP-01 acceptance record.
 
-| Test ID | Acceptance | Procedure / expected result |
-
-|---|---|---|
-| TC-F001-001 | AC-F001-001 | Authenticate synthetic dev identities, deny anonymous, wrong role/scope and service credential on staff route. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F001-002 | AC-F001-002 | Create mappings; prove denial, permitted action, change audit and independent evidence permission. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F001-003 | AC-F001-003 | Fresh migration and upgrade, test isolation, boot fail for prod dev-auth, secret sentinel not logged. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F001-004 | AC-F001-004 | Stop dependency; readiness fails gracefully; liveness remains meaningful; no connection string in response. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F001-005 | AC-F001-005 | Attempt mutation with app role; denial, permissioned query, evidence access event with safe reference. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F001-006 | AC-F001-006 | Exercise bad input/expired session/unauthorised navigation; verify no raw exception and consistent error IDs. Capture observed outputs + DB/audit evidence where relevant. |
+| Test ID | Acceptance | Layer | Procedure | Expected result / evidence |
+|---|---|---|---|---|
+| TC-F001-001 | AC-F001-001 | API integration (parametrised) | Enumerate StaffOIDC operations from `openapi.yaml`. For each, call with: no header; expired token; wrong signature; wrong issuer; wrong audience. | All 401 `AUTH_REQUIRED`; no resource fields in the body. Evidence: parametrised test report. |
+| TC-F001-002 | AC-F001-002 | API integration | For each CP-01 operation with `x-permissions`, pick a seeded role lacking the permission and call it. | 403 `PERMISSION_DENIED`; `SELECT count(*)` of `access.denied` rows increments by 1 per call. |
+| TC-F001-003 | AC-F001-003 | Unit (policy engine) | A decision-table test with scope fixtures: market SG vs MY; program in/out; source in/out; null lists; missing resource attribute; other organisation. Plus one HTTP lookup of an out-of-scope role assignment. | Expected ALLOW/DENY in 100% of rows; HTTP 404. |
+| TC-F001-004 | AC-F001-004 | API integration | Issue synthetic client-credentials tokens (mapped and unmapped source) and call every CP-01 staff operation. | 403 `CREDENTIAL_TYPE_NOT_PERMITTED` / 401 `AUTH_REQUIRED`. |
+| TC-F001-005 | AC-F001-005 | Unit (generated) | Parse the matrix table from `access-control-model.md` §5 (or its machine-readable seed fixture generated from it) and compare it with the seeded `role_permissions`. | 259/259 cells equal; a deliberate fixture mutation makes the test fail (mutation check). |
+| TC-F001-006 | AC-F001-006 | API contract | Call `/api/v1/me` for 3 fixture principals (single role; two roles with different scopes; group-derived role). | Schema-valid `Principal`; effective permissions equal the expected sets; no email or token fields. |
+| TC-F001-007 | AC-F001-007 | API integration | Run the four role-assignment scenarios (a)–(d), counting rows before and after. | 201 / 403 / 409 / 409 with the expected codes; audit actions as specified; zero rows created in (b)–(d). |
+| TC-F001-008 | AC-F001-008 | API integration | Revoke an assignment; immediately call an operation that needs it; revoke again; revoke with a stale version. | 200 then 403; 409 `ALREADY_REVOKED`; 409 `VERSION_CONFLICT`; row retained. |
+| TC-F001-009 | AC-F001-009 | Migration (CI, ephemeral Postgres) | `uv run alembic upgrade head`; `uv run alembic check`; query `information_schema.role_table_grants` for the application role. | Exit 0, exit 0; the grant set equals the expected list exactly. |
+| TC-F001-010 | AC-F001-010 | Test-harness guard | Run the pytest session with a DSN whose database is named `callbacksurvey` (no `_test` suffix), using a statement-logging fixture. | Session aborts; zero statements logged against that DSN. |
+| TC-F001-011 | AC-F001-011 | Process boot | Start the API and the BFF with `APP_ENV=production` plus each misconfiguration (synthetic auth on; synthetic issuer trusted; secret missing). | Non-zero exit; port not bound; stderr contains `CONFIG_INVALID` and no secret value. |
+| TC-F001-012 | AC-F001-012 | Suite-wide scan | Configure sentinel `SENTINEL-7f3c` as a secret and as a synthetic email claim; run the full suite while capturing logs, responses and audit details; grep. | Sentinel count 0. |
+| TC-F001-013 | AC-F001-013 | Integration (container control) | Stop the Postgres container; poll live/ready; restart; poll again. Scan the bodies. | live 200; ready 503 ≤ 2 s; ready 200 ≤ 10 s after restore; no host/port/DSN. |
+| TC-F001-014 | AC-F001-014 | API integration | Send a valid, an invalid and a missing correlation ID to a success path, an error path and an audited path. | The same ID appears in the header, the log JSON, the problem body and the audit row. |
+| TC-F001-015 | AC-F001-015 | DB integration | As the app role, execute UPDATE, DELETE and TRUNCATE on `audit_events`; as the owner role, execute UPDATE and DELETE. | SQLSTATE 42501 ×3; trigger exception ×2; row hash unchanged. |
+| TC-F001-016 | AC-F001-016 | DB integration + concurrency | Fire 1,000 appends from 50 asyncio tasks across separate connections; verify; record p50/p95 append latency. Then apply 3 tamper operations through a privileged fixture role that bypasses the trigger in a dedicated test schema, and verify after each. | Contiguous sequences, VALID; BROKEN at the expected sequence with HASH_MISMATCH / SEQUENCE_GAP / PREV_HASH_MISMATCH; measured latency recorded. |
+| TC-F001-017 | AC-F001-017 | API integration + fault injection | Audit search as AUDITOR; as PLATFORM_ADMIN; as AUDITOR with the audit insert forced to fail. | 200 with the `audit.queried` row committed first; 403; 503 with no results. |
+| TC-F001-018 | AC-F001-018 | API integration | Send malformed JSON, `text/plain`, invalid fields and an unknown path, and inject a handler exception. | 400 / 415 / 422 / 404 / 500 with the expected codes; body scan finds no stack trace, SQL or paths. |
+| TC-F001-019 | AC-F001-019 | API integration | Seed 250 events; page with `limit=25` while inserting 20 events concurrently; also `limit=0` and `limit=101`. Repeat for role assignments. | 0 duplicates, 0 omissions; 422 ×2. |
+| TC-F001-020 | AC-F001-020 | API integration (fake clock) | Set the limit to 5/min; send 6 requests; advance the clock by `Retry-After`; send again. | The 6th request is 429 with `Retry-After` ≥ 1; the next request succeeds. |
+| TC-F001-021 | AC-F001-021 | Playwright E2E | Run four flows: deep link → sign-in → return; forbidden page; idle/absolute timeout (fake clock or a short test timeout); sign-out then back. Inspect cookies, storage and headers. | All flows pass; cookie attributes as specified; no token in browser-accessible storage; `no-store` header present. |
+| TC-F001-022 | AC-F001-022 | Playwright / BFF integration | Send a POST to a BFF mutation route without the CSRF token, and with `Origin: https://evil.example.invalid`. | 403 ×2; the backend mock records 0 calls. |
+| TC-F001-023 | AC-F001-023 | Playwright + axe-core | Keyboard-traverse the five pages; run the axe scan. | All controls reachable with visible focus; serious/critical = 0. |
+| TC-F001-024 | AC-F001-024 | CI | Run the CI pipeline on both repositories. | All listed commands exit 0; logs attached. |

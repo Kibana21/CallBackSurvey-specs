@@ -1,6 +1,6 @@
 # ADR-007 — Provider adapters
 
-Status: Proposed — owner acceptance pending. Needed by CP-05.
+Status: Proposed — owner acceptance pending; informed by SPIKE-01 results. Needed by CP-05.
 
 ## Context
 Reuse existing demo and maintain provider neutrality.

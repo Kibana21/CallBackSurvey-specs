@@ -1,3 +1,6 @@
+> **SUPERSEDED — HISTORICAL REFERENCE ONLY (v0.2.0-proposed, 31 Dec 2026).**
+> This root-level copy of the prototype requirements is **not** a current requirement and does not serve as the production baseline. The authoritative baseline is the specification pack starting at [README.md](README.md). The preserved reference copy is `99-references/prototype/google-live-requirements.md`; prototype → baseline mapping is in `08-delivery/reviews/prototype-delta.md`. Implementation agents must not treat this file as requirements (AGENTS.md).
+
 # Requirements: AI Call-back Verification Voice Bot (GoogleLive prototype)
 
 Source: reverse-engineered from `GoogleLive/` (code, call scripts, question bank, saved calls from 24 Nov 2026).

@@ -4,15 +4,15 @@ Status: Proposed | Checkpoint: CP-03 | Business requirement(s): BR-004 | Depende
 
 ## Objective
 
-Assign a pinned survey/module composition from typed case facts; provide explainability.
+Select one approved, active survey version from typed case facts and pin it with resolved block/profile/rule hashes; provide explainability. Reusable blocks are composed at authoring time (F004), never per case at assignment (ADR-008).
 ## Scope and exclusions
-Risk profile can be supplied or configured in rule inputs; no inferred sensitive risk scoring by model. Module inclusion conditional and graph lint after composition.
+Risk profile can be supplied or configured in rule inputs; no inferred sensitive risk scoring by model. Conditional applicability (e.g. selected-client, replacement) executes inside the selected approved survey; every reachable variant is therefore staged and tested as part of that survey.
 ## Interfaces / UI
 Rule editor and simulator with sample typed case, applied rules and selected version.
 ## Functional requirements
 | ID | Statement |
 |---|---|
-| FR-ASN-001 | Define ordered, typed deterministic predicates over approved input variables; explicit precedence and default allowed only if approved; check overlap/unknown inputs. |
+| FR-ASN-001 | Define ordered, typed deterministic predicates over approved input variables that **select one approved, active survey version** (no runtime block composition); explicit precedence and default allowed only if approved; check overlap/unknown inputs. Conditional applicability executes inside the selected survey. |
 | FR-ASN-002 | Support explicit approved survey_code where program allows it; otherwise rule selection; no silently substituted unknown code. |
 | FR-ASN-003 | At assignment pin resolved program/survey/block/profile/rule IDs and hash; subsequent publishes do not change queued cases. Reassign only pre-attempt by authorised action, audit old/new. |
 ## Shared constraints

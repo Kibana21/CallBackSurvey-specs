@@ -1,17 +1,17 @@
 # Non-functional requirements
 
-All numeric targets below are **proposed POC/initial acceptance targets**, not measured results or production SLAs; refine with the owner and approved provider/network constraints.
+Revision 0.2.0-proposed. Acceptance mapping of NFRs is in 08-delivery/traceability-matrix.md (NFR section). All numeric targets below are **proposed POC/initial acceptance targets**, not measured results or production SLAs; refine with the owner and approved provider/network constraints.
 
 | ID | Requirement | Verification / initial target |
 |---|---|---|
-| NFR-SEC-001 | OIDC and server RBAC; service identities with source scopes; deny by default | Negative authentication/authorisation tests; source isolation |
+| NFR-SEC-001 | Enterprise OIDC via Next.js BFF with server-side sessions and protected cookies; server RBAC with organisation/market/program/source scopes; service identities with source scopes; deny by default; synthetic auth refused outside local/test | Negative authentication/authorisation tests; source isolation |
 | NFR-SEC-002 | TLS, encrypted DB/object storage, secret manager/no committed credentials | Config inspection, key rotation drill |
 | NFR-SEC-003 | Do not place PII/recordings/transcripts/raw prompts in generic logs/traces | Synthetic sentinel scan, masked UI fields, controlled downloads |
 | NFR-SEC-004 | State-dependent data access; no expected recall values before validation; untrusted prompt inputs | Adversarial tool/prompt and disclosure tests |
-| NFR-AUD-001 | Append-only business audit events; restricted access, correlation, tamper evidence | Mutation denial, verify chain/checkpoints, access event |
+| NFR-AUD-001 | Append-only audit events with SHA-256 hash chain, serialised per-chain sequence, verification and checkpoints (audit-integrity.md); restricted access, correlation; independent anchoring before production | DB mutation denial, tamper/verification detection, concurrency contiguity, access event; anchoring verified at CP-09 |
 | NFR-DATA-001 | Data minimisation and configurable retention/legal hold with approved deletion | Retention test with synthetic data; no production policy assumed |
 | NFR-DATA-002 | Model and storage region/processing approved before customer use | Recorded governance decision and regional config |
-| NFR-REL-001 | Persist state and outbox transactionally; at-least-once delivery and idempotent consumers | Kill worker between commit/publish; reconcile without duplicate case/call |
+| NFR-REL-001 | Persist state and PostgreSQL outbox transactionally; at-least-once relay (`FOR UPDATE SKIP LOCKED`) and idempotent consumers; no broker dependency until ADR-011 triggers | Kill worker between commit/publish; reconcile without duplicate case/call |
 | NFR-REL-002 | Distinguish missing/partial evidence, incomplete survey, provider and evaluation errors | Fault injection, no false PASS |
 | NFR-REL-003 | DB and object backup/restore; operational reconciliation | Restore drill; proposed RPO/RTO to be agreed |
 | NFR-PERF-001 | Initial 10 concurrent independent browser test calls | Controlled load test; verify no lost answers/cross-session leakage; quota check |

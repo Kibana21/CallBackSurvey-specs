@@ -11,6 +11,45 @@
       "type": "integer",
       "minimum": 1
     },
+    "metadata": {
+      "type": "object",
+      "description": "Survey metadata (prototype FR-S4). roleplay_tips are not survey fields; they belong to Test Lab scenarios (F012).",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "uniqueItems": true
+        },
+        "focus": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What the call must establish; authoring/review metadata, rendered to the model only through the prompt compiler when approved."
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
     "start_state": {
       "type": "string",
       "minLength": 1,

@@ -1,0 +1,66 @@
+# Audit records and hash-chain integrity
+
+**Status:** Proposed (v0.2.0). This resolves review finding CP00-020 and is recorded in ADR-014. Independent anchoring is a **production blocker** (OD-013). It is not required for CP-01 synthetic environments.
+
+## 1. Scope
+The audit log records security- and compliance-relevant actions: authentication outcomes visible to the backend, authorisation denials, access-control changes, audit reads and verifications, and, from later checkpoints, case transitions, configuration publication, evidence access and review decisions. The audit log is not an application log and not telemetry. Business domain events and the outbox are separate (`03-data/event-catalogue.md`).
+
+## 2. Record structure (`audit_events`)
+| Field | Rule |
+|---|---|
+| audit_event_id | UUID |
+| organisation_id | Single configured organisation (ADR-013) |
+| chain_id | Chain identifier. Initially one chain per organisation (`org:<organisation_code>`). |
+| sequence | bigint, starts at 1, contiguous per chain; UNIQUE(chain_id, sequence) |
+| occurred_at / recorded_at | timestamptz UTC; `recorded_at` set by the database at insert |
+| actor_type / actor_ref | STAFF / SOURCE / SYSTEM / ANONYMOUS; opaque internal reference, never a name or email |
+| action | Dotted code from the action catalogue (§7) |
+| entity_type / entity_ref | Opaque references only |
+| outcome | SUCCEEDED / DENIED / FAILED |
+| correlation_id | Request correlation ID |
+| details | JSONB validated against a per-action schema; minimal; **no PII, secrets, tokens, transcript or context values**; before/after recorded as references or field names, not values, for sensitive data |
+| hash_version | Integer; initial value 1 |
+| prev_hash | Hash of the previous record in the chain; genesis = 64 × "0" |
+| hash | SHA-256 (lowercase hex) over the RFC 8785 (JCS) canonical JSON of all fields above except `hash` and `recorded_at` |
+
+## 3. Append-only enforcement
+- Migrations run under a **migration owner role**. The application connects as a separate **application role**.
+- The application role is granted `INSERT, SELECT` on `audit_events` and `SELECT, UPDATE` on `audit_chain_heads`. It has **no** `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`.
+- Defence in depth: a `BEFORE UPDATE OR DELETE` trigger on `audit_events` raises an exception for every role. Only an explicit, audited retention procedure (OD-008) may disable it.
+- No API route mutates or deletes audit records.
+
+## 4. Writing and concurrency
+- `audit_chain_heads(chain_id PK, last_sequence, last_hash, row_version)` holds the chain tip.
+- Writes that accompany a business change occur **in the same transaction** as that change. The writer runs `SELECT … FOR UPDATE` on the chain head as the **last** step before commit, computes `sequence = last_sequence + 1` and `hash`, inserts the event and updates the head. If the audit write fails, the business change rolls back (fail closed).
+- Writes without a business change (access denials, audit reads, verifications) use their own short transaction.
+- Locking the chain head last keeps the lock hold short and avoids lock-order deadlocks.
+- Read-access audit (e.g. `audit.queried`, later evidence access) is written **before** the data is returned. If that write fails, the request returns `503 DEPENDENCY_UNAVAILABLE` and no data.
+- **Throughput:** a single chain serialises audit appends. CP-01 must measure append latency under 50 concurrent writers (AC-F001-014). If measured contention breaches the NFR-PERF-003 budget, chains may be partitioned (e.g. per entity family) through an ADR-014 amendment. Verification is then per chain, plus checkpoints that cover all chain heads.
+
+## 5. Verification
+- The verifier recomputes every hash in a requested range. It checks contiguous sequences, `prev_hash` linkage, and that the last record matches `audit_chain_heads`. It reports the **first** failing sequence and the reason: `HASH_MISMATCH`, `SEQUENCE_GAP`, `PREV_HASH_MISMATCH`, `HEAD_MISMATCH` or `CHECKPOINT_MISMATCH`.
+- It is available through `POST /api/v1/audit-integrity/verifications` (permission `audit.verify`, bounded range) and a CLI command for operators. Each verification writes an `audit.verified` event.
+- Scheduled verification is introduced with the worker process (CP-02 or later). The scheduling interval is an owner decision.
+
+## 6. Checkpoints and independent anchoring
+- `audit_checkpoints(chain_id, sequence, hash, created_at, anchor_state, anchor_ref)` records the chain tip periodically (proposed: every 1,000 events or 15 minutes, whichever comes first; owner to confirm).
+- **CP-01 (synthetic):** checkpoints are stored locally with `anchor_state = NOT_ANCHORED`. Verification compares the chain against them.
+- **Before production (blocker):** each checkpoint must be **independently anchored**, outside the trust boundary of the database and application write path. This means the checkpoint is signed with a KMS-held key that the application database role cannot use for anything else, **and** the signed checkpoint is written to an independent write-once store (e.g. an object-lock/WORM bucket in a separate account or project) or to an RFC 3161 timestamping service. Verification must then detect truncation or wholesale rewrite by a database superuser back to the last anchor.
+- **Residual risk:** events after the last anchor can be rewritten undetectably by someone with superuser access. The anchoring interval bounds this exposure, and the owner approves it (OD-013).
+- This design gives tamper **evidence**. It does not make storage immutable.
+
+## 7. CP-01 action catalogue
+| Action | When |
+|---|---|
+| auth.token_rejected | Backend rejects a presented token (invalid, expired, wrong audience). Rate-limited sampling permitted. |
+| access.denied | An authenticated principal is refused (403, or a 404 caused by scope) |
+| access.role_assignment.created / .revoked | Role assignment change, with role, scope and reason reference |
+| access.sod_violation_rejected | Assignment rejected by an SoD rule |
+| audit.queried | Audit search executed (filters recorded, results not) |
+| audit.verified | Integrity verification executed, with result |
+| system.config_rejected | Boot refused due to invalid configuration (written to stderr if the DB is unavailable) |
+
+The BFF records sign-in and sign-out outcomes as **telemetry**, not audit, because the backend cannot verify them. Moving sign-in audit to the backend is a decision for OD-001.
+
+## 8. Retention
+Audit details contain no PII, which allows longer retention than evidence. Deleting audit records conflicts with hash-chain verification. Any approved retention action must operate on whole chain segments that precede an anchored checkpoint, and must record a deletion checkpoint. The detailed policy is part of OD-008.

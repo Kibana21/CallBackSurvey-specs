@@ -1,24 +1,102 @@
 # Authoritative state machines
-State changes occur only via domain commands with permissions, optimistic version/lock and event/audit. State names below are canonical for target contracts; no conflation of outcome with lifecycle.
+Revision 0.2.0-proposed. State changes occur only through domain commands with permission checks, optimistic `row_version` (compare-and-set) or locks, and an event/audit record in the same transaction. Six dimensions are **kept separate** and must never be conflated:
 
-## Case lifecycle
-- PENDING_ASSIGNMENT -> READY (approved assignment) or CANCELLED (authorised before dial).
-- READY -> SCHEDULED (due job) or IN_PROGRESS (authorised manual/browser attempt) or CANCELLED.
-- SCHEDULED -> IN_PROGRESS (attempt claim) or READY (schedule withdrawn) or CANCELLED only after ensuring no live claim.
-- IN_PROGRESS -> READY (attempt ended, retry eligible); PENDING_EVALUATION (survey/evidence to evaluate); PENDING_REVIEW (unverifiable/contact policy or irrecoverable issue); cancellation request during active call recorded separately, end/reconcile first.
-- PENDING_EVALUATION -> PENDING_REVIEW (default pilot even on PASS; or incomplete/error policy). Retry evaluation leaves case PENDING_EVALUATION with visible error/retry state.
-- PENDING_REVIEW -> IN_REVIEW (claimed), READY (authorised callback), CANCELLED (authorised with reason and no live attempt).
-- IN_REVIEW -> PENDING_REVIEW (release/reassign), READY (approved callback), CLOSED (authorised decision), or CANCELLED (authorised terminal reason and audit).
-- CLOSED/CANCELLED terminal; reopening is an explicit later policy, disabled initially. Historical outcomes unaffected by reschedule.
+1. Case lifecycle (`case.status`)
+2. Attempt lifecycle (`attempt.status`), technical disposition and conversation disposition
+3. Survey run status
+4. Automated business outcome (per evaluation run)
+5. Case effective outcome (projection across attempts)
+6. Human review tasks and decisions
 
-## Attempt lifecycle
-CREATED -> DIALING (external channel) / CONNECTED (browser), then RINGING (optional), CONNECTED, ENDING, ENDED. FAILED/UNKNOWN are separate operational states requiring reconciliation; only transition to final ENDED once authoritative status verified, or authorised irrecoverable disposition recorded. No duplicate concurrent attempts: partial unique constraint/lease fencing, provider idempotency where supported. Persist raw provider reason protected. Technical disposition nullable until final, CONNECTED_COMPLETED, NO_ANSWER, BUSY, VOICEMAIL, WRONG_DESTINATION (confirmed transport), CONNECTION_FAILED, DISCONNECTED, TIMEOUT, CANCELLED, UNKNOWN; a voicemail detector may be uncertain, no definitive outcome inferred. Conversation disposition independent: NOT_STARTED, COMPLETED, WRONG_PERSON, REFUSED, CALLBACK_REQUESTED, UNRESPONSIVE, IDENTITY_UNVERIFIED, UNSUPPORTED_LANGUAGE, INCOMPLETE. End reason and phase distinguish caller vs runtime when known.
+The checkpoint column gives the earliest checkpoint at which a transition is implemented. Transitions for later checkpoints are designed now so that the CP-02 schema and enums are stable.
 
-## Survey run
-NOT_STARTED -> IN_PROGRESS -> COMPLETE / INCOMPLETE / UNVERIFIABLE. Mandatory gates, required applicable answers and evidence validation before COMPLETE. Declined/unverifiable can be a captured status but not satisfactory. Final outcome only after evaluation, never from voice finish alone.
+## 1. Case lifecycle
+States: PENDING_ASSIGNMENT, READY, SCHEDULED, IN_PROGRESS, PENDING_EVALUATION, PENDING_REVIEW, IN_REVIEW, CLOSED (terminal), CANCELLED (terminal). Reopening a terminal case is disabled.
 
-## Version lifecycle
-DRAFT (mutable) -> STAGING (immutable snapshot) -> PENDING_APPROVAL -> APPROVED -> ACTIVE -> SUPERSEDED/ARCHIVED. Failed tests/approval require new draft, not mutation of frozen snapshot. Only one active release per program/market policy; explicit activation and prior release supersession atomic. Staging test calls pinned; no real customer on staging. Store resolved program/survey/block/profile/rule hashes with case assignment and actual executed attempt.
+Case flags, which are not states: `cancel_requested_at` (+ reason, actor), `sla_due_at` with derived `sla_breached`, `evaluation_error` (latest evaluation failure code), `attention_reason` (why the case is in PENDING_REVIEW).
 
-## Evaluation/review
-Evaluation run QUEUED -> RUNNING -> SUCCEEDED/FAILED (retry creates a new run or idempotent same command, preserving prior results). Outcome PASS/REVIEW/ESCALATE/UNVERIFIABLE/INCOMPLETE; human decision distinct. Review OPEN -> ASSIGNED -> IN_REVIEW -> CLOSED or RETURNED; release/reassign audited. Outcome webhook is status event, not closure approval.
+| # | From | Trigger (command/event) | Guard | To | Actor / permission | CP |
+|---|---|---|---|---|---|---|
+| C1 | *(intake)* | Request accepted, assignment resolved | Approved active survey version selected | READY | system | CP-02 |
+| C2 | *(intake)* | Request accepted, no assignment | — | PENDING_ASSIGNMENT | system | CP-02 |
+| C3 | PENDING_ASSIGNMENT | Assign | Approved active survey version; reason | READY | case.reassign | CP-03 |
+| C4 | READY | Reassign | No attempt ever started; reason; old assignment superseded, not deleted | READY | case.reassign | CP-03 |
+| C5 | PENDING_ASSIGNMENT, READY | Cancel | No live attempt; reason | CANCELLED | case.cancel | CP-02 |
+| C6 | READY | Schedule | Policy window and eligibility valid | SCHEDULED | case.schedule / system | CP-08 |
+| C7 | SCHEDULED | Withdraw schedule | No live claim | READY | case.schedule | CP-08 |
+| C8 | SCHEDULED | Cancel | No live claim; reason | CANCELLED | case.cancel | CP-08 |
+| C9 | READY | Start authorised manual/browser attempt | Assignment pinned; no live attempt; permitted test case | IN_PROGRESS | call.test | CP-05 |
+| C10 | SCHEDULED | Claim due job | Lease + fence; policy rechecked | IN_PROGRESS | system | CP-08 |
+| C11 | IN_PROGRESS | Cancel requested | Live attempt exists | IN_PROGRESS + `cancel_requested_at` set (API 202) | case.cancel | CP-02 (flag), CP-05 (effect) |
+| C12 | IN_PROGRESS | Attempt ended, run evaluable | Survey run exists and is not NOT_STARTED | PENDING_EVALUATION | system | CP-05/06 |
+| C13 | IN_PROGRESS | Attempt ended, not evaluable, retry eligible | Policy allows retry; no cancel requested | READY (CP-08: SCHEDULED by policy) | system | CP-05 |
+| C14 | IN_PROGRESS | Attempt ended, not evaluable, cancel requested | — | CANCELLED | system | CP-05 |
+| C15 | IN_PROGRESS | Attempt ended, not evaluable, retries exhausted / contact policy stop / irrecoverable | — | PENDING_REVIEW (`attention_reason`) | system | CP-05 |
+| C16 | PENDING_EVALUATION | Evaluation succeeded | — | PENDING_REVIEW (pilot default: all outcomes) | system | CP-06 |
+| C17 | PENDING_EVALUATION | Evaluation failed, retry remaining | — | PENDING_EVALUATION (`evaluation_error` visible) | system | CP-06 |
+| C18 | PENDING_EVALUATION | Evaluation failed permanently | Retry policy exhausted | PENDING_REVIEW (`attention_reason = EVALUATION_FAILED`) | system | CP-06 |
+| C19 | PENDING_REVIEW | Review task claimed/assigned | — | IN_REVIEW | review.claim / review.assign | CP-06 |
+| C20 | IN_REVIEW | All active tasks released/returned | — | PENDING_REVIEW | review.claim / review.assign | CP-06 |
+| C21 | PENDING_REVIEW, IN_REVIEW | Re-call approved | Review decision recorded with reason; no cancel requested | READY | review.decide | CP-06 |
+| C22 | IN_REVIEW | Close | Required decisions recorded; every validated finding has a resolution | CLOSED | review.close | CP-06 |
+| C23 | PENDING_REVIEW, IN_REVIEW | Cancel with terminal reason | No live attempt; reason; findings retained | CANCELLED | case.cancel (SUPERVISOR) | CP-06 |
+
+If a cancellation is requested during an attempt that then produces an evaluable run, the case follows C12. The evidence is still evaluated, and a supervisor completes cancellation during review (C23). Validated findings are never discarded by cancellation.
+
+## 2. Attempt lifecycle
+States: CREATED, DIALING, RINGING, CONNECTED, ENDING, ENDED (terminal), FAILED (terminal), UNKNOWN. A **live** attempt is any non-terminal state. At most one live attempt may exist per case (partial unique index plus lease fencing).
+
+| # | From | Trigger | To | Notes |
+|---|---|---|---|---|
+| A1 | CREATED | Browser media + provider session established | CONNECTED | Browser transport (CP-05) |
+| A2 | CREATED | Dial intent persisted, dial requested | DIALING | Telephony (CP-08) |
+| A3 | CREATED | Setup failed before any media or dial | FAILED | technical_disposition CONNECTION_FAILED |
+| A4 | DIALING | Provider ringing | RINGING | Optional |
+| A5 | DIALING, RINGING | Answered | CONNECTED | — |
+| A6 | DIALING, RINGING | Authoritative no-contact status | ENDED | NO_ANSWER / BUSY / VOICEMAIL / WRONG_DESTINATION |
+| A7 | CONNECTED | Hang-up, completion, timeout, cancel | ENDING | End reason and phase recorded |
+| A8 | ENDING | Final status confirmed; evidence finalisation started | ENDED | — |
+| A9 | Any live state | Contact lost with provider/worker; lease expired | UNKNOWN | Never redial while UNKNOWN |
+| A10 | UNKNOWN | Reconciliation confirms final status | ENDED | — |
+| A11 | UNKNOWN | Authorised irrecoverable disposition with reason | ENDED | call.reconcile; technical_disposition UNKNOWN |
+
+Technical disposition (nullable until terminal): CONNECTED_COMPLETED, NO_ANSWER, BUSY, VOICEMAIL, WRONG_DESTINATION, CONNECTION_FAILED, DISCONNECTED, TIMEOUT, CANCELLED, UNKNOWN. A voicemail detector may be uncertain, so no definitive outcome is inferred from it.
+
+Conversation disposition (independent): NOT_STARTED, COMPLETED, WRONG_PERSON, REFUSED, CALLBACK_REQUESTED, UNRESPONSIVE, IDENTITY_UNVERIFIED, UNSUPPORTED_LANGUAGE, INCOMPLETE. The raw provider reason is stored protected.
+
+## 3. Survey run status
+NOT_STARTED → IN_PROGRESS → COMPLETE | INCOMPLETE | UNVERIFIABLE (all three terminal).
+- COMPLETE requires all mandatory gates passed, every applicable mandatory response validated, and the required evidence.
+- UNVERIFIABLE: an identity, disclosure or essential verification gate failed or was refused.
+- INCOMPLETE: the run ended before COMPLETE for any other reason (disconnect, timeout, missing mandatory response or evidence).
+- Run status is not a business outcome. A voice "finish" never sets an outcome.
+
+## 4. Automated business outcome (per evaluation run)
+Values: PASS, REVIEW, ESCALATE, UNVERIFIABLE, or **null** (not determined). INCOMPLETE is **not** an outcome value. The derivation rules are in [compliance-policy-baseline.md](../01-requirements/compliance-policy-baseline.md) and need owner approval (OD-015).
+
+Evaluation run states: QUEUED → RUNNING → SUCCEEDED | FAILED. A retry or re-evaluation creates a new evaluation run and preserves every prior run.
+
+Finding validation status: CANDIDATE (proposed in-call or by extraction), VALIDATED (accepted by post-call evaluation with evidence references), NOT_VALIDATED. In-call flags are always CANDIDATE.
+
+## 5. Case effective outcome (projection)
+This is recomputed whenever an evaluation succeeds or a review decision is recorded:
+1. ESCALATE, if any VALIDATED RED_FLAG finding on any attempt has resolution UNRESOLVED.
+2. Otherwise REVIEW, if any VALIDATED CONCERN finding on any attempt is UNRESOLVED.
+3. Otherwise the outcome of the most recent evaluation run with a non-null outcome.
+4. Otherwise null.
+
+A later INCOMPLETE or null-outcome attempt can therefore never erase an earlier unresolved validated finding. Human decisions change finding **resolution**, never automated outcomes. Exposed as `effective_outcome` in `CaseDetail`, `Result.outcome` and webhooks.
+
+## 6. Review tasks and decisions
+Review task states: OPEN → ASSIGNED → IN_REVIEW → DECIDED (terminal). A task can be returned from ASSIGNED or IN_REVIEW back to OPEN (release or reassign, audited). Creating a task is idempotent per (case, evaluation run, task reason).
+
+Review decisions are append-only. Each decision records: decision type (CONFIRM / DISAGREE / UNCERTAIN on each finding, FOLLOW_UP, RECALL, ESCALATE, CLOSE_RECOMMENDATION), reason, actor, timestamp and supersedes-reference. Decisions set the finding resolution: CONFIRMED, DISMISSED or INCONCLUSIVE.
+
+Projections:
+- Case status: any OPEN task (and none ASSIGNED or IN_REVIEW) → PENDING_REVIEW; any ASSIGNED or IN_REVIEW task → IN_REVIEW.
+- API `review_status`: no task yet → PENDING; any ASSIGNED or IN_REVIEW → UNDER_REVIEW; all DECIDED and case CLOSED → CLOSED; NOT_REQUIRED only under an approved no-review policy, which is never used in the pilot.
+
+An outcome webhook is a status event, not closure approval.
+
+## 7. Version lifecycle
+DRAFT (mutable) → STAGING (immutable snapshot) → PENDING_APPROVAL → APPROVED → ACTIVE → SUPERSEDED/ARCHIVED. Failed tests or a rejected approval require a new draft; a frozen snapshot is never mutated. Activation of a new release and supersession of the prior one are atomic. Staging test calls are pinned, and no real customer is ever used on staging. Resolved program/survey/block/profile/rule hashes are stored with the case assignment and with each executed attempt. The activation scope per artefact type (e.g. one active version per survey code and market) is specified before CP-03 (CP00-026).

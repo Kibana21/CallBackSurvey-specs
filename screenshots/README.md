@@ -1,3 +1,5 @@
+> **SUPERSEDED — HISTORICAL REFERENCE ONLY (v0.2.0-proposed).** Duplicate of `99-references/prototype/screenshots/`. These prototype screenshots inspire the live-call and replay workflow but are not UI requirements (06-ui-ux/screen-inventory.md).
+
 # GoogleLive console screenshots
 
 Captured 31 Dec 2026 from http://localhost:8080 (headless Chrome, 1680px wide @2x). `_full` = viewport stretched so the whole transcript and checklist are visible.

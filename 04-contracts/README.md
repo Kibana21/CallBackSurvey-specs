@@ -1,9 +1,36 @@
 # Contracts
-- openapi.yaml: target external intake/case API and early authorised operations endpoints. x-checkpoint gates implementation. Staff routes use OIDC and server permissions; machine credentials scope to source; no external cross-source reads. Auth URLs intentionally .invalid placeholders.
-- API field naming snake_case; no CRM master IDs required. phone_number optional for synthetic/browser intake; an approved program/telephony policy must require an eligible E.164 number before actual scheduling. Source derived from identity. Dedupe by source + external_reference_id and canonical validated payload.
-- Initial POST 201 for created, 200 idempotent same payload, 409 conflict, 422 invalid schema, 401/403 denied. Request success means accepted, not called. Case list is staff only; get/detail/attempt/result permit scoped source read. Cancel/reschedule staff only initially; future external mutation requires separate scope. Cancel active attempt is not falsely terminal; return conflict/route authorised reconciliation.
-- program-input/output schema: synthetic, illustrative ILP program contracts, not approved real customer fields. Use schema to generate forms; backend-only variable classification carried by survey definition/access policy. Store full registered schema hash per version, reject missing/unknown fields as specified.
-- survey-definition schema: structural validation; compiler additionally enforces graph reachability, type compatibility, transition priorities, allowed facts and tools, gates, cycle bounds, exact wording and disclosure policy. Predicates are bounded declarative DSL, never eval(). The example flow is conceptual synthetic fixture, not approved identity/disclosure wording.
-- domain-event schema: versioned envelope, event ID/sequence and payload scoped. Individual event payloads to be expanded at owning checkpoint.
-- webhook schema: external minimised event, no PII/media URLs by default. Pre-registered HTTPS endpoint, HMAC over timestamp + raw body using managed secret, X-Callback-Event-Id, X-Callback-Timestamp and X-Callback-Signature; receiver validates timestamp/replay/dedupe by event_id; acknowledge 2xx after durable receipt. At-least-once; retry/backoff and delivery ledger. Exact retry windows and rotation agreed at CP-09. Do not expose signing secrets in UI/logs.
-- Internal authoring, streaming audio, review and telephony contracts are elaborated before checkpoints CP-03 onward, with provider capabilities and rate limits verified; do not invent endpoints during coding.
+Revision 0.2.0-proposed.
+
+- **openapi.yaml** is the target external intake/case API plus the CP-01 foundation operations. `x-checkpoint` gates implementation and `x-permissions` declares the required permission ([access-control-model.md](../02-architecture/access-control-model.md)). Every operation must declare `x-permissions` (an empty list means "any authenticated principal of the declared security scheme", or public for health).
+  - Staff operations are called by the Next.js BFF using the staff OIDC access token as bearer (ADR-012). The browser does not call FastAPI directly.
+  - Machine credentials are scoped to one source. There are no external cross-source reads. Auth URLs are deliberately `.invalid` placeholders.
+- **CP-01 operations:**
+  - `GET /health/live` and `GET /health/ready` (unauthenticated; no hostnames, versions or connection details)
+  - `GET /api/v1/me`
+  - `GET /api/v1/access/permissions` and `GET /api/v1/access/roles`
+  - `GET|POST /api/v1/access/role-assignments`, `GET /api/v1/access/role-assignments/{id}` and `POST …/{id}/revoke`
+  - `GET /api/v1/audit-events`
+  - `POST /api/v1/audit-integrity/verifications`
+  - Sign-in, callback, sign-out and session endpoints are **Next.js BFF routes** (`/auth/*`), not part of this backend contract. Their behaviour is specified in frontend-architecture.md and tested by AC-F001-019..021.
+- **Headers:** `X-Correlation-ID` is accepted on requests (1–128 chars, `[A-Za-z0-9._-]`; otherwise the server generates a UUID) and always returned. `429` carries `Retry-After`.
+- **Naming:** API fields use snake_case. No CRM master IDs are required. `phone_number` is optional for synthetic/browser intake; an approved program/telephony policy must require an eligible E.164 number before actual scheduling. The source is derived from the caller's identity. Dedupe uses source + external_reference_id + canonical validated payload. The canonicalisation and keyed-hash definition is due before CP-02 (CP00-024).
+- **Initial POST semantics:** 201 created, 200 idempotent same payload, 409 conflict, 422 invalid schema, 401/403 denied. A successful request means accepted, not called.
+- **Case access:** the case list is staff-only. Get/detail/attempt/result allow scoped source reads. Cancel and reschedule are staff-only initially; future external mutation needs a separate scope.
+- **Cancellation:** cancelling a case **with a live attempt returns 202** with `cancel_requested_at` set. The cancellation completes after the attempt ends (state-machines.md C11/C14). This is proposed and awaits owner approval (CP00-038).
+- **Outcomes:** `effective_outcome` / `Result.outcome` / webhook `outcome` use PASS, REVIEW, ESCALATE, UNVERIFIABLE or null. INCOMPLETE is a survey run status (`Result.survey_run_status`), not an outcome (state-machines.md §3–5).
+- **Problem codes** (`application/problem+json`, `code` field): AUTH_REQUIRED, PERMISSION_DENIED, CREDENTIAL_TYPE_NOT_PERMITTED, SELF_ASSIGNMENT_FORBIDDEN, NOT_FOUND, MALFORMED_REQUEST, UNSUPPORTED_MEDIA_TYPE, VALIDATION_FAILED (with `errors[]` pointers, never echoed values), CONFLICT, VERSION_CONFLICT, SOD_CONFLICT, DUPLICATE_ASSIGNMENT, ALREADY_REVOKED, RESULT_NOT_READY, RATE_LIMITED, DEPENDENCY_UNAVAILABLE, INTERNAL_ERROR. Problem bodies never contain stack traces, SQL, hostnames or PII.
+- **Known contract debt with deadlines:**
+  - CP-02 operations (`/callback-*`) still use a generic error set; tailor them before CP-02 (CP00-041).
+  - CP-02 staff intake, source registry, timeline and context endpoints are missing; add them before CP-02 (CP00-036).
+  - CallbackRequest test-marker and contact preferences: before CP-02 (CP00-039).
+  - Source vs staff case projections: before CP-02 (CP00-042).
+- **program-input/output schemas:** synthetic, illustrative ILP program contracts, not approved real customer fields. The minimum CP-02 field set is due before CP-02 (CP00-006). Use the schemas to generate forms. Backend-only variable classification is carried by the survey definition/access policy. Store the full registered schema hash per version, and reject missing/unknown fields as specified.
+- **survey-definition schema:** structural validation only, now including `metadata` (title, product, channel, tags, focus). The compiler additionally enforces graph reachability, type compatibility, transition priorities, allowed facts and tools, gates, cycle bounds, exact wording and disclosure policy. Predicates are a bounded declarative DSL, never `eval()`.
+  - The schema does not yet express blocks, rubric, gates, compound predicates or translations; redesign before CP-03 (CP00-028).
+  - The example flow is a conceptual synthetic fixture with **known semantic defects** (unreachable `greeting_done`, missing default transitions; CP00-029, fix before CP-03). It is not approved identity/disclosure wording.
+- **domain-event schema:** versioned envelope with `aggregate_type`, `aggregate_id` and `aggregate_version` for ordering and dedupe. Individual event payloads are expanded at their owning checkpoint.
+- **webhook schema:** external, minimised event with no PII or media URLs by default.
+  - Sent only to a pre-registered HTTPS endpoint, with HMAC over timestamp + raw body using a managed secret, and the headers X-Callback-Event-Id, X-Callback-Timestamp and X-Callback-Signature.
+  - The receiver validates timestamp/replay, dedupes by event_id, and acknowledges with 2xx after durable receipt.
+  - Delivery is at-least-once with retry/backoff and a delivery ledger. Exact retry windows and rotation are agreed at CP-09. Signing secrets are never exposed in UI or logs.
+- Internal authoring, streaming audio, review and telephony contracts are elaborated before checkpoints CP-03 onward, with provider capabilities and rate limits verified. Do not invent endpoints during coding.

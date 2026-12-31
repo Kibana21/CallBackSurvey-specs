@@ -6,14 +6,14 @@ Status: Proposed | Checkpoint: CP-06 | Business requirement(s): BR-007,BR-014 | 
 
 Validate structured model outputs/evidence and classify according to approved rules; allow reprocessing independent of dialing.
 ## Scope and exclusions
-Prototype score proposal any red -> ESCALATE, concern/missing -> REVIEW; unverifiable/incomplete gates override PASS. Suspected mis-selling prototype threshold requires checker approval; preserve finding, no confirmed accusation.
+Post-call evaluation is the authoritative automated classification; in-call flags are candidates whose disagreement with evaluation is recorded. Outcome rules per compliance-policy-baseline v0.2.0 (OD-015): INCOMPLETE is a run status, outcome may be null; case effective outcome per state-machines.md §5. Suspected mis-selling prototype threshold requires checker approval; preserve finding, no confirmed accusation.
 ## Interfaces / UI
 Evaluation panel, rule trace, retry status and read-only original AI assessment; contract result schema.
 ## Functional requirements
 | ID | Statement |
 |---|---|
-| FR-EVAL-001 | Separate technical disposition, conversation disposition, business outcome and human decision; nullable/unresolved prior to evidence. |
-| FR-EVAL-002 | Post-call worker uses pinned evaluation profile and evidence, validates semantic findings with references, deterministic overall rules. Hard checks in Python; uncertainty routes review. |
+| FR-EVAL-001 | Separate case lifecycle, attempt lifecycle and dispositions, survey run status, automated business outcome, case effective outcome and human review decision (state-machines.md); outcome nullable (not determined) prior to evaluation; later incomplete attempts never erase earlier unresolved validated findings. |
+| FR-EVAL-002 | Post-call evaluation is the authoritative automated classification: uses pinned evaluation profile and evidence, validates candidate and newly extracted findings with evidence references, applies deterministic overall rules. Hard checks in Python; uncertainty routes review; candidate/authoritative disagreement recorded. |
 | FR-EVAL-003 | Idempotent by attempt and input/config hash; new evaluation revision with reason preserves original. Failure has retry policy without another call. |
 | FR-EVAL-004 | Persist result, evidence references, non-sensitive summaries, model usage and rule trace; surface to review and approved external result API. |
 ## Shared constraints

@@ -24,6 +24,20 @@
       "minLength": 1,
       "maxLength": 128
     },
+    "aggregate_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "aggregate_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "aggregate_version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic per aggregate; consumers order and dedupe by (aggregate_type, aggregate_id, aggregate_version)."
+    },
     "case_id": {
       "type": "string",
       "format": "uuid"
@@ -64,6 +78,9 @@
     "schema_version",
     "occurred_at",
     "correlation_id",
+    "aggregate_type",
+    "aggregate_id",
+    "aggregate_version",
     "sequence",
     "payload"
   ],

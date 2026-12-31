@@ -6,13 +6,13 @@ Status: Proposed | Checkpoint: CP-07 | Business requirement(s): BR-012,BR-005 | 
 
 Pin staging configs, run synthetic text/audio/human tests and measure task and voice quality.
 ## Scope and exclusions
-Text simulator CP-04; browser test CP-05; automated voice replay/simulated callers and reporting CP-07. Keep actual scoring thresholds provisional.
+Text simulator CP-04; browser test CP-05; automated voice replay/simulated callers and reporting CP-07. Keep actual scoring thresholds provisional. Scenario metadata carries the prototype role-play tips (persona hints for testers/simulated callers) and expected outcomes; role-play tips are never survey or production fields.
 ## Interfaces / UI
 Test Lab run form, suite history and config comparison, release approval evidence view.
 ## Functional requirements
 | ID | Statement |
 |---|---|
-| FR-QA-001 | Schema-driven test input, isolated synthetic cases/credentials/results; immutable staging run even after edits/publish. |
+| FR-QA-001 | Schema-driven test input, isolated synthetic cases/credentials/results; immutable staging run even after edits/publish; scenario metadata includes role-play tips and expected outcomes (never production fields). |
 | FR-QA-002 | Versioned golden cases with expected tool calls, state transitions, answers, flags and end statuses; separate invalid test run from failure. |
 | FR-QA-003 | Compare recognition, task correctness, mandatory coverage, false flags, recall, latency p50/p95, interruptions, silence, model reliability; human listening sample. |
 | FR-QA-004 | Publish gate requires owner-approved thresholds/required test evidence; test iterations explicit versions; no test dial to unapproved numbers. |

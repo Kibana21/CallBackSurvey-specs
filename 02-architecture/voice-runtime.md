@@ -1,5 +1,7 @@
 # Voice runtime
 
+**Design status (v0.2.0):** Provisional pending SPIKE-01 (Gemini Live feasibility). Prototype runtime behaviours (barge-in, VAD defaults, browser echo gate, mic gating before start, maximum call duration, optional warm line) are retained as requirements BEH-020..BEH-026 in `01-requirements/conversation-behaviour-requirements.md` unless replaced by an approved decision.
+
 ## Architectures
 Initial: Gemini Live native speech-to-speech using existing demo as reference, behind provider interface. Later: OpenAI Realtime speech-to-speech; GPT-Live with client-managed backend or other approved mode; optional STT/text/TTS chained pipeline. Support only explicitly tested features. Business persistence is independent of voice SDK; ADK may remain within Gemini adapter.
 

@@ -12,7 +12,7 @@ Survey Studio library, builder, variable schema, profile settings, version histo
 ## Functional requirements
 | ID | Statement |
 |---|---|
-| FR-SUR-001 | Authors create draft program, survey, reusable block/question, persona, model and execution/evaluation profiles with typed required variables, output schema and sensitivity/access rules. |
+| FR-SUR-001 | Authors create draft program, survey (with metadata: title, product, channel, tags, focus), reusable block/question, persona, model and execution/evaluation profiles with typed required variables, output schema and sensitivity/access rules. |
 | FR-SUR-002 | Support yes/no, single/multi-choice, multi-select, numeric and free-text; mandatory/optional, conditional applicability, default next and per-answer routing, strict/paraphrase mode, examples and remedial text. |
 | FR-SUR-003 | Freeze staging snapshot with resolved versions/hashes; validate graph/tool/variable references, terminal paths, bounded cycles and release diffs. |
 | FR-SUR-004 | Implement maker-checker: draft -> staging -> pending approval -> approved -> active; no self approval; immutable frozen versions; preserve superseded releases. |

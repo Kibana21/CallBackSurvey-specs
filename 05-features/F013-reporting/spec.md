@@ -1,6 +1,6 @@
 # F013 — Reporting, costs and result notifications
 
-Status: Proposed | Checkpoint: CP-09 | Business requirement(s): BR-013,BR-014 | Dependencies: F009,F010,F011
+Status: Proposed | Checkpoint: CP-09 | Business requirement(s): BR-013,BR-014 | Dependencies: F002,F009,F010,F011
 
 ## Objective
 

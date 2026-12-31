@@ -1,5 +1,5 @@
 # Events
-Envelope: event_id UUID, event_type, schema_version, occurred_at UTC, correlation_id, case_id when applicable, attempt_id/session_id nullable, sequence per aggregate, payload minimised. Event ids unique; consumers dedupe and tolerate out-of-order events by aggregate version. Durable business events/outbox in same transaction. Operational media events may be high-volume and separate telemetry; don't put raw audio in DB/outbox.
+Envelope: event_id UUID, event_type, schema_version, occurred_at UTC, correlation_id, aggregate_type, aggregate_id, aggregate_version (per-aggregate monotonic), case_id when applicable, attempt_id/session_id nullable, sequence, payload minimised. CP-02 event payload schemas are defined in CP-02 elaboration. Event ids unique; consumers dedupe and tolerate out-of-order events by aggregate version. Durable business events/outbox in same transaction. Operational media events may be high-volume and separate telemetry; don't put raw audio in DB/outbox.
 
 | Event | Source / effect |
 |---|---|
@@ -15,10 +15,13 @@ Envelope: event_id UUID, event_type, schema_version, occurred_at UTC, correlatio
 | ANSWER_RECORDED / ANSWER_REVISED | engine durable revisions |
 | STATE_TRANSITIONED | engine, reason/from/to |
 | EVIDENCE_FINALIZED / EVIDENCE_INCOMPLETE | media storage |
-| EVALUATION_COMPLETED / FAILED | worker, reference and outcome |
+| EVALUATION_COMPLETED / FAILED | worker, reference and outcome (nullable) |
+| FINDING_VALIDATED / FINDING_RESOLVED | evaluation / review decision |
+| CASE_EFFECTIVE_OUTCOME_CHANGED | projection recomputed |
 | REVIEW_TASK_CREATED / REVIEW_DECIDED | reviewer |
+| CASE_CANCEL_REQUESTED | cancel during live attempt |
 | CASE_CLOSED | domain, source delivery |
 | WEBHOOK_DELIVERY_ATTEMPTED | integration worker |
-| AUDIT_EVENT_RECORDED | protected audit (not external) |
+| AUDIT_EVENT_RECORDED | not used: audit records are written directly in the business transaction (audit-integrity.md), not via outbox |
 
 External webhooks limited to approved case status, evaluation completion and closure; no conversation/audio/PII payload by default. Event schema in 04-contracts/event-schemas/domain-event.schema.json; explicit external contract separately.

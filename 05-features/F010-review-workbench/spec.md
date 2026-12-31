@@ -6,7 +6,7 @@ Status: Proposed | Checkpoint: CP-06 | Business requirement(s): BR-008,BR-009 | 
 
 Create and manage scoped review work, show question evidence, record human decisions separately from AI.
 ## Scope and exclusions
-Pilot defaults all outcomes require human closure. Production PASS sampling/auto closure requires approval. Reviewer cannot make arbitrary upstream policy changes.
+Review decisions are append-only and set finding resolution without modifying evaluation results; task/case/API status projections per state-machines.md §6. Pilot defaults all outcomes require human closure. Production PASS sampling/auto closure requires approval. Reviewer cannot make arbitrary upstream policy changes.
 ## Interfaces / UI
 Work queue, case review, evidence seek, notes, resolution and timeline.
 ## Functional requirements
