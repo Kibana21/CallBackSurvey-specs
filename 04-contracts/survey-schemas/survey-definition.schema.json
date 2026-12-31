@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "survey_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "start_state": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "YES_NO",
+              "SINGLE_CHOICE",
+              "MULTI_CHOICE",
+              "MULTI_SELECT",
+              "DECIMAL",
+              "FREE_TEXT"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "wording_mode": {
+            "type": "string",
+            "enum": [
+              "EXACT",
+              "PARAPHRASE"
+            ]
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applicable_if": {
+            "type": "object",
+            "properties": {
+              "fact": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "EQ",
+                  "NE",
+                  "EXISTS",
+                  "ALL_REQUIRED_VALIDATED",
+                  "GATE_PASSED",
+                  "CLARIFICATION_LIMIT_REACHED",
+                  "ALWAYS"
+                ]
+              },
+              "value": {}
+            },
+            "required": [
+              "fact",
+              "operator"
+            ],
+            "additionalProperties": false
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "validation": {
+            "type": "object"
+          },
+          "max_clarifications": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "type",
+          "required",
+          "wording_mode",
+          "instructions",
+          "max_clarifications"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GREETING",
+              "DISCLOSURE",
+              "VERIFICATION",
+              "QUESTION_BLOCK",
+              "CLARIFICATION",
+              "CONCLUSION",
+              "TERMINAL"
+            ]
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "fact": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "EQ",
+                        "NE",
+                        "EXISTS",
+                        "ALL_REQUIRED_VALIDATED",
+                        "GATE_PASSED",
+                        "CLARIFICATION_LIMIT_REACHED",
+                        "ALWAYS"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "fact",
+                    "operator"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "to",
+                "priority",
+                "when"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "instructions",
+          "question_ids",
+          "allowed_tools",
+          "transitions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "variable_access": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "IMMEDIATE",
+          "POST_VERIFICATION",
+          "BACKEND_ONLY"
+        ]
+      }
+    }
+  },
+  "required": [
+    "survey_code",
+    "version",
+    "start_state",
+    "questions",
+    "states",
+    "variable_access"
+  ],
+  "additionalProperties": false
+}

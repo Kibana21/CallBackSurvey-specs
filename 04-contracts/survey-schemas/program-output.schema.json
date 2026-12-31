@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "survey_outcome": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "REVIEW",
+        "ESCALATE",
+        "UNVERIFIABLE",
+        "INCOMPLETE"
+      ]
+    },
+    "mandatory_questions_complete": {
+      "type": "boolean"
+    },
+    "identity_verified": {
+      "type": "boolean"
+    },
+    "suspected_mis_selling": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "review_required": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "survey_outcome",
+    "mandatory_questions_complete",
+    "identity_verified",
+    "suspected_mis_selling",
+    "review_required"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,15 @@
+{
+  "external_reference_id": "SYNTH-0001",
+  "program_code": "POST_SALE_VERIFICATION",
+  "market_code": "SG",
+  "variables": {
+    "customer_name": "Synthetic Test Customer",
+    "product_type": "ILP",
+    "sales_channel": "NFTF",
+    "premium": "800.00",
+    "currency": "SGD",
+    "payment_frequency": "MONTHLY",
+    "selected_client": true,
+    "preferred_language": "en"
+  }
+}

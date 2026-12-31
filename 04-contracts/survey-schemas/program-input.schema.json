@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "customer_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "product_type": {
+      "type": "string",
+      "enum": [
+        "ILP",
+        "PAR",
+        "IP",
+        "WHOLE_LIFE"
+      ]
+    },
+    "sales_channel": {
+      "type": "string",
+      "enum": [
+        "F2F",
+        "NFTF",
+        "ROADSHOW",
+        "BANCASSURANCE",
+        "REPLACEMENT"
+      ]
+    },
+    "premium": {
+      "type": "string",
+      "pattern": "^\\d{1,10}(\\.\\d{1,2})?$"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "SGD"
+      ]
+    },
+    "payment_frequency": {
+      "type": "string",
+      "enum": [
+        "MONTHLY",
+        "ANNUAL",
+        "SINGLE"
+      ]
+    },
+    "selected_client": {
+      "type": "boolean"
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "zh",
+        "ms",
+        "ta"
+      ]
+    }
+  },
+  "required": [
+    "customer_name",
+    "product_type",
+    "sales_channel",
+    "premium",
+    "currency",
+    "payment_frequency",
+    "selected_client"
+  ],
+  "additionalProperties": false
+}

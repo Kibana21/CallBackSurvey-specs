@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "CASE_STATUS_CHANGED",
+        "EVALUATION_COMPLETED",
+        "CASE_CLOSED"
+      ]
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "case_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "external_reference_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING_ASSIGNMENT",
+        "READY",
+        "SCHEDULED",
+        "IN_PROGRESS",
+        "PENDING_EVALUATION",
+        "PENDING_REVIEW",
+        "IN_REVIEW",
+        "CLOSED",
+        "CANCELLED"
+      ]
+    },
+    "outcome": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "REVIEW",
+            "ESCALATE",
+            "UNVERIFIABLE",
+            "INCOMPLETE"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "occurred_at",
+    "case_id",
+    "external_reference_id",
+    "status",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

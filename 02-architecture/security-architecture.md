@@ -1,0 +1,13 @@
+# Security and privacy
+
+## Threat boundary
+Untrusted callers, external payloads, model outputs and provider webhooks. Network edge validates authentication, source scopes, IDs/lengths and rate limits. Models have no database credentials or arbitrary tool execution. Sensitive context accessible only by state/permission. Do not reveal identity reference values or coach recall. No OTP/Singpass/password collection. Approval required for identity criteria and recording/AI disclosure requirements. Do not imply human officer identity for AI.
+
+## Identity and authorisation
+Enterprise OIDC for staff; machine OAuth2 client credentials or approved workload identity/mTLS mapping to source/service permissions. No production local auth. Local synthetic-only test adapter explicitly disabled in production. Deny by default; roles map to granular permissions (case.read, case.schedule, survey.edit, survey.approve, call.test, evidence.read, review.decide, audit.read, source.admin), market/program/source scopes. Maker != checker; privileged roles do not imply recording access. Audit sign-in failures, permission changes, data accesses, media playback/download, case transitions, rule versions and decisions. Rate limit, validate Origin/CSRF when cookie auth, short-lived stream/media grants, no unauth static path.
+
+## Data protection
+TLS in transit, DB/object storage encryption and managed secrets; dedicated service identities with least privilege; rotate credentials; redact logs and traces; restricted evidence storage and short-lived authorised playback. Avoid sending unrestricted context to model, ensure approved regions, retention and provider use restrictions. Raw provider payloads and prompts may contain sensitive data; store only needed protected evidence, never telemetry by default. Customer data not used for model training without explicit approved basis. Test synthetic only and environment isolation. Upstream webhooks contain opaque IDs + approved output, HMAC signature + timestamp, replay window, least fields, pre-registered HTTPS endpoints with SSRF controls. Never accept arbitrary per-case callback URL.
+
+## Evidence/audit
+Audit is append-only with actor/action/entity/time/correlation and minimal before/after references; restrict DB mutation and checkpoint integrity hashes (not a claim of immutable hardware storage). Original evidence immutable until policy-authorised retention action; append revisions and decisions. Purge scheduled per approved retention, support legal hold, log deletion metadata and handle downstream copies/backups policy. Record audit read access. Privacy, legal, security and compliance approval required before real data.

@@ -1,0 +1,6 @@
+# AgentCallback reference: functional observations
+Source: user-supplied screenshots and pasted startup outreach prompt in conversation, tutorial https://www.youtube.com/watch?v=Y6A0MtdtU_0 titled "Create your first call script on AgentCallback!" (playback unavailable due to YouTube verification; no claim the tutorial was watched); public product references https://www.agentcallback.com/ and https://www.agentcallback.com/technology.
+
+Observed in screenshots: script name/version and publishing state, editable system/conclusion/evaluation prompts, voice/use-case/direction, ordered inactivity messages with duration/end behaviour, typed required variables with descriptions, possible outcome categories, generated test-call input form pinned to immutable staging version despite later edits/publish.
+
+Adaptations: separate persona/voice, survey, execution and evaluation profiles under callback program; typed schema-driven input/test form; immutable staging and approved release; backend-controlled timers; separate technical/conversation/business statuses rather than one category; structured result + evidence and human review; no copy of proprietary interface. Public materials suggest follow-ups, integrations, localised voices and configurable provider layer. These are references, not validated product coverage or regulatory requirements.

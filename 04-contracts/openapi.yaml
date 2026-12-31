@@ -1,0 +1,806 @@
+openapi: 3.1.0
+info:
+  title: "CallBackSurvey \u2014 initial API contract"
+  version: 0.1.0-proposed
+  description: Target public and case-management API. x-checkpoint specifies earliest
+    planned implementation. CP-02 intake validates program schema and does not dial.
+    Result endpoint is designed now but becomes available CP-06. Example auth URLs
+    are non-production placeholders. Internal authoring, review, media and runtime
+    contracts elaborated before their checkpoints. No live deployment.
+servers:
+- url: https://callbacksurvey.example.invalid
+paths:
+  /api/v1/callback-requests:
+    post:
+      operationId: submitCallback
+      summary: Submit callback request (201 new; 200 identical repeat; 409 conflicting
+        reference)
+      x-checkpoint: CP-02
+      security:
+      - SourceOAuth:
+        - callbacks.write
+      responses:
+        '201':
+          description: New case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '200':
+          description: Original case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallbackRequest'
+  /api/v1/callback-cases:
+    get:
+      operationId: listCases
+      summary: List authorised cases
+      x-checkpoint: CP-02
+      security:
+      - StaffOIDC: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CasePage'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.read
+      parameters:
+      - &id003
+        name: cursor
+        in: query
+        schema:
+          type: string
+      - &id004
+        name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 25
+      - name: status
+        in: query
+        schema: &id006
+          type: string
+          enum:
+          - PENDING_ASSIGNMENT
+          - READY
+          - SCHEDULED
+          - IN_PROGRESS
+          - PENDING_EVALUATION
+          - PENDING_REVIEW
+          - IN_REVIEW
+          - CLOSED
+          - CANCELLED
+      - name: program_code
+        in: query
+        schema: &id001
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: external_reference_id
+        in: query
+        schema: *id001
+  /api/v1/callback-cases/{case_id}:
+    parameters:
+    - &id002
+      name: case_id
+      in: path
+      required: true
+      schema: &id005
+        type: string
+        format: uuid
+    get:
+      operationId: getCase
+      summary: Retrieve own case or authorised staff case
+      x-checkpoint: CP-02
+      security:
+      - StaffOIDC: []
+      - SourceOAuth:
+        - callbacks.read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.read
+  /api/v1/callback-cases/{case_id}/attempts:
+    parameters:
+    - *id002
+    get:
+      operationId: listAttempts
+      summary: List attempts (including unsuccessful attempts)
+      x-checkpoint: CP-05
+      security:
+      - StaffOIDC: []
+      - SourceOAuth:
+        - callbacks.read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttemptPage'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.read
+      parameters:
+      - *id003
+      - *id004
+  /api/v1/callback-cases/{case_id}/result:
+    parameters:
+    - *id002
+    get:
+      operationId: getResult
+      summary: Get approved result; 409 RESULT_NOT_READY until evaluation
+      x-checkpoint: CP-06
+      security:
+      - StaffOIDC: []
+      - SourceOAuth:
+        - callbacks.read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.read
+  /api/v1/callback-cases/{case_id}/cancel:
+    parameters:
+    - *id002
+    post:
+      operationId: cancelCase
+      summary: Request audited cancellation at valid lifecycle state
+      x-checkpoint: CP-02
+      security:
+      - StaffOIDC: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.cancel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseCommand'
+  /api/v1/callback-cases/{case_id}/reschedule:
+    parameters:
+    - *id002
+    post:
+      operationId: rescheduleCase
+      summary: Set due time under approved windows and policy
+      x-checkpoint: CP-08
+      security:
+      - StaffOIDC: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not found or not accessible
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflict / state not ready
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Rate limited
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-permissions:
+      - case.schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleCommand'
+components:
+  securitySchemes:
+    SourceOAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://identity.example.invalid/oauth2/token
+          scopes:
+            callbacks.read: Read own cases/results
+            callbacks.write: Submit allowed callback programs
+    StaffOIDC:
+      type: openIdConnect
+      openIdConnectUrl: https://identity.example.invalid/.well-known/openid-configuration
+  schemas:
+    CallbackRequest:
+      type: object
+      properties:
+        external_reference_id: *id001
+        program_code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{0,63}$
+        market_code: &id007
+          type: string
+          pattern: ^[A-Z]{2}$
+        phone_number:
+          type: string
+          pattern: ^\+[1-9][0-9]{7,14}$
+        survey_code: *id001
+        variables:
+          type: object
+          maxProperties: 100
+      required:
+      - external_reference_id
+      - program_code
+      - market_code
+      - variables
+      additionalProperties: false
+    CallbackReceipt:
+      type: object
+      properties:
+        case_id: *id005
+        external_reference_id: *id001
+        status: *id006
+        created_at: &id008
+          type: string
+          format: date-time
+      required:
+      - case_id
+      - external_reference_id
+      - status
+      - created_at
+      additionalProperties: false
+    CaseDetail:
+      type: object
+      properties:
+        case_id: *id005
+        external_reference_id: *id001
+        program_code: *id001
+        market_code: *id007
+        status: *id006
+        created_at: *id008
+        updated_at: *id008
+        row_version:
+          type: integer
+          minimum: 0
+        assignment:
+          oneOf:
+          - type: 'null'
+          - type: object
+            properties:
+              survey_version_id: *id005
+              program_version_id: *id005
+              configuration_hash:
+                type: string
+                pattern: ^[a-f0-9]{64}$
+              reason:
+                type: string
+                maxLength: 500
+            required:
+            - survey_version_id
+            - program_version_id
+            - configuration_hash
+            - reason
+            additionalProperties: false
+        latest_outcome:
+          oneOf:
+          - type: 'null'
+          - &id009
+            type: string
+            enum:
+            - PASS
+            - REVIEW
+            - ESCALATE
+            - UNVERIFIABLE
+            - INCOMPLETE
+      required:
+      - case_id
+      - external_reference_id
+      - program_code
+      - market_code
+      - status
+      - created_at
+      - updated_at
+      - row_version
+      - assignment
+      - latest_outcome
+      additionalProperties: false
+    AttemptSummary:
+      type: object
+      properties:
+        attempt_id: *id005
+        case_id: *id005
+        attempt_number:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - CREATED
+          - DIALING
+          - RINGING
+          - CONNECTED
+          - ENDING
+          - ENDED
+          - FAILED
+          - UNKNOWN
+        technical_disposition:
+          oneOf:
+          - type: 'null'
+          - type: string
+            enum:
+            - CONNECTED_COMPLETED
+            - NO_ANSWER
+            - BUSY
+            - VOICEMAIL
+            - WRONG_DESTINATION
+            - CONNECTION_FAILED
+            - DISCONNECTED
+            - TIMEOUT
+            - CANCELLED
+            - UNKNOWN
+        conversation_disposition:
+          type: string
+          enum:
+          - NOT_STARTED
+          - COMPLETED
+          - WRONG_PERSON
+          - REFUSED
+          - CALLBACK_REQUESTED
+          - UNRESPONSIVE
+          - IDENTITY_UNVERIFIED
+          - UNSUPPORTED_LANGUAGE
+          - INCOMPLETE
+        started_at:
+          oneOf:
+          - type: 'null'
+          - *id008
+        ended_at:
+          oneOf:
+          - type: 'null'
+          - *id008
+        evidence_state:
+          type: string
+          enum:
+          - PENDING
+          - COMPLETE
+          - PARTIAL
+          - MISSING
+          - DELETED
+      required:
+      - attempt_id
+      - case_id
+      - attempt_number
+      - status
+      - technical_disposition
+      - conversation_disposition
+      - started_at
+      - ended_at
+      - evidence_state
+      additionalProperties: false
+    Result:
+      type: object
+      properties:
+        case_id: *id005
+        attempt_id: *id005
+        evaluation_id: *id005
+        status: *id006
+        outcome: *id009
+        suspected_mis_selling:
+          type:
+          - boolean
+          - 'null'
+        review_status:
+          type: string
+          enum:
+          - PENDING
+          - UNDER_REVIEW
+          - CLOSED
+          - NOT_REQUIRED
+        evaluated_at: *id008
+        output:
+          type: object
+          description: Program-approved result projection, separately schema validated;
+            no recordings, unrestricted transcript or internal reviewer notes by default.
+      required:
+      - case_id
+      - attempt_id
+      - evaluation_id
+      - status
+      - outcome
+      - suspected_mis_selling
+      - review_status
+      - evaluated_at
+      - output
+      additionalProperties: false
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        correlation_id:
+          type: string
+        detail:
+          type: string
+      required:
+      - type
+      - title
+      - status
+      - code
+      - correlation_id
+      additionalProperties: false
+    CaseCommand:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        expected_row_version:
+          type: integer
+          minimum: 0
+      required:
+      - reason
+      - expected_row_version
+      additionalProperties: false
+    RescheduleCommand:
+      type: object
+      properties:
+        scheduled_at: *id008
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        expected_row_version:
+          type: integer
+          minimum: 0
+      required:
+      - scheduled_at
+      - timezone
+      - reason
+      - expected_row_version
+      additionalProperties: false
+    CasePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseDetail'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    AttemptPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptSummary'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false

@@ -1,0 +1,27 @@
+# Domain model
+
+Core relations (IDs are internal opaque UUID unless noted):
+```mermaid
+erDiagram
+ SOURCE_SYSTEM ||--o{ CALLBACK_REQUEST : submits
+ CALLBACK_REQUEST ||--|| CALLBACK_CASE : creates
+ CALLBACK_CASE ||--|| CASE_CONTEXT_SNAPSHOT : owns
+ CALLBACK_CASE ||--o{ CASE_ASSIGNMENT : pins
+ PROGRAM ||--o{ PROGRAM_VERSION : releases
+ SURVEY ||--o{ SURVEY_VERSION : releases
+ SURVEY_VERSION }o--o{ BLOCK_VERSION : pins
+ CASE_ASSIGNMENT }o--|| PROGRAM_VERSION : references
+ CASE_ASSIGNMENT }o--|| SURVEY_VERSION : references
+ CALLBACK_CASE ||--o{ CALL_ATTEMPT : tracks
+ CALL_ATTEMPT ||--o{ VOICE_SESSION : connects
+ CALL_ATTEMPT ||--o| SURVEY_RUN : executes
+ SURVEY_RUN ||--o{ RESPONSE_REVISION : captures
+ CALL_ATTEMPT ||--o{ RECORDING : has
+ CALL_ATTEMPT ||--o{ TRANSCRIPT_SEGMENT : has
+ CALL_ATTEMPT ||--o{ EVALUATION_RUN : evaluated
+ EVALUATION_RUN ||--o{ FINDING : reports
+ CALLBACK_CASE ||--o{ REVIEW_TASK : assigned
+ REVIEW_TASK ||--o{ REVIEW_DECISION : records
+```
+
+A case is the obligation, not a customer master/policy. Request original body stored protected/minimised per policy, canonical hash for dedupe. Context snapshot immutable; updates require authorised new case/revision semantics, not overwriting original. Assignment versions immutable once used; reassignment explicit and audited. Attempt can be no-answer without survey run; connected attempt begins run per config. A session can restart only by policy; events correlated to actual session. Initial each attempted survey run independent, no cross-call response carry-over. Evaluation can run again without redial; runs versioned and distinct from human review. Metrics derive from case/attempt/run/finding facts with denominators explicitly described.

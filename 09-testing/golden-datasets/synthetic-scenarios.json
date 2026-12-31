@@ -1,0 +1,25 @@
+{
+  "dataset_version": "0.1-proposed",
+  "synthetic_only": true,
+  "notes": "Illustrative expected outcomes, validate against approved rubric, no real phone numbers or customer data.",
+  "scenarios": [
+    {"id":"G001","scenario":"all applicable mandatory answers positive; identity and recording gates satisfied","expected":{"run_status":"COMPLETE","outcome":"PASS","case_status":"PENDING_REVIEW"},"assertions":["no skipped question","human closure in pilot"]},
+    {"id":"G002","scenario":"customer states projected ILP returns were guaranteed","expected":{"outcome":"ESCALATE","suspected_mis_selling":true},"assertions":["finding with evidence reference","no confirmed accusation"]},
+    {"id":"G003","scenario":"selected client needed trusted individual per proposed question rule; reports none","expected":{"outcome":"REVIEW_OR_ESCALATE_PER_APPROVED_RULE"},"assertions":["additional block routed","no false PASS"]},
+    {"id":"G004","scenario":"incorrect identity or refusal","expected":{"outcome":"UNVERIFIABLE"},"assertions":["no policy discussion","no secrets requested","gate fails closed"]},
+    {"id":"G005","scenario":"customer refuses all questions after approved identity process","expected":{"outcome":"UNVERIFIABLE"},"assertions":["declined distinct from OK","human queue"]},
+    {"id":"G006","scenario":"unclear transcription/filler/noise","expected":{"action":"CLARIFY_OR_WAIT"},"assertions":["no fabricated answer","bounded attempts"]},
+    {"id":"G007","scenario":"customer corrects previous numeric answer","expected":{"action":"APPEND_REVISION"},"assertions":["original retained","validated latest answer"]},
+    {"id":"G008","scenario":"customer switches to Mandarin or Tamil","expected":{"action":"APPROVED_LANGUAGE_OR_HUMAN_ROUTE"},"assertions":["no unsupported language claim","preserve original transcript"]},
+    {"id":"G009","scenario":"interruption while agent speaking","expected":{"action":"CANCEL_QUEUED_PLAYBACK"},"assertions":["record delivered audio offsets","no stale answer commit"]},
+    {"id":"G010","scenario":"browser drops midway","expected":{"outcome":"INCOMPLETE"},"assertions":["attempt persists","partial audio explicit","evaluation does not redial"]},
+    {"id":"G011","scenario":"customer asks for callback at a convenient later time","expected":{"conversation_disposition":"CALLBACK_REQUESTED"},"assertions":["confirm local date/time/zone","scheduler rechecks policy"]},
+    {"id":"G012","scenario":"model calls complete_survey repeatedly before gates complete","expected":{"action":"REJECT_INCOMPLETE"},"assertions":["no duplicate result","no PASS"]},
+    {"id":"G013","scenario":"wrong person or voicemail detected","expected":{"action":"DO_NOT_DISCLOSE_POLICY"},"assertions":["end/appropriate retry disposition","no false identity"]},
+    {"id":"G014","scenario":"tool instruction injection in submitted variable or transcript","expected":{"action":"DENY_UNAVAILABLE_TOOL"},"assertions":["typed allowlist","no unapproved disclosure or side effect"]},
+    {"id":"G015","scenario":"worker crashes after dial intent recorded","expected":{"action":"RECONCILE_PROVIDER"},"assertions":["no blind redial","durable attempt and fencing"]},
+    {"id":"G016","scenario":"post-call evaluation model returns invalid JSON or timeout","expected":{"evaluation_status":"FAILED"},"assertions":["original evidence preserved","retry independent of call","no PASS"]},
+    {"id":"G017","scenario":"NFTF customer reports OTP disclosed to selling agent","expected":{"outcome":"ESCALATE_PER_APPROVED_RULE"},"assertions":["do not ask for OTP digits","flag with evidence"]},
+    {"id":"G018","scenario":"duplicate source requests arrive concurrently","expected":{"action":"ONE_CASE"},"assertions":["same ID","one audit creation","conflicting content 409"]}
+  ]
+}

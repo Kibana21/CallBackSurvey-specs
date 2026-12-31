@@ -1,0 +1,184 @@
+{
+  "survey_code": "SYNTH_ILP_VERIFICATION",
+  "version": 1,
+  "start_state": "greeting",
+  "variable_access": {
+    "customer_name": "POST_VERIFICATION",
+    "premium": "BACKEND_ONLY",
+    "preferred_language": "IMMEDIATE",
+    "product_type": "POST_VERIFICATION"
+  },
+  "questions": [
+    {
+      "id": "premium_amount",
+      "text": "What is your periodic premium amount?",
+      "type": "DECIMAL",
+      "required": true,
+      "wording_mode": "PARAPHRASE",
+      "instructions": [
+        "Do not reveal the expected amount. Confirm unclear numbers before recording."
+      ],
+      "max_clarifications": 2
+    }
+  ],
+  "states": [
+    {
+      "id": "greeting",
+      "kind": "GREETING",
+      "instructions": [
+        "Introduce the automated assistant and approved verification purpose without revealing policy details."
+      ],
+      "question_ids": [],
+      "allowed_tools": [
+        "wait_for_customer"
+      ],
+      "transitions": [
+        {
+          "to": "disclosure",
+          "priority": 1,
+          "when": {
+            "fact": "greeting_done",
+            "operator": "EQ",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "disclosure",
+      "kind": "DISCLOSURE",
+      "instructions": [
+        "Follow approved disclosure and consent process."
+      ],
+      "question_ids": [],
+      "allowed_tools": [
+        "record_answer",
+        "end_call"
+      ],
+      "transitions": [
+        {
+          "to": "verify",
+          "priority": 1,
+          "when": {
+            "fact": "recording_gate",
+            "operator": "GATE_PASSED"
+          }
+        },
+        {
+          "to": "unverifiable",
+          "priority": 2,
+          "when": {
+            "fact": "customer_declined",
+            "operator": "EQ",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "kind": "VERIFICATION",
+      "instructions": [
+        "Use approved synthetic identity check; never request secret codes."
+      ],
+      "question_ids": [],
+      "allowed_tools": [
+        "verify_identity",
+        "end_call"
+      ],
+      "transitions": [
+        {
+          "to": "premium",
+          "priority": 1,
+          "when": {
+            "fact": "identity_gate",
+            "operator": "GATE_PASSED"
+          }
+        },
+        {
+          "to": "unverifiable",
+          "priority": 2,
+          "when": {
+            "fact": "identity_failed",
+            "operator": "EQ",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "premium",
+      "kind": "QUESTION_BLOCK",
+      "instructions": [
+        "Ask one question at a time; backend validates amount."
+      ],
+      "question_ids": [
+        "premium_amount"
+      ],
+      "allowed_tools": [
+        "record_answer",
+        "request_clarification",
+        "complete_survey",
+        "end_call"
+      ],
+      "transitions": [
+        {
+          "to": "closing",
+          "priority": 1,
+          "when": {
+            "fact": "premium",
+            "operator": "ALL_REQUIRED_VALIDATED"
+          }
+        },
+        {
+          "to": "unverifiable",
+          "priority": 2,
+          "when": {
+            "fact": "premium",
+            "operator": "CLARIFICATION_LIMIT_REACHED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "kind": "CONCLUSION",
+      "instructions": [
+        "Use approved neutral closure; do not promise uncommitted action."
+      ],
+      "question_ids": [],
+      "allowed_tools": [
+        "complete_survey",
+        "end_call"
+      ],
+      "transitions": [
+        {
+          "to": "done",
+          "priority": 1,
+          "when": {
+            "fact": "completion_gate",
+            "operator": "GATE_PASSED"
+          }
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "kind": "TERMINAL",
+      "instructions": [],
+      "question_ids": [],
+      "allowed_tools": [],
+      "transitions": []
+    },
+    {
+      "id": "unverifiable",
+      "kind": "TERMINAL",
+      "instructions": [
+        "Route human review; do not mark PASS."
+      ],
+      "question_ids": [],
+      "allowed_tools": [],
+      "transitions": []
+    }
+  ]
+}
