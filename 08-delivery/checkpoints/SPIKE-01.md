@@ -4,7 +4,7 @@ Status: Planned (proposed v0.2.0); not started. This resolves CP00-011.
 
 ## Prerequisites
 - CP-00 approval of this spike's scope and timebox.
-- Approved, separately issued **test** credentials supplied through a secret manager or environment. **Not** the prototype service-account file; implementation agents must not read or use that file.
+- Approved, separately issued **test** credentials supplied through a secret manager or environment. **Not** the prototype service-account file; implementation agents must not read or use that file. A CP00-001 gate exception for synthetic development does **not** cover SPIKE-01.
 - OD-003 approval for processing tester voices with the selected model and region (CP00-045).
 - Synthetic scripts only. No customer data, no phone numbers, no telephony.
 

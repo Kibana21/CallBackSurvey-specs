@@ -1,6 +1,6 @@
 # ADR-013 — Single enterprise organisation with organisation scope dimension
 
-Status: Proposed — owner direction received 31 Dec 2026; formal acceptance pending at CP-00 sign-off. Needed by CP-01.
+Status: **Accepted** — CP-00, 31 Dec 2026, with conditions ([acceptance record](../08-delivery/acceptance-evidence/CP-00-acceptance.md)).
 
 ## Context
 Prototype open question Q1 (one insurer or several). Retrofitting a scope dimension after authorisation is built is costly; building SaaS multitenancy now is speculative.

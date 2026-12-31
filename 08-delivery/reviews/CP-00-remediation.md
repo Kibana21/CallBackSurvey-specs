@@ -14,7 +14,7 @@
 |---|---|---|
 | 1 | Retain Python/FastAPI/Pydantic/SQLAlchemy/Alembic/PostgreSQL/Next.js | ADR-001 (Python 3.12 pinned), solution-architecture |
 | 2 | Modular monolith; workers when required | ADR-002, solution/deployment architecture |
-| 3 | PostgreSQL store + outbox; defer TaskIQ/Redis | ADR-003, ADR-011 (adoption triggers), backend/deployment architecture, CP-01/CP-02 scope |
+| 3 | PostgreSQL store + outbox; defer TaskIQ/Redis deployment (clarified: TaskIQ + Redis is the target, see §8) | ADR-003, ADR-011, backend/deployment architecture, CP-01/CP-02 scope |
 | 4 | Single enterprise organisation with organisation scope | ADR-013, access-control-model §2, data model, scope.md |
 | 5 | Next.js BFF, enterprise OIDC, protected cookies; synthetic auth disabled in production | ADR-012, frontend-architecture, security-architecture, AC-F001-011/021/022 |
 | 6 | Complete permission catalogue and role × permission × scope matrix | [access-control-model.md](../../02-architecture/access-control-model.md) (37 permissions, 7 roles, O/S/T levels, SOD-001..004) |
@@ -29,7 +29,7 @@
 | 15 | Time-boxed Gemini Live feasibility spike | [SPIKE-01.md](../checkpoints/SPIKE-01.md); prerequisite of CP-04; ADR-005/007 provisional |
 | 16 | Finding-disposition register | [CP-00-finding-dispositions.md](CP-00-finding-dispositions.md) |
 
-**Credential constraint honoured:** the prototype service-account file was not opened, printed, copied, moved, modified or transmitted. The owner asked for it to stay in place, so it remains. CP00-001 stays open as an owner action.
+**Credential constraint:** during remediation the prototype service-account file was not opened, printed, copied, moved, modified or transmitted. One historical partial read occurred during the initial review, before the no-access instruction; it is disclosed in §10. The owner asked for it to stay in place, so it remains. CP00-001 stays open as an owner action.
 
 ## 2. Findings resolved
 **Resolved, no owner decision needed (7):** CP00-009, 021, 022, 025, 050, 054, 056.
@@ -68,7 +68,7 @@ These deadlines also appear in [roadmap.md](../roadmap.md) and in each checkpoin
 ## 4. Decisions still awaiting owner approval
 | # | Decision | Reference | Needed by |
 |---|---|---|---|
-| A1 | Remediate the prototype credential (rotate/revoke) **or** record explicit risk acceptance while the file is retained | CP00-001 | CP-00 exit; before SPIKE-01 |
+| A1 | Remediate the prototype credential, **or** record a gate exception limited to isolated synthetic development (CP-01/CP-02); retention is not permission to use; CP00-001 stays open | CP00-001 | CP-00 exit; remediation before SPIKE-01 |
 | A2 | Formal acceptance of ADR-001, 002, 003, 011, 012, 013, 014 | CP00-003 | CP-00 exit |
 | A3 | Approve the CP-01 contract additions | CP00-002 | CP-00 exit |
 | A4 | Approve the role × permission × scope matrix and SoD rules, including SOD-001 strict maker/checker separation, SOD-003 admin exclusions, AUDITOR evidence read/playback, and group-SoD residual risk | OD-014; CP00-037/043 | CP-00 exit |
@@ -149,3 +149,37 @@ CP-01 must not start until all of the following are complete:
 3. **A9:** owner confirmation of the prototype delta removals (CP-00 gate item 1).
 
 No other finding blocks CP-01. Findings deferred to CP-02 and later do not block CP-01, but those due before CP-02 (§3) should be worked in parallel with CP-01 so that CP-02 isn't delayed. SPIKE-01 may run in parallel with CP-01 once A1 and A8 are settled.
+
+## 8. Addendum — owner clarifications applied for final acceptance (31 Dec 2026)
+| # | Clarification | Applied in |
+|---|---|---|
+| 1–2 | TaskIQ + Redis is the **target** background execution architecture; deployment deferred until a checkpoint requires it. PostgreSQL stays authoritative. The outbox and relay handle reliable publication to TaskIQ, not execution. No custom job framework. | ADR-011 (rewritten), ADR-002, ADR-003, index, solution/backend/deployment architecture, audit-integrity §5, logical data model, glossary, NFR-REL-001, traceability matrix, roadmap, CP-02/CP-05/CP-06, disposition CP00-012 |
+| 3–4 | Python 3.12, FastAPI, PostgreSQL, SQLAlchemy, Alembic, Next.js, modular monolith, separately deployable workers, single-organisation scope, OIDC + BFF, immutable versions, backend-controlled conversation state and evidence preservation are all retained | No change required. Confirmed by validation (§9). |
+| 5 | Credential and GoogleLive retained unmodified and not accessed after the no-access instruction (historical access disclosed in §10). CP00-001 is an unresolved security finding. Any exception must be owner-recorded and limited to isolated synthetic development. Retention ≠ permission. | CP-00 gate, security-architecture, SPIKE-01, roadmap, disposition CP00-001 |
+| 6 | CP-01 has no dependency on Gemini, real customer information or real telephony | CP-01 "Independence constraints" and gate item; F001 exclusions |
+| 7 | Acceptance checklist | [CP-00-acceptance-checklist.md](CP-00-acceptance-checklist.md) |
+| 8 | Later findings remain deferred; CP-01 scope unchanged | Disposition register (23 deferred); CP-01 scope text unchanged apart from the independence statement |
+| 9 | Final consistency validation | §9 |
+
+The deployment of TaskIQ, Redis and the relay is now **planned for CP-06**, or CP-05 if evidence finalisation needs asynchronous tasks. It was previously "relay worker at CP-02". CP-02 writes outbox records transactionally but deploys no relay or broker.
+
+## 9. Final consistency validation (after clarifications)
+Run with the same scratchpad validator, plus 12 checks specific to the clarifications. **Result: 61 of 61 checks passed.**
+- All 49 checks from §6 pass again: OpenAPI, schemas, examples, links, coverage, dependencies, access matrix and review consistency.
+- ADR-011 states TaskIQ + Redis as the target, the relay as publication only, and no custom framework.
+- No competing PostgreSQL job-framework wording remains outside ADR-011.
+- PostgreSQL is stated as authoritative in ADR-003 and ADR-011.
+- CP-02 deploys no relay, TaskIQ or Redis.
+- CP-01, F001 ACs and TCs contain no Gemini, provider or telephony dependency, and the CP-01 independence statement is present.
+- The CP-00 gate records the credential exception rule.
+- The retained architecture terms are present in their ADRs.
+- The checklist covers every required area, and its 11 CP-01 operations match the contract.
+- CP-01 scope is F001 only.
+- CP-00 is not marked accepted anywhere.
+
+During this step, two validator checks were tightened because the clarification made earlier wording legitimate ("TaskIQ workers"; "No custom job framework"). The specifications themselves needed no further fixes.
+
+## 10. Credential access disclosure
+During the **initial CP-00 review**, before any instruction not to access credentials, the agent ran a command that displayed the first 120 bytes of `GoogleLive/api_key.json`. Those bytes showed the credential type (`service_account`) and the GCP project ID. The private-key field was filtered from the output and was not displayed. During the remediation step, the agent ran a file-existence check (`ls`) on the same path. No other access occurred. The file was never modified, copied, moved or transmitted outside the local session.
+
+Because the project ID appeared in the session transcript, the owner should take this exposure into account when deciding on CP00-001.

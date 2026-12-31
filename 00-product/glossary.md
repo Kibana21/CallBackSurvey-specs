@@ -21,7 +21,7 @@
 | Finding | Suspected issue with evidence; validation status CANDIDATE / VALIDATED / NOT_VALIDATED; resolution UNRESOLVED / CONFIRMED / DISMISSED / INCONCLUSIVE via human decision; not confirmed mis-selling by automation |
 | Review decision | Separate human assessment, with reason, actor and timestamp |
 | Staging | Immutable test snapshot; distinct from released production config |
-| Outbox | PostgreSQL table written in the same transaction as the state change, relayed at least once by the worker process |
+| Outbox | PostgreSQL table written in the same transaction as the state change; the outbox relay publishes records to TaskIQ at least once (ADR-011) |
 | Organisation | The single enterprise organisation operating the platform; always-present scope dimension (ADR-013), not SaaS tenancy |
 | BFF | Next.js backend-for-frontend holding the OIDC session server-side; browser receives only an opaque HttpOnly cookie |
 | Audit chain | Per-chain sequence of audit records linked by SHA-256 hashes; verified and checkpointed; anchored independently before production |

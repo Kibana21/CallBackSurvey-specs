@@ -3,22 +3,22 @@ Revision 0.2.0-proposed. Each checkpoint is a review gate and vertical slice. Th
 
 | Checkpoint | Deliverable | Prerequisite | Status |
 |---|---|---|---|
-| [CP-00](checkpoints/CP-00.md) | Specification baseline: product boundary, requirements hierarchy, domain and lifecycle, architecture, initial contracts, checkpoint ordering, open decisions; **formal acceptance of CP-01 ADRs** | None | Proposed (v0.2.0) |
-| [SPIKE-01](checkpoints/SPIKE-01.md) | Time-boxed Gemini Live feasibility spike (throwaway code, synthetic only) informing ADR-005/ADR-007, conversation engine and voice runtime | CP-00 approval of spike scope; approved test credentials; OD-003 test-processing approval | Planned; may run in parallel with CP-01/CP-02 |
+| [CP-00](checkpoints/CP-00.md) | Specification baseline: product boundary, requirements hierarchy, domain and lifecycle, architecture, initial contracts, checkpoint ordering, open decisions; **formal acceptance of CP-01 ADRs** | None | **Accepted with conditions** (31 Dec 2026; [record](acceptance-evidence/CP-00-acceptance.md)) |
+| [SPIKE-01](checkpoints/SPIKE-01.md) | Time-boxed Gemini Live feasibility spike (throwaway code, synthetic only) informing ADR-005/ADR-007, conversation engine and voice runtime | CP-00 approval of spike scope; approved test credentials (never the prototype credential); OD-003 test-processing approval; not covered by any CP00-001 gate exception | Planned; **execution not approved** (needs separate owner approval and credential prerequisites); not a CP-01 dependency |
 | [CP-01](checkpoints/CP-01.md) | Foundation: F001. FastAPI + PostgreSQL only (no Redis/TaskIQ), access control matrix, audit hash chain, health, errors, Next.js BFF auth shell | CP-00 | Planned |
-| [CP-02](checkpoints/CP-02.md) | Callback intake and case management: F002/F003 initial; source registry, API intake, minimal configuration model, list/detail, cancellation, PostgreSQL outbox + relay worker | CP-01 | Planned |
+| [CP-02](checkpoints/CP-02.md) | Callback intake and case management: F002/F003 initial; source registry, API intake, minimal configuration model, list/detail, cancellation, transactional outbox records (relay/TaskIQ not yet deployed) | CP-01 | Planned |
 | [CP-03](checkpoints/CP-03.md) | Survey authoring/assignment: F004/F005; program/profile management, structured Survey Studio, graph lint, approval, assignment selecting approved versions | CP-02 | Planned |
 | [CP-04](checkpoints/CP-04.md) | Conversation execution: F006; deterministic engine, tools, prompt compiler, behaviour profile and text simulator | CP-03; **SPIKE-01 report** | Planned |
 | [CP-05](checkpoints/CP-05.md) | Browser voice and evidence MVP: F007/F008; Gemini adapter browser, fake adapter, recordings/transcripts/playback, call trace; voice worker process | CP-04 | Planned |
-| [CP-06](checkpoints/CP-06.md) | Evaluation/review: F009/F010; authoritative post-call evaluation + deterministic rules, review queues; scoped result API | CP-05 | Planned |
+| [CP-06](checkpoints/CP-06.md) | Evaluation/review: F009/F010; authoritative post-call evaluation + deterministic rules, review queues; scoped result API; **deploy outbox relay + TaskIQ workers + Redis** (ADR-011) | CP-05 | Planned |
 | [CP-07](checkpoints/CP-07.md) | Test Lab: F012; staging pinned versions, schema tests, audio replay, simulations, role-play scenarios, model metrics, release gate | CP-06 | Planned |
-| [CP-08](checkpoints/CP-08.md) | Scheduling and telephony: F011/F014; durable PostgreSQL job scheduler, retry policies and Genesys transport | CP-07 | Planned |
+| [CP-08](checkpoints/CP-08.md) | Scheduling and telephony: F011/F014; TaskIQ-executed scheduling with PostgreSQL scheduling/lease records, retry policies and Genesys transport | CP-07 | Planned |
 | [CP-09](checkpoints/CP-09.md) | Production readiness: F013 + cross-cutting hardening; dashboards, webhooks, observability, cost, recovery, security, audit anchoring | CP-08 | Planned |
 
 ## Pre-start resolution deadlines (from the CP-00 review)
 | Before | Findings that must be resolved or waived |
 |---|---|
-| CP-00 exit | CP00-001 (owner records remediation or risk acceptance), CP00-002, CP00-003, CP00-005, CP00-012, CP00-013, CP00-016, CP00-020, CP00-037, CP00-043, CP00-052 (F001), CP00-055 (owner confirmations) |
+| CP-00 exit | CP00-001 (owner remediation, or owner-recorded gate exception limited to isolated synthetic development), CP00-002, CP00-003, CP00-005, CP00-012, CP00-013, CP00-016, CP00-020, CP00-037, CP00-043, CP00-052 (F001), CP00-055 (owner confirmations) |
 | SPIKE-01 | CP00-045 (tester voice processing approval), approved test credentials (not the prototype key) |
 | CP-02 | CP00-006, CP00-007 (enum shape confirmation), CP00-018/019 (approval), CP00-023, CP00-024, CP00-027, CP00-036, CP00-038, CP00-039, CP00-041, CP00-042, CP00-044, CP00-048, CP00-052/053 (F002/F003) |
 | CP-03 | CP00-004, CP00-026, CP00-028, CP00-029, CP00-033, CP00-046, CP00-049 |

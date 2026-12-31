@@ -1,6 +1,6 @@
 # ADR-012 — Authentication and authorisation
 
-Status: Proposed — owner direction received 31 Dec 2026 (BFF + enterprise OIDC + protected session cookies); formal acceptance pending at CP-00 sign-off. Real IdP details remain OD-001. Needed by CP-01.
+Status: **Accepted** — CP-00, 31 Dec 2026, with conditions ([acceptance record](../08-delivery/acceptance-evidence/CP-00-acceptance.md)). Real IdP details remain OD-001; production security decisions are revisited before production.
 
 ## Context
 Enterprise compliance and recording privacy.

@@ -1,12 +1,12 @@
 # CallBackSurvey — CP-00 specification baseline
 
-**Revision:** 0.2.0-proposed · 31 December 2026 · **Status:** Proposed, pending owner approval
+**Revision:** 0.2.0 · 31 December 2026 · **Status:** CP-00 accepted with conditions ([acceptance record](08-delivery/acceptance-evidence/CP-00-acceptance.md))
 
 CallBackSurvey is a standalone, API-driven customer callback and evidence platform. Its initial business use case is Singapore insurance post-sale verification. The upstream application submits customer contact details and business context, and CallBackSurvey manages everything from intake to verified results. It is not a CRM or policy administration system. It is designed for a single enterprise organisation (ADR-013).
 
 ## What changed in 0.2.0
 This revision remediates the CP-00 specification review. See [CP-00-remediation.md](08-delivery/reviews/CP-00-remediation.md) and the per-finding [disposition register](08-delivery/reviews/CP-00-finding-dispositions.md). In summary:
-- CP-01 runs on PostgreSQL only; TaskIQ and Redis are deferred.
+- CP-01 runs on PostgreSQL only. TaskIQ + Redis remain the target background execution architecture, deployed when a checkpoint first needs asynchronous tasks (planned CP-06; ADR-011).
 - Authentication uses a Next.js BFF.
 - New [access-control model](02-architecture/access-control-model.md) and [audit integrity design](02-architecture/audit-integrity.md).
 - CP-01 API contracts added.
@@ -39,6 +39,7 @@ This revision remediates the CP-00 specification review. See [CP-00-remediation.
 The original prototype code and credentials live outside this repository. Implementation agents must not read, copy or use prototype credential files.
 
 ## Status
-- CP-00: Proposed (v0.2.0); owner sign-off pending.
+- CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains unresolved under a limited synthetic-development exception for CP-01/CP-02.
+- CP-01: implementation plan in preparation for owner review; no implementation started.
 - SPIKE-01, CP-01 onward: Planned, not implemented or tested.
 - Open decisions: [decision register](07-decisions/index.md).

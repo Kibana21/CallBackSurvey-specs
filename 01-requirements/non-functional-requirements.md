@@ -11,7 +11,7 @@ Revision 0.2.0-proposed. Acceptance mapping of NFRs is in 08-delivery/traceabili
 | NFR-AUD-001 | Append-only audit events with SHA-256 hash chain, serialised per-chain sequence, verification and checkpoints (audit-integrity.md); restricted access, correlation; independent anchoring before production | DB mutation denial, tamper/verification detection, concurrency contiguity, access event; anchoring verified at CP-09 |
 | NFR-DATA-001 | Data minimisation and configurable retention/legal hold with approved deletion | Retention test with synthetic data; no production policy assumed |
 | NFR-DATA-002 | Model and storage region/processing approved before customer use | Recorded governance decision and regional config |
-| NFR-REL-001 | Persist state and PostgreSQL outbox transactionally; at-least-once relay (`FOR UPDATE SKIP LOCKED`) and idempotent consumers; no broker dependency until ADR-011 triggers | Kill worker between commit/publish; reconcile without duplicate case/call |
+| NFR-REL-001 | Persist state and PostgreSQL outbox transactionally; outbox relay publishes to TaskIQ at least once; TaskIQ consumers idempotent; Redis loss recoverable from PostgreSQL (ADR-011) | Kill worker between commit/publish; reconcile without duplicate case/call |
 | NFR-REL-002 | Distinguish missing/partial evidence, incomplete survey, provider and evaluation errors | Fault injection, no false PASS |
 | NFR-REL-003 | DB and object backup/restore; operational reconciliation | Restore drill; proposed RPO/RTO to be agreed |
 | NFR-PERF-001 | Initial 10 concurrent independent browser test calls | Controlled load test; verify no lost answers/cross-session leakage; quota check |

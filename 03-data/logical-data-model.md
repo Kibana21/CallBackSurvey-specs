@@ -1,6 +1,6 @@
 # Logical data model
 
-Use PostgreSQL with UUIDs, timestamptz UTC, JSONB only for variable schema/context/version definitions or approved flexible metadata; relational keys for case, attempt, response and lifecycle. Migrations in backend via Alembic. This is logical target, not complete SQL DDL. CP-01 tables: organisations, principals, permissions/roles/role_permissions/sod_rules, role_assignments, audit_events, audit_chain_heads, audit_checkpoints, bff_sessions. CP-02 adds source registry, minimal configuration (program_versions, survey_versions, assignment pin/hash — CP00-048), requests, cases, snapshots, assignments, outbox. Subsequent checkpoints extend the schema compatibly. Revision 0.2.0-proposed.
+Use PostgreSQL with UUIDs, timestamptz UTC, JSONB only for variable schema/context/version definitions or approved flexible metadata; relational keys for case, attempt, response and lifecycle. Migrations in backend via Alembic. This is logical target, not complete SQL DDL. All tables live in the `public` schema (ADR-016). CP-01 tables: organisations, principals, permissions/roles/role_permissions/sod_rules, role_assignments, audit_events, audit_chain_heads, audit_checkpoints, bff_sessions. CP-02 adds source registry, minimal configuration (program_versions, survey_versions, assignment pin/hash — CP00-048), requests, cases, snapshots, assignments, outbox_events (written; relayed once TaskIQ is deployed). Subsequent checkpoints extend the schema compatibly. Revision 0.2.0-proposed.
 
 | Table | Key fields and relationships | Constraints / indexes |
 |---|---|---|
@@ -32,10 +32,10 @@ Use PostgreSQL with UUIDs, timestamptz UTC, JSONB only for variable schema/conte
 | review_tasks | case_id, evaluation_id, queue, owner, status, due | index status/due/owner |
 | review_decisions | task_id, actor_id, decision, reason, supersedes, time | append-only |
 | model_usage | attempt/session, provider, units, rate_version, currency, estimated/billed, timestamps | numeric nonnegative when available |
-| audit_events | see audit-integrity.md §2 (organisation_id, chain_id, sequence, actor, action, entity, outcome, correlation, details, hash_version, prev_hash, hash) | UNIQUE(chain_id, sequence); app role INSERT/SELECT only; update/delete trigger; protected reads |
+| audit_events | see audit-integrity.md §2 (organisation_id, chain_id, sequence, actor, action, entity, outcome, correlation, details, hash_version, prev_hash, hash) | UNIQUE(chain_id, sequence); update/delete/truncate triggers; role-based INSERT/SELECT-only grants in production (CP-09; ADR-016); protected reads |
 | audit_chain_heads, audit_checkpoints | chain tip (last_sequence, last_hash); periodic checkpoints with anchor_state/anchor_ref | head row locked last in transaction |
-| bff_sessions (schema `bff`) | session id hash, principal ref, encrypted token set, created/last_seen/expires | BFF role only; expired rows purged |
-| outbox_events, processed_events | event_id, aggregate_type, aggregate_id, aggregate_version, event_type, payload, created, available_at, published_at, attempts, last_error | unique event ID; relay claims with FOR UPDATE SKIP LOCKED; consumer unique(event,consumer) (CP-02) |
+| bff_sessions | session id hash, principal ref, encrypted token set, csrf hash, created/last_seen/idle and absolute expiry | `public` schema (ADR-016); written only by the BFF; expired rows purged; dedicated BFF role in production (CP-09) |
+| outbox_events, processed_events | event_id, aggregate_type, aggregate_id, aggregate_version, event_type, payload, created, available_at, published_at, attempts, last_error | unique event ID; written from CP-02; outbox relay (deployed with TaskIQ, ADR-011) publishes to TaskIQ; consumer unique(event,consumer) (CP-02) |
 | webhook_endpoints, webhook_deliveries | source_id, allowed destination/secret ref, event_id, signed attempt state/next_due | approved registered endpoint; unique endpoint/event |
 
 No FK to external customer, agent or policy master. Protect PII columns or encrypted object references, let case search use permissioned minimal fields. Foreign-key deletion restrictions and retention workflow guard history. Do not use JSONB to bypass version validation.

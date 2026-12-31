@@ -24,10 +24,14 @@ The audit log records security- and compliance-relevant actions: authentication 
 | hash | SHA-256 (lowercase hex) over the RFC 8785 (JCS) canonical JSON of all fields above except `hash` and `recorded_at` |
 
 ## 3. Append-only enforcement
-- Migrations run under a **migration owner role**. The application connects as a separate **application role**.
-- The application role is granted `INSERT, SELECT` on `audit_events` and `SELECT, UPDATE` on `audit_chain_heads`. It has **no** `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`.
-- Defence in depth: a `BEFORE UPDATE OR DELETE` trigger on `audit_events` raises an exception for every role. Only an explicit, audited retention procedure (OD-008) may disable it.
-- No API route mutates or deletes audit records.
+**Local development and CP-01 to CP-08 (ADR-016):** a single credential (`APP_DATABASE_URL`) owns all objects in the `public` schema.
+- A `BEFORE UPDATE OR DELETE` row trigger and a `BEFORE TRUNCATE` statement trigger on `audit_events` raise an exception for ordinary statements by any role.
+- No API route mutates or deletes audit records. The application code has no update/delete path for audit rows.
+- **Limitation:** the same credential, or any privileged database owner, can disable the triggers, alter or drop the tables, or rewrite rows directly. In this architecture, protection against a privileged owner rests **only** on hash-chain verification (§5), which detects inconsistent chains but cannot detect a consistently recomputed rewrite without independent anchoring (§6). This is **not** tamper-proof storage and **not** database-level privilege isolation.
+
+**Production (required before production deployment, CP-09; unchanged requirement):**
+- Migrations run under a **migration owner role**. The API connects as a separate **application role**, granted `INSERT, SELECT` on `audit_events` and `SELECT, UPDATE` on `audit_chain_heads`, with **no** `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`. The BFF connects as a role limited to session storage.
+- The triggers remain as defence in depth. Only an explicit, audited retention procedure (OD-008) may disable them.
 
 ## 4. Writing and concurrency
 - `audit_chain_heads(chain_id PK, last_sequence, last_hash, row_version)` holds the chain tip.
@@ -40,7 +44,7 @@ The audit log records security- and compliance-relevant actions: authentication 
 ## 5. Verification
 - The verifier recomputes every hash in a requested range. It checks contiguous sequences, `prev_hash` linkage, and that the last record matches `audit_chain_heads`. It reports the **first** failing sequence and the reason: `HASH_MISMATCH`, `SEQUENCE_GAP`, `PREV_HASH_MISMATCH`, `HEAD_MISMATCH` or `CHECKPOINT_MISMATCH`.
 - It is available through `POST /api/v1/audit-integrity/verifications` (permission `audit.verify`, bounded range) and a CLI command for operators. Each verification writes an `audit.verified` event.
-- Scheduled verification is introduced with the worker process (CP-02 or later). The scheduling interval is an owner decision.
+- Scheduled verification runs as a TaskIQ task once TaskIQ is deployed (ADR-011; planned CP-06). The scheduling interval is an owner decision.
 
 ## 6. Checkpoints and independent anchoring
 - `audit_checkpoints(chain_id, sequence, hash, created_at, anchor_state, anchor_ref)` records the chain tip periodically (proposed: every 1,000 events or 15 minutes, whichever comes first; owner to confirm).

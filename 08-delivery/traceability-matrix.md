@@ -74,7 +74,7 @@ Revision 0.2.0-proposed. Status is Planned; nothing is implemented and no test h
 | NFR-AUD-001 | AC-F001-015, AC-F001-016, AC-F001-017; anchoring: CP-09 gate | TC-F001-015, TC-F001-016, TC-F001-017 | CP-01; CP-09 | Planned |
 | NFR-DATA-001 | To be defined before CP-09 (OD-008) | — | CP-09 | Planned |
 | NFR-DATA-002 | SPIKE-01 governance record; CP-05 gate | — | SPIKE-01; CP-05 | Planned |
-| NFR-REL-001 | AC-F002-004 (outbox relay kill test to be detailed before CP-02) | TC-F002-004 | CP-02 | Planned |
+| NFR-REL-001 | AC-F002-004 (transactional outbox write, CP-02); relay/TaskIQ kill and Redis-loss tests defined at the checkpoint deploying them (planned CP-06) | TC-F002-004 | CP-02; CP-06 | Planned |
 | NFR-REL-002 | AC-F007-003, AC-F008-002, AC-F009-003 | TC-F007-003, TC-F008-002, TC-F009-003 | CP-05; CP-06 | Planned |
 | NFR-REL-003 | To be defined before CP-09 | — | CP-09 | Planned |
 | NFR-PERF-001 | AC-F007-004 | TC-F007-004 | CP-05 | Planned |
