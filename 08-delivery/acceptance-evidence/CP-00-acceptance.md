@@ -62,9 +62,9 @@ Recorded as ADR-015 (accepted). In summary:
 - The credential rule is restated: the agent must not open, read, print, copy, move, modify, delete, transmit or use the prototype credential file, and must not modify the GoogleLive prototype.
 
 ## Post-acceptance owner-directed amendment — local database simplification (31 Dec 2026)
-Recorded as **ADR-016** (accepted). It amends ADR-003 and ADR-014 for local development only:
-- A single database connection, `APP_DATABASE_URL` (database `callbacksurvey`, user `Call360_db_user`, schema `public`), for queries, migrations, audit and BFF sessions.
-- A manually provisioned test database `callbacksurvey_test` with the same credential, under strict guards.
+Recorded as **ADR-016** (accepted; amended the same day when the owner specified database `Call360_db`, application schema `callbacksurvey` and test schema `callbacksurvey_test`, replacing the initial `public` schema and `callbacksurvey_test` database wording). It amends ADR-003 and ADR-014 for local development only:
+- A single database connection, `APP_DATABASE_URL` (database `Call360_db`, user `Call360_db_user`), with schema `callbacksurvey` for all tables, used for queries, migrations, audit and BFF sessions.
+- A manually provisioned test schema `callbacksurvey_test` in the same database, with the same credential and strict live-connection guards.
 - No roles, schemas, databases or provisioning are created by the application.
 
 **Limitation acknowledged:** the shared credential can bypass the audit triggers or alter objects. There is no tamper-proof storage and no database-level privilege isolation in development.

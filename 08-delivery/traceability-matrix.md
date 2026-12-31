@@ -1,15 +1,15 @@
 # Traceability matrix
-Revision 0.2.0-proposed. Status is Planned; nothing is implemented and no test has been executed. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
+Revision 0.2.0. F001 (CP-01) is **accepted** (31 Dec 2026, local synthetic only; evidence in `acceptance-evidence/CP-01/`). Everything else is Planned; nothing beyond CP-01 is implemented. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
 
 ## Functional requirements
 | BR | FR | Feature / CP | Acceptance | Planned test | Status |
 |---|---|---|---|---|---|
-| BR-009, BR-010 | FR-SEC-001 | F001 / CP-01 | AC-F001-001, AC-F001-002, AC-F001-003, AC-F001-004, AC-F001-021, AC-F001-022 | TC-F001-001, TC-F001-002, TC-F001-003, TC-F001-004, TC-F001-021, TC-F001-022 | Planned (detailed v0.2.0) |
-| BR-009, BR-010 | FR-SEC-002 | F001 / CP-01 | AC-F001-005, AC-F001-006, AC-F001-007, AC-F001-008 | TC-F001-005, TC-F001-006, TC-F001-007, TC-F001-008 | Planned (detailed v0.2.0) |
-| BR-009, BR-010 | FR-SEC-003 | F001 / CP-01 | AC-F001-009, AC-F001-010, AC-F001-011 | TC-F001-009, TC-F001-010, TC-F001-011 | Planned (detailed v0.2.0) |
-| BR-009, BR-010 | FR-SEC-004 | F001 / CP-01 | AC-F001-013, AC-F001-014 | TC-F001-013, TC-F001-014 | Planned (detailed v0.2.0) |
-| BR-009, BR-010 | FR-SEC-005 | F001 / CP-01 | AC-F001-015, AC-F001-016, AC-F001-017 | TC-F001-015, TC-F001-016, TC-F001-017 | Planned (detailed v0.2.0) |
-| BR-009, BR-010 | FR-SEC-006 | F001 / CP-01 | AC-F001-018, AC-F001-019, AC-F001-020, AC-F001-021 | TC-F001-018, TC-F001-019, TC-F001-020, TC-F001-021 | Planned (detailed v0.2.0) |
+| BR-009, BR-010 | FR-SEC-001 | F001 / CP-01 | AC-F001-001, AC-F001-002, AC-F001-003, AC-F001-004, AC-F001-021, AC-F001-022 | TC-F001-001, TC-F001-002, TC-F001-003, TC-F001-004, TC-F001-021, TC-F001-022 | Accepted (CP-01, 31 Dec 2026) |
+| BR-009, BR-010 | FR-SEC-002 | F001 / CP-01 | AC-F001-005, AC-F001-006, AC-F001-007, AC-F001-008 | TC-F001-005, TC-F001-006, TC-F001-007, TC-F001-008 | Accepted (CP-01, 31 Dec 2026) |
+| BR-009, BR-010 | FR-SEC-003 | F001 / CP-01 | AC-F001-009, AC-F001-010, AC-F001-011 | TC-F001-009, TC-F001-010, TC-F001-011 | Accepted (CP-01, 31 Dec 2026) |
+| BR-009, BR-010 | FR-SEC-004 | F001 / CP-01 | AC-F001-013, AC-F001-014 | TC-F001-013, TC-F001-014 | Accepted (CP-01, 31 Dec 2026) |
+| BR-009, BR-010 | FR-SEC-005 | F001 / CP-01 | AC-F001-015, AC-F001-016, AC-F001-017 | TC-F001-015, TC-F001-016, TC-F001-017 | Accepted (CP-01, 31 Dec 2026) |
+| BR-009, BR-010 | FR-SEC-006 | F001 / CP-01 | AC-F001-018, AC-F001-019, AC-F001-020, AC-F001-021 | TC-F001-018, TC-F001-019, TC-F001-020, TC-F001-021 | Accepted (CP-01, 31 Dec 2026) |
 | BR-001, BR-014 | FR-INT-001 | F002 / CP-02 | AC-F002-001 | TC-F002-001 | Planned |
 | BR-001, BR-014 | FR-INT-002 | F002 / CP-02 | AC-F002-002 | TC-F002-002 | Planned |
 | BR-001, BR-014 | FR-INT-003 | F002 / CP-02 | AC-F002-003 | TC-F002-003 | Planned |
@@ -67,11 +67,11 @@ Revision 0.2.0-proposed. Status is Planned; nothing is implemented and no test h
 ## Non-functional requirements (CP00-054)
 | NFR | Acceptance | Planned test | Checkpoint | Status |
 |---|---|---|---|---|
-| NFR-SEC-001 | AC-F001-001, AC-F001-002, AC-F001-004, AC-F001-021, AC-F001-022 | TC-F001-001, TC-F001-002, TC-F001-004, TC-F001-021, TC-F001-022 | CP-01 | Planned |
-| NFR-SEC-002 | AC-F001-011, AC-F001-024 (encryption at rest and key rotation drill: CP-09, AC to be defined) | TC-F001-011, TC-F001-024 | CP-01; CP-09 | Planned |
-| NFR-SEC-003 | AC-F001-012, AC-F001-024; evidence masking AC-F008-004 | TC-F001-012, TC-F001-024, TC-F008-004 | CP-01; CP-05 | Planned |
+| NFR-SEC-001 | AC-F001-001, AC-F001-002, AC-F001-004, AC-F001-021, AC-F001-022 | TC-F001-001, TC-F001-002, TC-F001-004, TC-F001-021, TC-F001-022 | CP-01 | Accepted (CP-01) |
+| NFR-SEC-002 | AC-F001-011, AC-F001-024 (encryption at rest and key rotation drill: CP-09, AC to be defined) | TC-F001-011, TC-F001-024 | CP-01; CP-09 | CP-01 scope accepted; remainder planned |
+| NFR-SEC-003 | AC-F001-012, AC-F001-024; evidence masking AC-F008-004 | TC-F001-012, TC-F001-024, TC-F008-004 | CP-01; CP-05 | CP-01 scope accepted; remainder planned |
 | NFR-SEC-004 | AC-F006-002 | TC-F006-002 | CP-04 | Planned |
-| NFR-AUD-001 | AC-F001-015, AC-F001-016, AC-F001-017; anchoring: CP-09 gate | TC-F001-015, TC-F001-016, TC-F001-017 | CP-01; CP-09 | Planned |
+| NFR-AUD-001 | AC-F001-015, AC-F001-016, AC-F001-017; anchoring: CP-09 gate | TC-F001-015, TC-F001-016, TC-F001-017 | CP-01; CP-09 | CP-01 scope accepted; remainder planned |
 | NFR-DATA-001 | To be defined before CP-09 (OD-008) | — | CP-09 | Planned |
 | NFR-DATA-002 | SPIKE-01 governance record; CP-05 gate | — | SPIKE-01; CP-05 | Planned |
 | NFR-REL-001 | AC-F002-004 (transactional outbox write, CP-02); relay/TaskIQ kill and Redis-loss tests defined at the checkpoint deploying them (planned CP-06) | TC-F002-004 | CP-02; CP-06 | Planned |
@@ -80,8 +80,8 @@ Revision 0.2.0-proposed. Status is Planned; nothing is implemented and no test h
 | NFR-PERF-001 | AC-F007-004 | TC-F007-004 | CP-05 | Planned |
 | NFR-PERF-002 | AC-F012-003 (measured first in SPIKE-01/CP-05) | TC-F012-003 | CP-05; CP-07 | Planned |
 | NFR-PERF-003 | To be defined with F002 AC rewrite before CP-02 | — | CP-02 | Planned |
-| NFR-OBS-001 | AC-F001-014 (correlation); full metrics/alerts to be defined before CP-09 | TC-F001-014 | CP-01; CP-09 | Planned |
-| NFR-ACC-001 | AC-F001-023; repeated per UI checkpoint | TC-F001-023 | CP-01 onward | Planned |
+| NFR-OBS-001 | AC-F001-014 (correlation); full metrics/alerts to be defined before CP-09 | TC-F001-014 | CP-01; CP-09 | CP-01 scope accepted; remainder planned |
+| NFR-ACC-001 | AC-F001-023; repeated per UI checkpoint | TC-F001-023 | CP-01 onward | CP-01 scope accepted; remainder planned |
 | NFR-QUAL-001 | AC-F012-002 | TC-F012-002 | CP-07 | Planned |
 | NFR-PORT-001 | AC-F007-001 | TC-F007-001 | CP-05 | Planned |
 

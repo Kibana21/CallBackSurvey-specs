@@ -18,7 +18,7 @@ Revision 0.2.0. ADR-001/002/003/011/012/013/014 were accepted at CP-00 (31 Dec 2
 | [ADR-013](ADR-013-organisation-scope.md) | Single enterprise organisation with organisation scope | Accepted (CP-00, 31 Dec 2026) | CP-01 |
 | [ADR-014](ADR-014-audit-integrity.md) | Append-only hash-chained audit, independent anchoring | Accepted (CP-00, 31 Dec 2026) | CP-01 |
 | [ADR-015](ADR-015-local-first-delivery.md) | Local-first development; CI/CD and infrastructure automation deferred | Accepted (owner direction, 31 Dec 2026) | CP-01 |
-| [ADR-016](ADR-016-local-database-simplification.md) | Local development: one database, one credential (`APP_DATABASE_URL`), `public` schema; least privilege and anchoring deferred to CP-09 | Accepted (owner-directed simplification, 31 Dec 2026) | CP-01 |
+| [ADR-016](ADR-016-local-database-simplification.md) | Local development: one database, one credential (`APP_DATABASE_URL`), `callbacksurvey` schema; least privilege and anchoring deferred to CP-09 | Accepted (owner-directed simplification, 31 Dec 2026) | CP-01 |
 
 ## Open questions / blocking decisions
 | ID | Decision | Owner role | Blocks | Default while unresolved |

@@ -40,6 +40,7 @@ The original prototype code and credentials live outside this repository. Implem
 
 ## Status
 - CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains unresolved under a limited synthetic-development exception for CP-01/CP-02.
-- CP-01: implementation plan in preparation for owner review; no implementation started.
+- CP-01: **Accepted** 31 Dec 2026 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-01/CP-01-acceptance.md)); production security items remain open.
+- CP-02: not started; see the [CP-02 handover](08-delivery/handover/CP-01-completion-CP-02-handover.md).
 - SPIKE-01, CP-01 onward: Planned, not implemented or tested.
 - Open decisions: [decision register](07-decisions/index.md).

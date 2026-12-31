@@ -7,7 +7,7 @@ Establish a runnable, secured Python backend and Next.js BFF foundation, includi
 
 ## Scope
 - Backend (FastAPI) on pinned Python 3.12, with SQLAlchemy 2 + Alembic and PostgreSQL only. **No Redis, TaskIQ or worker process in CP-01** (ADR-011).
-- One database credential (`APP_DATABASE_URL`) for API, migrations, audit and BFF sessions; all tables in `public`; guarded test database `callbacksurvey_test`; no database or role provisioning (ADR-016). Database least privilege is deferred to CP-09.
+- One database credential (`APP_DATABASE_URL`) for API, migrations, audit and BFF sessions; all tables in schema `callbacksurvey`; guarded test schema `callbacksurvey_test`; no database or role provisioning (ADR-016). Database least privilege is deferred to CP-09.
 - Validated environment configuration (`APP_ENV`) with fail-closed boot.
 - Authentication:
   - Staff OIDC bearer validation, including a synthetic issuer for local/test only.
@@ -36,7 +36,7 @@ Establish a runnable, secured Python backend and Next.js BFF foundation, includi
 |---|---|
 | FR-SEC-001 | All staff operations require an authenticated subject (enterprise OIDC via Next.js BFF session; synthetic issuer only in local/test), a granted permission and matching scope (organisation, market, program, source, object) per access-control-model.md; integration clients authenticate separately, map to exactly one registered source and are refused on staff routes. |
 | FR-SEC-002 | Seed the permission catalogue, roles and separation-of-duty rules of access-control-model.md; support current-principal inspection and audited creation/revocation of user/group role assignments with scope; enforce SOD-001..003 (maker/checker distinct, no self-assignment, platform admin without evidence/review/audit-read access). |
-| FR-SEC-003 | Use PostgreSQL migrations, a single validated database connection (`APP_DATABASE_URL`), an isolated and guarded test database (`callbacksurvey_test`), validated environment config and secret-free source; production rejects development authentication. Database least-privilege roles are required before production (CP-09). |
+| FR-SEC-003 | Use PostgreSQL migrations, a single validated database connection (`APP_DATABASE_URL`), an isolated and guarded test schema (`callbacksurvey_test`), validated environment config and secret-free source; production rejects development authentication. Database least-privilege roles are required before production (CP-09). |
 | FR-SEC-004 | Expose liveness/readiness; readiness checks dependencies required for served capability; generic telemetry with correlation ID. |
 | FR-SEC-005 | Maintain append-only, hash-chained audit records for changes and access per audit-integrity.md (trigger-enforced append-only, with role-based grants in production; same-transaction writes, serialised chain sequence, verification endpoint, local checkpoints; independent anchoring before production); authorise and audit audit reads; no PII in audit details or general logs. |
 | FR-SEC-006 | Implement standard API problem errors, rate limit boundaries, pagination contract, request correlation; UI login/forbidden/error/loading states. |

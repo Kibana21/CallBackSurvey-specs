@@ -15,8 +15,8 @@ CP-01 builds the secured foundation that every later checkpoint depends on, and 
 
 **Backend.** A FastAPI backend on Python 3.12 with PostgreSQL. It includes:
 - typed fail-closed configuration;
-- a single database connection (`APP_DATABASE_URL`) and the `public` schema for all tables (ADR-016);
-- a strictly guarded test database (`callbacksurvey_test`);
+- a single database connection (`APP_DATABASE_URL`) and the `callbacksurvey` schema for all tables (ADR-016);
+- a strictly guarded test schema (`callbacksurvey_test`);
 - OIDC bearer validation, with a local/test-only synthetic issuer;
 - the role × permission × scope policy engine with separation of duties;
 - role-assignment administration;
@@ -52,11 +52,11 @@ alembic.ini
 migrations/
   env.py                      # uses APP_DATABASE_URL; downgrade allowed only on the validated test DB
   versions/
-    0001_organisations_principals.py      # all tables in public schema (ADR-016)
+    0001_organisations_principals.py      # all tables in schema callbacksurvey (ADR-016)
     0002_access_catalogue.py              # permissions, roles, role_permissions, sod_rules + frozen seed v1
     0003_role_assignments.py
     0004_audit.py                         # audit_events, chain heads, checkpoints, immutability triggers
-    0005_bff_sessions.py                  # bff_sessions (public) used by the frontend BFF
+    0005_bff_sessions.py                  # bff_sessions (schema `callbacksurvey`) used by the frontend BFF
 src/callbacksurvey/
   __init__.py
   main.py                     # create_app(): lifespan, middleware, routers, handlers
@@ -157,7 +157,7 @@ All exact versions are locked in `uv.lock` and `pnpm-lock.yaml` at CP-01A, using
 |---|---|
 | next (App Router), react, react-dom, typescript | ADR-001 |
 | openid-client | Certified OIDC relying-party library. Code + PKCE, refresh, revocation and end-session, all server-side (ADR-012). Preferred over Auth.js because the specified server-side token store, `__Host-` cookie and header-token CSRF need exact control (P-14). |
-| pg | BFF session store in `public.bff_sessions`, connected through `APP_DATABASE_URL` adapted server-side (no Redis) |
+| pg | BFF session store in `callbacksurvey.bff_sessions`, connected through `APP_DATABASE_URL` adapted server-side (no Redis) |
 | zod | Env/config validation and form validation |
 | openapi-typescript, openapi-fetch | Types generated from the specs contract; thin typed client |
 | server-only | Prevents server modules leaking into client bundles |
@@ -172,7 +172,7 @@ All exact versions are locked in `uv.lock` and `pnpm-lock.yaml` at CP-01A, using
 |---|---|
 | OS | macOS or Linux |
 | uv | Installs Python 3.12 from `.python-version` |
-| PostgreSQL | The owner's **existing** local server (`localhost:5432`), with database `callbacksurvey` and a manually provisioned `callbacksurvey_test`, and user `Call360_db_user` holding development and migration permissions on both. No superuser, Docker or new installation is needed. Requirement: PostgreSQL **14 or later** (needs `gen_random_uuid()`, partial indexes, statement-level `TRUNCATE` triggers and advisory locks, all available since 13). The local `psql` 15 client suggests a compatible installation; the server version is confirmed at CP-01A with `SELECT version()`. |
+| PostgreSQL | The owner's **existing** local server (`localhost:5432`), with database `Call360_db` (schema `callbacksurvey`) and a manually provisioned `callbacksurvey_test`, and user `callbacksurvey_user` holding development and migration permissions on both. No superuser, Docker or new installation is needed. Requirement: PostgreSQL **14 or later** (needs `gen_random_uuid()`, partial indexes, statement-level `TRUNCATE` triggers and advisory locks, all available since 13). The local `psql` 15 client suggests a compatible installation; the server version is confirmed at CP-01A with `SELECT version()`. |
 | Node.js | Active LTS (even-numbered release) pinned in `.nvmrc`, plus `pnpm`. The local 25.x must not be used. |
 | make | For backend targets |
 | Playwright browsers | `pnpm exec playwright install chromium` |
@@ -184,16 +184,17 @@ All exact versions are locked in `uv.lock` and `pnpm-lock.yaml` at CP-01A, using
 ### 6.1 Configuration (P-03, settled by owner)
 | Item | Value |
 |---|---|
-| Connection source | `APP_DATABASE_URL`, the **single** source of truth: `postgresql+psycopg://Call360_db_user:<password>@localhost:5432/callbacksurvey`. The password comes only from the owner's local environment. |
-| Development database | `callbacksurvey` |
-| Test database | `callbacksurvey_test`. Manually provisioned by the owner, same user and same password. |
-| Schema | `public` for **all** tables: application, audit, BFF sessions and every future business domain |
+| Connection source | `APP_DATABASE_URL`, the **single** source of truth: `postgresql+psycopg://callbacksurvey_user:<password>@localhost:5432/Call360_db`. The password comes only from the owner's local environment. |
+| Database | `Call360_db` (taken from `APP_DATABASE_URL`) |
+| Development schema | `callbacksurvey` for **all** tables: application, audit, BFF sessions, Alembic version table and every future business domain |
+| Test schema | `callbacksurvey_test` in the same database. Manually provisioned by the owner; same user and password. |
+| Schema pinning | Every connection sets `search_path` to exactly one schema; nothing is created in `public`. Schema names are fixed in code. |
 | Credential use | The same credential serves API queries, Alembic migrations, audit storage and BFF session storage |
 | BFF | Reads `APP_DATABASE_URL` server-side only; `db-url.ts` parses it and removes the `+psycopg` driver suffix for Node `pg`. Never exposed to browser code. |
 | Not introduced | Separate migration, application or BFF users; owner credentials; group roles; extra schemas; role or database provisioning scripts; superuser dependencies; template or cloned databases; per-test or per-module database creation; grant-management frameworks |
 | Credential handling | Never hard-coded, committed, generated or overwritten. `.env.example` contains placeholders only. There is no `make env` that writes credentials. |
 
-### 6.2 CP-01 tables (all in `public`)
+### 6.2 CP-01 tables (all in schema `callbacksurvey`; tests: `callbacksurvey_test`)
 | Table | Key columns and constraints |
 |---|---|
 | organisations | id uuid PK, organisation_code text UNIQUE CHECK pattern, name, active, created_at. Exactly one row, created by `seed` or `bootstrap-organisation`; readiness fails if it is missing or differs from `ORGANISATION_CODE`. |
@@ -210,13 +211,13 @@ All exact versions are locked in `uv.lock` and `pnpm-lock.yaml` at CP-01A, using
 
 **Audit immutability:** a `BEFORE UPDATE OR DELETE` row trigger and a `BEFORE TRUNCATE` statement trigger on `audit_events` raise `AUDIT_IMMUTABLE`.
 
-**Acknowledged limitation (ADR-016):** `Call360_db_user` owns these objects. It, or any privileged owner, can disable triggers, alter or drop tables and rewrite rows. Locally, protection against an owner rests only on hash-chain verification; independent anchoring is CP-09. This design does **not** provide tamper-proof storage or database-level privilege isolation. Production least-privilege roles and grants remain required before production (CP-09 gate).
+**Acknowledged limitation (ADR-016):** `callbacksurvey_user` owns these objects. It, or any privileged owner, can disable triggers, alter or drop tables and rewrite rows. Locally, protection against an owner rests only on hash-chain verification; independent anchoring is CP-09. This design does **not** provide tamper-proof storage or database-level privilege isolation. Production least-privilege roles and grants remain required before production (CP-09 gate).
 
 ### 6.3 Migrations
-- Alembic uses `APP_DATABASE_URL` (synchronous psycopg). `make migrate` targets `callbacksurvey`.
+- Alembic uses `APP_DATABASE_URL` (synchronous psycopg). `make migrate` targets schema `callbacksurvey`; `make migrate-test` targets schema `callbacksurvey_test`.
 - **Downgrades:** `downgrade()` is implemented for every migration. `env.py` permits `downgrade` **only** when the test guard (§6.5) validates the target as `callbacksurvey_test`. Development is forward-only.
 - **Access catalogue seed:** `seed_v1.py` holds frozen literal data applied by migration 0002. A catalogue change requires a new migration. AC-F001-005 proves specs table = `seed_v1` = database.
-- `alembic check` must report no drift. The application never creates databases, users, roles or schemas; migrations create only tables, indexes, constraints, functions and triggers in `public`.
+- `alembic check` must report no drift. The application never creates databases, users, roles or schemas; migrations create only tables, indexes, constraints, functions and triggers in the pinned schema.
 
 ### 6.4 SQLAlchemy sessions and transaction boundaries
 - One async engine per process (`postgresql+psycopg`): `pool_pre_ping`, small pool, `statement_timeout` 5 s and `lock_timeout` 2 s set on connect. Each request gets one `AsyncSession` (`expire_on_commit=False`).
@@ -225,20 +226,20 @@ All exact versions are locked in `uv.lock` and `pnpm-lock.yaml` at CP-01A, using
 - Isolation level is READ COMMITTED. Separation-of-duties checks take `pg_advisory_xact_lock(hashtext(principal))`.
 
 ### 6.5 Test database strategy and safety guards
-**Derivation.** `tests/support/testdb.py` parses `APP_DATABASE_URL` with SQLAlchemy `make_url()` and replaces **only** the database name with `callbacksurvey_test`. There is no second credential. In `APP_ENV=test`, the API, Alembic and the BFF all receive this derived URL.
+**Target.** In `APP_ENV=test` (pytest, Playwright backend, Alembic and BFF), the same `APP_DATABASE_URL` is used unchanged and `search_path` is pinned to `callbacksurvey_test` (ADR-016 amended). There is no second credential. All components use the same resolver (`core/dbtarget.py`; the BFF mirrors it in `db-url.ts`).
 
 **Guards** (all must pass, or the session aborts with a non-zero exit before any non-identity statement):
-1. the derived database name is exactly `callbacksurvey_test`;
-2. the host is `localhost`, `127.0.0.1` or `::1`;
-3. `APP_DATABASE_URL` itself does **not** name `callbacksurvey_test`, so dev and test can never coincide;
-4. after connecting, `SELECT current_database()` returns `callbacksurvey_test`;
-5. if the test database is unreachable, database tests **fail** with a clear message; they are never skipped.
+1. the URL host is `localhost`, `127.0.0.1` or `::1`;
+2. no URL parameter can override the destination or schema (`host`, `hostaddr`, `port`, `dbname`, `service`, `servicefile`, `target_session_attrs`, `options`), and none of `PGHOSTADDR`, `PGSERVICE`, `PGSERVICEFILE` is set;
+3. after connecting, `current_database()` equals the URL database, `current_schema()` equals `callbacksurvey_test` (it is NULL if the schema has not been provisioned) and the server address is loopback;
+4. PostgreSQL is version 14 or later;
+5. if the database is unreachable, database tests **fail** with a clear message; they are never skipped.
 
-The development database `callbacksurvey` is never connected to by any test.
+No test ever runs with `search_path` set to the development schema `callbacksurvey`.
 
 **Serialisation.** The first database fixture acquires a session-level `pg_advisory_lock(<fixed CallBackSurvey test key>)` for the whole run, so concurrent pytest or Playwright runs against `callbacksurvey_test` queue instead of interfering. Integration tests run serially (no parallel workers).
 
-**Setup.** At session start, the harness runs `alembic upgrade head` on `callbacksurvey_test`, ensures the frozen catalogue and the synthetic organisation and audit genesis exist, then runs **controlled cleanup** (below).
+**Setup.** At session start, the harness runs `alembic upgrade head` in schema `callbacksurvey_test`, ensures the frozen catalogue and the synthetic organisation and audit genesis exist, then runs **controlled cleanup** (below).
 
 **Isolation per test:**
 - **Default:** each test runs in an outer transaction with SAVEPOINT join mode (`join_transaction_mode="create_savepoint"`), rolled back at teardown. No residue.
@@ -263,7 +264,7 @@ The development database `callbacksurvey` is never connected to by any test.
   | no-roles | none |
   | group `synthetic-auditors` | AUDITOR |
 
-- Assignments are granted with actor SYSTEM and audited. The seed is idempotent and loads into `callbacksurvey` (dev) or `callbacksurvey_test` (through the test harness).
+- Assignments are granted with actor SYSTEM and audited. The seed is idempotent and loads into schema `callbacksurvey` (dev) or `callbacksurvey_test` (through the test harness).
 
 ## 7. Authentication and session design
 
@@ -287,7 +288,7 @@ Keys are generated on first run into `.local/` (gitignored). The issuer refuses 
 - **`/auth/callback`:** validates state and nonce, exchanges the code (openid-client), then creates a session:
   - 256-bit random ID; the DB stores SHA-256(ID);
   - tokens encrypted with AES-256-GCM under `BFF_SESSION_KEY` with a `key_id`;
-  - CSRF token hash stored with the session in `public.bff_sessions` (same `APP_DATABASE_URL` credential, adapted server-side).
+  - CSRF token hash stored with the session in `callbacksurvey.bff_sessions` (same `APP_DATABASE_URL` credential, adapted server-side).
 
   It sets the `__Host-cbs_session` cookie (HttpOnly, Secure, SameSite=Lax, Path=/, no Domain), rotates the ID at sign-in, and redirects to `returnTo`.
 - **Every protected request:** look up the session by hash, enforce idle (30 min) and absolute (8 h) expiry, update `last_seen` at most once a minute, refresh the access token server-side if it expires within 60 s, and destroy the session if refresh fails. Protected responses send `Cache-Control: no-store`.
@@ -397,15 +398,15 @@ The order differs slightly from the suggested A–G: the **audit core moves befo
 |---|---|
 | Objective | Single-credential database access (`APP_DATABASE_URL`); migrations 0001–0003; the frozen access catalogue; the guarded `callbacksurvey_test` harness; health/readiness |
 | Requirements | FR-SEC-003, FR-SEC-004; ADR-003/013/016; AC-F001-009 (partial; triggers arrive in C), 010, 013; groundwork for 005 |
-| Dependencies | CP-01A; the owner's `callbacksurvey` and `callbacksurvey_test` databases available, with `APP_DATABASE_URL` set locally |
+| Dependencies | CP-01A; the owner's `Call360_db` with schemas `callbacksurvey` and `callbacksurvey_test` available, with `APP_DATABASE_URL` set locally |
 | Files | `alembic.ini`, `migrations/env.py`, `versions/0001–0003`, `core/db.py`, `modules/organisation/*`, `modules/access/{models.py, seed_v1.py, catalogue.py}`, `api/routers/health.py`, `cli/{db.py, seed.py}` (organisation part), `tests/conftest.py` (guard, advisory lock, rollback fixtures, controlled cleanup), `tests/support/testdb.py`, `tests/support/tcp_proxy.py`, `tests/integration/db/*`, `tests/process/test_test_db_guard.py`, `tests/process/test_readiness_outage.py` |
-| Database | In `public`: organisations, principals, permissions, roles, role_permissions, sod_rules, role_assignments. No roles, schemas or databases created. |
+| Database | In schema `callbacksurvey` (tests: `callbacksurvey_test`): organisations, principals, permissions, roles, role_permissions, sod_rules, role_assignments. No roles, schemas or databases created. |
 | API | GET /health/live, GET /health/ready |
 | Frontend | None |
-| Tests | Guard (5 cases: wrong name, non-local host, dev URL names the test DB, `current_database()` mismatch simulated, test DB unavailable → fail, not skip); static scan for `CREATE`/`DROP DATABASE`; advisory-lock serialisation (a second concurrent run waits); `downgrade base` → `upgrade head` → `alembic check` on `callbacksurvey_test`; downgrade refused for other databases; rollback fixture leaves 0 residue; controlled cleanup restores the seed baseline; readiness 503 ≤ 2 s when the TCP proxy is cut and 200 ≤ 10 s after restore; bodies contain no host/port/DSN; seed catalogue counts (37 permissions, 7 roles, 4 SoD rules) |
+| Tests | Guard (non-local host; each forbidden URL parameter and libpq variable; simulated identity mismatches: dev schema, missing schema, other database, non-local server, PostgreSQL < 14; unavailable database → fail, not skip); static scan for `CREATE`/`DROP DATABASE`; advisory-lock serialisation (a second concurrent run waits); `downgrade base` → `upgrade head` → `alembic check` on `callbacksurvey_test`; downgrade refused for other databases; rollback fixture leaves 0 residue; controlled cleanup restores the seed baseline; readiness 503 ≤ 2 s when the TCP proxy is cut and 200 ≤ 10 s after restore; bodies contain no host/port/DSN; seed catalogue counts (37 permissions, 7 roles, 4 SoD rules) |
 | Exit criteria | AC-F001-010 and 013 demonstrated; AC-F001-009 demonstrated for tables (triggers completed in C). Two consecutive full runs give identical results. No test connects to `callbacksurvey`: the guard plus a connection log show only `callbacksurvey_test`. |
 | Evidence | Migration round-trip output, catalogue query output, guard test output, connection log, timing measurements |
-| Risks / decisions | The owner's server version is confirmed ≥ 14. `callbacksurvey_test` must exist and be empty or contain only CP-01 objects. |
+| Risks / decisions | The owner's server version is confirmed ≥ 14. Schema `callbacksurvey_test` must exist and be empty or contain only CP-01 objects. |
 
 ### CP-01C — Audit core and integrity verification (service level)
 | Aspect | Content |
@@ -414,7 +415,7 @@ The order differs slightly from the suggested A–G: the **audit core moves befo
 | Requirements | FR-SEC-005; NFR-AUD-001 (excluding anchoring); ADR-014; AC-F001-015, 016 |
 | Dependencies | CP-01B |
 | Files | `migrations/versions/0004_audit.py`, `modules/audit/{canonical, writer, verifier, checkpoints, actions, repository, models, service}.py`, `cli/audit.py`, `tests/unit/audit/*`, `tests/integration/audit/*` |
-| Database | In `public`: audit_events, audit_chain_heads, audit_checkpoints, immutability triggers |
+| Database | In schema `callbacksurvey` (tests: `callbacksurvey_test`): audit_events, audit_chain_heads, audit_checkpoints, immutability triggers |
 | API | None |
 | Frontend | None |
 | Tests | Canonicalisation vectors (RFC 8785 cases); UPDATE/DELETE/TRUNCATE by the shared credential rejected with `AUDIT_IMMUTABLE`, row unchanged; 50 concurrent writers × 1,000 events give contiguous sequences and VALID; 3 tamper cases (the shared credential disables the triggers inside a transaction in `callbacksurvey_test`, the acknowledged bypass) give BROKEN at the exact sequence with HASH_MISMATCH / SEQUENCE_GAP / PREV_HASH_MISMATCH; a writer failure rolls back the accompanying change; checkpoint inserted at every N; details-schema rejects PII-like fields |
@@ -428,8 +429,8 @@ The order differs slightly from the suggested A–G: the **audit core moves befo
 | Objective | Backend bearer validation and credential classification; synthetic issuer; BFF sign-in, callback, sign-out, sessions, CSRF, timeouts; minimal protected shell |
 | Requirements | FR-SEC-001; NFR-SEC-001; ADR-012; AC-F001-001, 004, 011 (BFF part), 021 (sign-in/timeout/sign-out flows), 022 |
 | Dependencies | CP-01C (token-rejection audit); P-02, P-05, P-07, P-14, P-15 decided |
-| Files | Backend: `modules/identity/*`, `api/deps.py` (`authenticate`), `tools/synthetic_issuer/*`, `tests/support/tokens.py`, `tests/integration/api/test_authn_rejections.py`, `test_machine_credentials.py`. Frontend: `src/server/{db-url, oidc, session-store, session, crypto, csrf, return-to, backend}.ts`, `src/app/auth/*`, `(public)/signin`, `signed-out`, `(protected)/layout.tsx` + home, `src/middleware.ts`, `tests/unit/server/*`, `e2e/auth-session.spec.ts`, `e2e/csrf.spec.ts` |
-| Database | 0005 `bff_sessions` (public) |
+| Files | Backend: `modules/identity/*`, `api/deps.py` (`authenticate`), `tools/synthetic_issuer/*`, `tests/support/tokens.py`, `tests/integration/api/test_authn_rejections.py`, `test_machine_credentials.py`. Frontend: `src/server/{db-url, oidc, session-store, session, crypto, csrf, return-to, backend}.ts`, `src/app/auth/*`, `(schema `callbacksurvey`)/signin`, `signed-out`, `(protected)/layout.tsx` + home, `src/middleware.ts`, `tests/unit/server/*`, `e2e/auth-session.spec.ts`, `e2e/csrf.spec.ts` |
+| Database | 0005 `bff_sessions` (schema `callbacksurvey`) |
 | API | `authenticate()` applied to all staff routes. The protected test route is the not-yet-authorised `/api/v1/me` stub, which returns the principal only and has no permissions until CP-01E. |
 | Frontend | Sign-in, signed-out, protected layout and home |
 | Tests | 5 invalid-token variants × all CP-01 staff operations → 401; machine mapped/unmapped → 403/401; PKCE enforced by the issuer; state/nonce mismatch rejected; returnTo open-redirect rejected; session encryption round trip and tamper rejection; idle/absolute expiry; refresh failure destroys the session; logout deletes the row and clears the cookie; cookie attributes and `__Host-` prefix; no token in `document.cookie`, local/session storage or page source; CSRF missing token / foreign Origin → 403 with 0 backend calls |
@@ -547,8 +548,8 @@ Every AC-F001-nnn is verified by TC-F001-nnn as specified in [test-scenarios.md]
 |---|---|---|
 | Install dependencies | `make setup` (`uv sync --frozen`) | `pnpm install --frozen-lockfile` |
 | Configure local env | Copy `.env.example` to `.env.local` **manually** and set `APP_DATABASE_URL` yourself (never generated or overwritten by tooling) | Copy `.env.example` to `.env.local` and set the same `APP_DATABASE_URL`, `BFF_SESSION_KEY` (`pnpm gen:key` prints a value; it doesn't write files), and the synthetic issuer client ID/secret |
-| Check database connectivity | `make db-check` (prints `current_database()` and server version for dev and test; read-only) | — |
-| Apply migrations | `make migrate` (`callbacksurvey`), `make migrate-test` (`callbacksurvey_test`, guarded) | — (owned by backend) |
+| Check database connectivity | `make db-check` (prints database, effective schema and server version for dev and test; read-only) | — |
+| Apply migrations | `make migrate` (schema `callbacksurvey`), `make migrate-test` (schema `callbacksurvey_test`, guarded) | — (owned by backend) |
 | Load synthetic seed | `make seed` (local/test only) | — |
 | Start synthetic issuer | `make issuer` (127.0.0.1:8090) | — |
 | Start backend | `make run` (127.0.0.1:8000, `APP_ENV=local`) | — |
@@ -570,7 +571,7 @@ Every AC-F001-nnn is verified by TC-F001-nnn as specified in [test-scenarios.md]
 |---|---|---|---|
 | P-01 | Local PostgreSQL provisioning | **Settled by owner:** existing local PostgreSQL (≥ 14 required; version confirmed at CP-01A). No new installation or container. | ADR-016 |
 | P-02 | Synthetic issuer | **Minimal in-repo issuer** (`tools/synthetic_issuer`) with the persona selector on the issuer page. Alternative: a third-party mock OIDC container. | Exercises the real code + PKCE path. Full control of claims for sentinel and negative tests. No new infrastructure. Clarifies frontend-architecture's "BFF offers a synthetic user selector". |
-| P-03 | Database, schema and credential configuration | **Settled by owner (revision 2):** `APP_DATABASE_URL`, database `callbacksurvey`, test `callbacksurvey_test`, user `Call360_db_user`, schema `public`, one credential, no provisioning (§6.1) | ADR-016 |
+| P-03 | Database, schema and credential configuration | **Settled by owner (revision 2):** `APP_DATABASE_URL`, database `Call360_db` (schema `callbacksurvey`), test `callbacksurvey_test`, user `callbacksurvey_user`, schema `callbacksurvey`, one credential, no provisioning (§6.1) | ADR-016 |
 | P-04 | First administrator bootstrap | Operator CLI, allowed only while no active PLATFORM_ADMIN exists; SYSTEM actor; audited | **Spec gap:** the matrix has no way to grant the first `access.admin` |
 | P-05 | Machine-credential recognition in CP-01 | Config placeholder `AUTH_MACHINE_CLIENTS` (client ID → synthetic source code), replaced by the CP-02 source registry | **Spec gap:** AC-F001-004 needs "mapped to a source" before the source registry exists |
 | P-06 | Boot rejection logging | stderr only (`system.config_rejected`, `CONFIG_INVALID`); no DB write under untrusted config | Clarifies audit-integrity §7 |
@@ -583,7 +584,7 @@ Every AC-F001-nnn is verified by TC-F001-nnn as specified in [test-scenarios.md]
 | P-13 | Specs revision pin | The owner commits the specs working tree before CP-01A; `SPECS_REVISION` records that commit. Agents do not commit. Fallback: record the tree hash. | Traceability of what CP-01 implements |
 | P-14 | OIDC/session implementation | openid-client + custom PostgreSQL session store, rather than Auth.js | Exact conformance to ADR-012 (server-side tokens, `__Host-` cookie, header-token CSRF) |
 | P-15 | CSP | Strict CSP with per-request nonce through Next.js middleware | Defence in depth for the admin UI; small complexity cost |
-| P-16 | Migration downgrades | Implement `downgrade()`, allowed only against the validated `callbacksurvey_test`; development stays forward-only | Needed to prove a fresh migration (AC-F001-009) without creating or dropping databases |
+| P-16 | Migration downgrades | Implement `downgrade()`, allowed only against the validated test schema `callbacksurvey_test`; development stays forward-only | Needed to prove a fresh migration (AC-F001-009) without creating or dropping databases |
 
 ### 17.2 Risks
 | Risk | Mitigation |
@@ -601,7 +602,7 @@ Every AC-F001-nnn is verified by TC-F001-nnn as specified in [test-scenarios.md]
 ### 17.3 Blockers
 There are **no specification blockers.** Start of CP-01A requires:
 1. owner approval of this plan, including P-02 and P-04..P-16 (P-01 and P-03 are settled);
-2. `callbacksurvey` and `callbacksurvey_test` available with `APP_DATABASE_URL` set locally, and Node.js Active LTS installed;
+2. `Call360_db` with schemas `callbacksurvey` and `callbacksurvey_test` available, with `APP_DATABASE_URL` set locally, and Node.js Active LTS installed;
 3. preferably, an owner commit of the specs working tree (P-13).
 
 ## 18. Definition of done
@@ -610,7 +611,7 @@ There are **no specification blockers.** Start of CP-01A requires:
 - the mapped ACs are demonstrated by locally run tests;
 - `make check` and `pnpm check` exit 0 (plus `pnpm e2e` from CP-01D);
 - no new secrets, PII or credentials;
-- the migration round-trip on `callbacksurvey_test` passes and `alembic check` is clean; no test touched `callbacksurvey`;
+- the migration round-trip on `callbacksurvey_test` passes and `alembic check` is clean; no test touched schema `callbacksurvey`;
 - an evidence note is written.
 
 **CP-01 as a whole:**

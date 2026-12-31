@@ -24,7 +24,7 @@ The audit log records security- and compliance-relevant actions: authentication 
 | hash | SHA-256 (lowercase hex) over the RFC 8785 (JCS) canonical JSON of all fields above except `hash` and `recorded_at` |
 
 ## 3. Append-only enforcement
-**Local development and CP-01 to CP-08 (ADR-016):** a single credential (`APP_DATABASE_URL`) owns all objects in the `public` schema.
+**Local development and CP-01 to CP-08 (ADR-016):** a single credential (`APP_DATABASE_URL`) owns all objects in the `callbacksurvey` schema.
 - A `BEFORE UPDATE OR DELETE` row trigger and a `BEFORE TRUNCATE` statement trigger on `audit_events` raise an exception for ordinary statements by any role.
 - No API route mutates or deletes audit records. The application code has no update/delete path for audit rows.
 - **Limitation:** the same credential, or any privileged database owner, can disable the triggers, alter or drop the tables, or rewrite rows directly. In this architecture, protection against a privileged owner rests **only** on hash-chain verification (§5), which detects inconsistent chains but cannot detect a consistently recomputed rewrite without independent anchoring (§6). This is **not** tamper-proof storage and **not** database-level privilege isolation.

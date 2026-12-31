@@ -12,7 +12,7 @@ PostgreSQL holds authoritative case/event/audit state, the transactional outbox,
 Local files/Redis-only; all audio as DB blobs; Redis as session store.
 
 ## Consequences
-Local development (ADR-016): a single database `callbacksurvey`, a single credential (`APP_DATABASE_URL`) and the `public` schema for all tables, including BFF sessions; tests use `callbacksurvey_test`. Database least-privilege role separation is a production-hardening requirement (CP-09). Migrations, DB/object retention and backups, ledger reconciliation; PostgreSQL load from outbox polling and sessions monitored.
+Local development (ADR-016): a single database `Call360_db` (schema `callbacksurvey`), a single credential (`APP_DATABASE_URL`) and the `callbacksurvey` schema for all tables, including BFF sessions; tests use `callbacksurvey_test`. Database least-privilege role separation is a production-hardening requirement (CP-09). Migrations, DB/object retention and backups, ledger reconciliation; PostgreSQL load from outbox polling and sessions monitored.
 
 ## Verification
 Check the relevant checkpoint criteria, and document accepted rationale, owner, date and any new risks before implementation.
