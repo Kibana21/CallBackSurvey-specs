@@ -229,3 +229,61 @@ Only what was run. File names are in `CallBackSurvey-backend/tests` and `CallBac
 | AC-F005-038 (e) in a browser, AC-F005-026 keyboard-only run | The rule builder is built from the same keyboard-operable controls as Milestone 2; no keyboard-only journey was recorded for it |
 
 **Artefact types:** hold, release, withdraw and affected cases exist for surveys only (as designed). Retire has a button for programs, survey selection (replaced versions), surveys, library modules and conversation styles; it was exercised in a browser for a survey (refused while selected by live rules) and at the API for programs and surveys.
+
+## 12. Milestone 3 closure and Milestone 4 (CP-03I) — executed criteria (1 Jan 2027)
+
+Only what was run. File names are in `CallBackSurvey-backend/tests`, `CallBackSurvey-backend/scripts` and `CallBackSurvey-frontend`. Results of the runs are in [CP-03-acceptance-proposed.md](../acceptance-evidence/CP-03/CP-03-acceptance-proposed.md) §5.
+
+**Discrepancy between §11 and the Milestone 3 evidence, reconciled.** §11 listed AC-F005-032 as having "no dedicated test", while M3-evidence §3 cited `test_a_waiting_case_is_rechecked_against_its_own_program_version` for it. Both were partly right: that test existed and ran in Milestone 3, and it covers a case re-checked with the rules of its own program version after a newer version is live, with an **optional** new field. It did not cover a changed schema with a required field, a survey that no longer fits the pinned version, or the absence of a live rule set. Those are now covered by a dedicated test (below); the Milestone 3 test is kept.
+
+**Criteria left open in §11, now executed:**
+
+| Criterion | What is tested | Where |
+|---|---|---|
+| AC-F005-004 | Every operator on its type through a selection rule: true (rule applies), false ("Otherwise"), absent (case waits, field named; or skipped) — 44 operator cases; presence, emptiness, all/any/not over true, false and unknown; defects (wrong operator, value outside the allowed values or bounds, backwards range, depth 5, 51 comparisons, a shape the document does not allow) | `unit/assignment/test_rule_matrix.py` |
+| AC-F005-005 | A decimal customer field compared exactly through a rule, including 20 significant digits; the unmarked text field accepts only text comparisons | `unit/assignment/test_rule_matrix.py` |
+| AC-F005-012 (a), (b) | A rule selecting a survey that is not live: warning, acknowledgement required, in the release evidence, rule set goes live, cases wait | `integration/assignment/test_m4_acceptance.py::test_a_survey_that_is_not_live_yet_is_a_warning_and_a_failing_example_blocks` |
+| AC-F005-012 (c) | A live survey that needs fields the program does not have: error at Submit | `test_m4_acceptance.py::test_a_live_survey_that_no_longer_fits_the_program_blocks_publishing`; `integration/assignment/test_m3_closure.py::test_pick_lists_offer_only_what_fits_and_the_service_still_checks` |
+| AC-F005-012 (d) | Enforceable boundaries while `test_only` cannot be false: no writable field (422); database check (existing `integration/db/test_cp03_schema.py`); `ASN-012` raised by the validation pipeline on the stored rule set when the program is marked not test-only | `test_m4_acceptance.py::test_malformed_targets_and_test_only_surveys_are_errors` |
+| AC-F005-012 (e) | A malformed survey code: `ASN-001`, Submit refused | same test |
+| AC-F005-015 (a)–(d) | Publish blocked when a survey stopped being live after the review (`ASN-015`), when a live survey no longer fits (`ASN-005`; see the boundary note), when an example no longer holds (`ASN-010`); allowed for a reviewed not-live survey; state unchanged on a block; exactly one live rule set throughout | `test_m4_acceptance.py` (three tests) |
+| AC-F005-029 | 50 rules × 10 comparisons: 10,000 in-process evaluations; the CP-02 intake workload (10 callers, 1,000 requests) with that rule set published; every case read back and compared | `scripts/perf_cp03.py` (`make perf-cp03`) |
+| AC-F004-052 | A survey of 12 sections and 120 steps (40 with conditions, 30 routes): 200 validations and 20 submissions, through the API | `scripts/perf_cp03.py` |
+| AC-F005-032 | A waiting case after a new program version with a **required** new field and its own rules, and a survey republished needing that field: re-check uses the pinned version's rules and fields (`SURVEY_INCOMPATIBLE_WITH_CASE_PROGRAM`), manual choice refused, no row refers to the new version; no live rule set for the pinned version (`NO_ACTIVE_RULE_SET`) | `test_m4_acceptance.py::test_a_waiting_case_is_never_evaluated_with_a_newer_program_version` |
+| AC-F005-038 (e) in a browser | With "Allow external systems to choose a survey" on, the check asks for a refused-request example, Submit is blocked, the example is written in the dialog and the block clears | `e2e/m3/t-closure.spec.ts` |
+| AC-F005-026 keyboard-only | Rule with an "all of" list containing an "any of" group, survey, "if information is missing", reorder, "Otherwise", a test example saved and run, Submit: no pointer event; read back after reload; the approver's view | `e2e/paced/keyboard-rules.spec.ts` (run with `E2E_RATE_LIMIT=300 pnpm e2e keyboard`: ordinary session lengths, normal rate limit) |
+
+**Boundary note for AC-F005-015 (b).** Both synthetic programs require verification by one of their own customer fields, so no survey that can be published fits one of them and later stops fitting it. The Submit-time error is demonstrated through the API with a real unsuitable survey. For the Publish-time re-check, the change is introduced at the one function that reads compatibility; the refusal, the unchanged state and the later successful publish are the real Publish command. No database protection is bypassed.
+
+**New criteria from the owner's decisions (decisions record §10):**
+
+| Criterion | Where |
+|---|---|
+| AC-F005-044 independent expected results | `test_m3_closure.py::test_an_expected_result_is_the_authors_own_and_is_never_rewritten`; `tests/unit/m4-selection.test.ts`; `e2e/m3/t-closure.spec.ts` (mismatch journey); `e2e/m3/selection.spec.ts` (J8, review table) |
+| AC-F005-045 what the rules select, whether it can be used, what happens | `test_m3_closure.py::test_a_hold_does_not_change_what_the_rules_select_and_never_makes_it_assignable`; `test_m4_acceptance.py` (not-live survey); `tests/unit/m4-selection.test.ts`; `e2e/m3/t-closure.spec.ts` (hold journey) |
+| AC-F005-046 survey pick-lists | `test_m3_closure.py::test_pick_lists_offer_only_what_fits_and_the_service_still_checks`; `tests/unit/m4-selection.test.ts`; `e2e/m3/t-closure.spec.ts`; manual assignment: existing `test_supervisor_assigns_reassigns_and_is_refused_after_an_attempt` |
+| AC-F005-047 simulator repeating groups | `tests/component/cp03-m4.test.tsx`; `e2e/m3/t-closure.spec.ts` (repeating-group journey); `tests/unit/no-program-code.test.ts` (unchanged) |
+| AC-F005-048 single survey, several modules, end to end | `test_m3_closure.py::test_the_selected_survey_carries_every_module_the_customer_needs`, `::test_no_rule_order_leaves_out_a_module_the_customer_needs`, `::test_the_service_follow_up_program_is_untouched_by_the_insurance_corrections`; existing `test_one_survey_with_several_applicable_modules` |
+| AC-F005-049 concurrent supervisor assignment | `integration/assignment/test_assignment_concurrency.py` |
+| AC-F005-050 cases from before decisions were stored | `test_m3_closure.py::test_a_case_from_before_decisions_were_stored_has_no_invented_history`; existing component test of the panel wording |
+| AC-F004-099 verification retries in the preview | `test_m3_closure.py::test_the_selected_survey_carries_every_module_the_customer_needs` |
+| Protected explanations (AC-F005-018, -037; decision 3.9) | `test_m3_closure.py::test_protected_explanations_stay_protected` |
+
+Counts after this addition: F004 99 criteria (AC-F004-001..099); F005 50 criteria (AC-F005-001..050).
+
+**Not executed, stated plainly:** see the proposed acceptance record §11 (remaining limitations): TC-F004-095..098 exist as criteria with tests but have no rows in `F004/test-scenarios.md`; no test measures whether real business users find the screens easy; nothing authored has been spoken by a model.
+
+## 13. Final CP-03 closure — executed criteria (1 Jan 2027)
+
+Only what was run. Results of the runs are in [CP-03-acceptance.md](../acceptance-evidence/CP-03/CP-03-acceptance.md).
+
+**Documented scenarios completed.** `05-features/F004-survey-studio/test-scenarios.md` now has TC-F004-095..098. The criteria (AC-F004-095..098) and their executed tests already existed and are listed in §11; the new rows name the same tests. After this change every F004 criterion 001..099 and every F005 criterion 001..052 has a scenario row with the same number (checked by script at closure: no criterion without a scenario, no scenario without a criterion).
+
+| Criterion | What was shown | Executed by |
+|---|---|---|
+| AC-F004-095..098 | Unchanged from §11; scenario rows added | as §11 |
+| AC-F005-051 | Optional Yes/No values are Yes, No or not provided in the shared form; a missing value is left out; validation, condition evaluation and survey selection treat it as missing | backend `tests/unit/assignment/test_optional_boolean.py` (14 cases); frontend `tests/component/cp03-closure.test.tsx`, `tests/unit/schema-form.test.ts`, `tests/component/cp03-m4.test.tsx` (expectations corrected: they had recorded the silent "No") |
+| AC-F005-052 | A hold is shown beside the published status; a decided review is worded as a record | `tests/component/cp03-closure.test.tsx`; `e2e/m3/z-screens.spec.ts` (screens 247, 248) |
+
+**Not executed, stated plainly.** AC-F005-051 was not run in a browser or through the HTTP API, because neither synthetic program has an optional Yes/No field and no fixture or development data was changed to add one. It is shown on the real functions: the form components, the schema validator intake uses, the condition engine and the selection engine.
+

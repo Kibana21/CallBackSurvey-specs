@@ -1,0 +1,165 @@
+{
+  "definition_schema_version": 2,
+  "metadata": {
+    "title": "Post-sale verification — investment-linked, remote sale (synthetic)",
+    "tags": [
+      "synthetic"
+    ],
+    "focus": "As the general survey, with the investment-linked questions, extra questions for a sale that was not made face to face, and the replacement and enhanced verification sections when each applies."
+  },
+  "test_only": true,
+  "profile": {
+    "profile_code": "STANDARD_CALLBACK",
+    "version_no": 1
+  },
+  "sections": [
+    {
+      "alias": "opening",
+      "module": {
+        "module_code": "GEN_OPENING",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "verification",
+      "module": {
+        "module_code": "GEN_IDENTITY",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "purchase",
+      "module": {
+        "module_code": "PURCHASE_CONFIRMATION",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "understanding",
+      "module": {
+        "module_code": "PRODUCT_UNDERSTANDING",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "investment_linked",
+      "module": {
+        "module_code": "ILP_UNDERSTANDING",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "replacement",
+      "module": {
+        "module_code": "REPLACEMENT_DECLARATION",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "nftf_channel",
+      "inline": {
+        "kind": "STANDARD",
+        "title": "Remote sale follow-up",
+        "applicable_if": {
+          "fact": "input:/policy/sales_channel",
+          "op": "eq",
+          "value": "NFTF"
+        },
+        "steps": [
+          {
+            "key": "adviser_contact",
+            "title": "How the adviser was in touch",
+            "type": "SINGLE_CHOICE",
+            "prompt": {
+              "en": "How did the adviser go through the details with you?"
+            },
+            "wording_mode": "PARAPHRASE",
+            "required": false,
+            "clarification": {
+              "max": 1
+            },
+            "on_decline": "CONTINUE",
+            "options": [
+              {
+                "value": "VIDEO",
+                "label": {
+                  "en": "On a video call"
+                },
+                "candidate_flag": "OK"
+              },
+              {
+                "value": "PHONE",
+                "label": {
+                  "en": "On the phone"
+                },
+                "candidate_flag": "OK"
+              },
+              {
+                "value": "MESSAGES",
+                "label": {
+                  "en": "By messages only"
+                },
+                "candidate_flag": "CONCERN"
+              }
+            ]
+          },
+          {
+            "key": "documents_before",
+            "title": "Documents before deciding",
+            "type": "YES_NO",
+            "prompt": {
+              "en": "Did you receive the documents before you made your decision?"
+            },
+            "wording_mode": "PARAPHRASE",
+            "required": false,
+            "clarification": {
+              "max": 1
+            },
+            "on_decline": "CONTINUE",
+            "no_candidate_flag": "CONCERN",
+            "rubric": {
+              "satisfactory_when": "Customer received the documents before deciding.",
+              "indicator_tags": [
+                "conduct_indicator"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "alias": "enhanced",
+      "module": {
+        "module_code": "ENHANCED_VERIFICATION",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "conclusion",
+      "module": {
+        "module_code": "GEN_CONCLUSION",
+        "version_no": 1
+      }
+    }
+  ],
+  "variable_exposure": {
+    "input:/policy/purchase_date": "POST_VERIFICATION"
+  },
+  "evaluation": {
+    "instructions": [
+      "Base every finding on what the customer said; quote the evidence segment."
+    ],
+    "indicator_tags": [
+      {
+        "tag": "conduct_indicator",
+        "title": "Sales conduct indicator"
+      }
+    ],
+    "outcome_definitions": {
+      "PASS": "Guidance text only (rule table: OD-015). The customer recalls the matter and raises no concern.",
+      "REVIEW": "Guidance text only. Something the customer said needs a person to look at it.",
+      "ESCALATE": "Guidance text only. The customer describes something serious.",
+      "UNVERIFIABLE": "Guidance text only. The customer could not be verified or the conversation ended early."
+    }
+  }
+}

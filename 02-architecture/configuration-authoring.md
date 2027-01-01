@@ -1,6 +1,6 @@
 # Configuration authoring architecture (CP-03)
 
-**Status:** Revision 0.2.1 (1 Jan 2027): the owner-approved CP-03A baseline (0.2.0) with the corrections the owner directed at the close of Milestone 1: release evidence carries `test_only` (§2.5), retirement rules (§2.4), customer field order (§4.6), `ASN-005` reconciled with `ASN-015` and refinement F-12 (§8.3), and display names (§11.5). Original status: CP-03A baseline **for owner approval**. Architecture direction, ADR-006, ADR-008, D3-01..D3-18 and RS-1..RS-7 were approved in principle by the owner on 1 Jan 2027 with amendments, which this revision incorporates (summary in [CP-03-owner-decisions.md](../08-delivery/reviews/CP-03-owner-decisions.md)). Nothing here is implemented. It elaborates F004 and F005 and resolves the drafting parts of CP00-026, CP00-028 and CP00-029.
+**Status:** Revision 0.2.2 (1 Jan 2027): revision 0.2.1 with the owner's decisions at the close of Milestone 3 (§16: expected results of test examples, what the rules select against whether it can be used, publication checks reconciled with F-12, survey pick-lists, repeating groups in the simulator, verification retries in the preview). Revision 0.2.1: the owner-approved CP-03A baseline (0.2.0) with the corrections the owner directed at the close of Milestone 1: release evidence carries `test_only` (§2.5), retirement rules (§2.4), customer field order (§4.6), `ASN-005` reconciled with `ASN-015` and refinement F-12 (§8.3), and display names (§11.5). Original status: CP-03A baseline **for owner approval**. Architecture direction, ADR-006, ADR-008, D3-01..D3-18 and RS-1..RS-7 were approved in principle by the owner on 1 Jan 2027 with amendments, which this revision incorporates (summary in [CP-03-owner-decisions.md](../08-delivery/reviews/CP-03-owner-decisions.md)). Nothing here is implemented. It elaborates F004 and F005 and resolves the drafting parts of CP00-026, CP00-028 and CP00-029.
 
 **Guiding principle (owner direction): simple by default, powerful when needed.** The backend keeps the full model described here. The frontend exposes it in business terms and hides what authors do not need (§11). Terms such as fact, pointer, hash, state and graph compilation are specification and backend vocabulary; they do not appear in the author-facing interface.
 
@@ -77,7 +77,7 @@ Activation scope: one ACTIVE version per program (code + market), per module, pe
 |---|---|---|
 | Module or profile version | None beyond L8. Publishing makes it available to survey drafts. It changes **no** survey. | — |
 | Survey version | For every ACTIVE rule set (of an ACTIVE program version) that can select this `survey_code`: the survey's input contract (§4.3) is satisfied by that program version's schema | 409 `PUBLISH_BLOCKED` with the incompatible programs listed |
-| Rule set version | Every selectable `survey_code` that **has** a live executable version is compatible with the program version (input contract satisfied), and all saved test scenarios pass. A selectable survey that has no live executable version yet does not block publishing: it raises warning ASN-015, acknowledged by the maker and visible to the checker, and cases that would select it stay PENDING_ASSIGNMENT (`NO_ACTIVE_SURVEY_VERSION`) until such a version is published. | 409 `PUBLISH_BLOCKED` (incompatibility or failing scenario) |
+| Rule set version | Every selectable `survey_code` that **has** a live executable version is compatible with the program version (input contract satisfied), and all saved test scenarios pass. A selectable survey that has no live executable version yet does not block publishing **when that was reviewed**: it raised warning ASN-015 at Submit, acknowledged by the maker and visible to the checker in the release evidence, and cases that would select it stay PENDING_ASSIGNMENT (`NO_ACTIVE_SURVEY_VERSION`) until such a version is published. A selectable survey that was live at the review and has since stopped being live (withdrawn, retired) was never reviewed in that state: publishing is refused (§16). | 409 `PUBLISH_BLOCKED` (incompatibility `ASN-005`, failing scenario `ASN-010`, unreviewed not-live survey `ASN-015`) |
 | Program version | A rule set for this program version is APPROVED; it is published in the same transaction (**release bundle**). The rule-set checks above run against the new schema. | 409 `PUBLISH_BLOCKED` |
 
 A program version and its first rule set form a bundle: they are submitted, approved and published together. Creating a program draft from an existing version offers **carry forward**, which copies the current ACTIVE rule document into a draft rule set for the new program version. If the schema change removed or retyped a variable that a rule uses, validation of the rule-set draft reports it and the maker fixes it before freezing. Later rule changes on a published program version are independent rule-set versions.
@@ -458,7 +458,7 @@ Severity: **E** blocks freeze; **W** must be acknowledged by the maker and is sh
 | ASN-007 | I | Overlapping rules with different targets, resolved by priority |
 | ASN-008 | W | Default is `PENDING`; or a rule has `on_unknown: SKIP` |
 | ASN-009 | W | A condition can evaluate UNKNOWN (optional input without guard) with `on_unknown: BLOCK` |
-| ASN-010 | E | A saved test scenario fails; a scenario's variables do not validate against the program schema |
+| ASN-010 | E | A saved test scenario fails (its author's expected result is not what the rules give, §16); a scenario's variables do not validate against the program schema |
 | ASN-011 | — | Withdrawn: replaced by ASN-014 |
 | ASN-012 | E | A non-`test_only` program version can select a `test_only` survey |
 | ASN-013 | W | `explicit_request` is `ALLOW_LISTED` (external sources may name a survey) |
@@ -654,3 +654,42 @@ Rules that follow, all enforced by what is already built:
 - **Unused shells.** An item whose every version was discarded before any went live is left out of lists unless `include_unused=true`. It is never deleted.
 - **Fixture corrections.** A corrected fixture carries a higher `revision` in `seed/synthetic-cp03.json` and is published as a new version through the ordinary lifecycle; surveys follow the live version of what they pin. A draft in the way stops the loader unless `--replace-drafts` is given, which uses the ordinary Discard command.
 - **Rate limiting.** Unchanged and configurable (`RATE_LIMIT_PER_MINUTE`, default 300 per person). The BFF asks for the same thing once per page load (React request cache), does not re-validate versions that are no longer drafts, and keeps frozen module and style content for 60 seconds per session. A refused page load shows a plain wait screen driven by `Retry-After`; a refused command is answered 429 with `Retry-After` and is never repeated automatically.
+
+## 16. Owner decisions at the close of Milestone 3 (1 Jan 2027)
+
+**Test examples: the expected result is the author's.** A test example is a synthetic customer, an optional survey named by the sending system, and the result its author expects: a survey, "the case waits" or "the request is refused". The service stores it as written and never rewrites it: not when rules, their order, conditions, calculated fields or surveys change. The simulator may suggest what the saved rules give; the interface shows the suggestion and fills the choice in only when the author asks, and the author may keep it or choose otherwise. Comparison:
+
+| Expected | Compared with | Notes |
+|---|---|---|
+| A survey | The survey the rules **select** (`logical`), whatever its operational state | The deciding rule is compared only when the expectation names one (`rule_id` present; null means "Otherwise" or an explicit request) |
+| The case waits | The resulting outcome | The reason is compared only when the expectation gives one |
+| The request is refused | The resulting outcome | Only meaningful where sending systems may name a survey |
+
+A failing example is `ASN-010` (error): it blocks Submit and, for an approved version, Publish. The result of every example carries `expected`, `actual`, `logical` and `survey_status`; the approver sees expected and actual in the release evidence. Required coverage (`ASN-014`) is judged on what the rules select. A rule set with no enabled rule needs no example (nothing is decided); once a rule exists, each enabled rule, "Otherwise", a missing-information case where a rule reads optional information, each **confirmed** overlap and, where sending systems may name a survey, a refused request must be covered.
+
+**Overlap: confirmed or possible.** `ASN-007` with `exact: true` is a confirmed overlap (a customer exists for whom both rules apply) and needs an example showing which rule wins. `exact: false` is a possible overlap the analysis could not rule out (a calculated field, a grouped condition, free text or a decimal range is involved): it is shown as "may both apply" and needs no example, because the combination may be impossible. No general constraint solver is used.
+
+**Three separate things.** (1) The survey the configured rules select. (2) Whether that survey can be given to a case now: `AVAILABLE`, `NOT_LIVE`, `PLACEHOLDER`, `ON_HOLD`, `INCOMPATIBLE`. (3) What happens to a case. A hold or a missing live version changes (2) and (3), never (1): it does not make a correct example fail, and a passing example never makes a held, withdrawn or unpublished version assignable. Intake, re-checks and manual selection all refuse it, as before.
+
+**Publication checks, reconciled (AC-F005-012, AC-F005-015, `ASN-005`, `ASN-015`, F-12).**
+
+| Situation | At Submit | At Publish |
+|---|---|---|
+| Selectable survey not live yet (not authored, not published, placeholder, withdrawn) | Warning `ASN-015`, acknowledged by the maker, in the release evidence | Allowed; cases selecting it wait |
+| Selectable survey stopped being live after the review | not yet the case | Blocked (`ASN-015`: not reviewed in that state) |
+| Live survey does not fit the program version | Error `ASN-005` | Blocked (`ASN-005`) |
+| A test example fails, or does not fit the customer fields | Error `ASN-010` | Blocked (`ASN-010`) |
+| Required coverage missing | Error `ASN-014` | Blocked |
+| Target outside the list of surveys that can be selected; unreachable rule; duplicate position | Errors `ASN-004`, `ASN-006`, `ASN-002` | Blocked |
+| Test-only survey under a program that is not test-only | Error `ASN-012` (cannot arise in stored data while the flag cannot be false) | Blocked |
+| Malformed document or survey code | Error `ASN-001` | cannot be reached |
+
+**Survey pick-lists.** The validation report of a rule set carries `survey_options`: every survey of the market in use, with its status, whether it fits the program version, and whether the rule set already lists it. Rule and "Otherwise" pick-lists offer surveys that fit and are live (or on hold, marked), plus those the program already lists; a survey that is not live yet is added deliberately under "More options" and is then offered, marked "not live yet". A survey that does not fit is never offered; where an existing rule already selects one it stays visible with its status and the error. Manual assignment of a case offers only surveys that can be assigned now. The list only shapes what is offered: every selection is validated by the service.
+
+**Repeating groups in the simulator.** The synthetic-customer form edits repeating groups with the same schema-driven entry form as the manual request form: add, edit, remove; optional values left empty are left out; an optional list can be left out altogether, which is different from an empty list. Limits come from the program's own definition. No program-specific field exists in the platform.
+
+**Verification retries in the preview.** `identity_failed_attempts` shows verification attempts that do not succeed as the verification questions asked again inside the one verification stage; at the rule's `max_attempts` the gate fails and the conversation ends as the rule says. Nothing else is repeated.
+
+**Synthetic fixtures (single survey, several modules).** The order of selection rules must not leave out questions a customer needs. The demonstration surveys were corrected so that every insurance variant carries each conditional section its customers can need (the remote-sale survey gained the investment-linked and enhanced sections; the general survey gained the investment-linked section), and the general "value can go down" question is asked of participating-plan customers only, because investment-linked customers are asked it in the investment-linked module. All corrections are new versions published through the lifecycle; no frozen version was changed. A test derives the expected modules from the library's own conditions for every combination of the synthetic customer fields. Nothing about insurance is coded in the platform.
+
+**Existing development data.** A fixture loader never replaces, discards, retires or overwrites configuration a person authored; a conflict is reported and that operation stops. Setting versions aside is possible only in the isolated test schema (backend AGENTS.md §7a).

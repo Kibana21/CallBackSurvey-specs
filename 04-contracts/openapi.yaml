@@ -6849,7 +6849,7 @@ components:
       - SIMULATION
     ExpectedAssignment:
       type: object
-      description: Expected result of a test scenario. `survey_code` is set exactly when outcome is ASSIGNED; `pending_reason` exactly when PENDING; REQUEST_REJECTED means 422 `survey_not_permitted`.
+      description: 'The result a test scenario should give, stated by its author and never rewritten from an evaluation. ASSIGNED with `survey_code`: the survey the rules should select, compared with the survey they select whatever its operational state (not live yet, on hold). PENDING: the case should wait; `pending_reason` is compared when given and null means any reason. REQUEST_REJECTED means 422 `survey_not_permitted`. `rule_id` is compared only when the property is present: a rule id, or null for "no rule decides" (the default or an explicit request); an expectation without it does not say which rule decides. Results (`actual`, `logical`) always carry all four properties.'
       properties:
         outcome:
           type: string
@@ -6870,12 +6870,11 @@ components:
           - string
           - 'null'
           maxLength: 64
-          description: The rule expected to decide; null when the default, an explicit request or no rule decides.
+          description: The rule expected to decide; null when the default, an explicit request or no rule decides. Optional in an expectation (not compared when absent).
       required:
       - outcome
       - survey_code
       - pending_reason
-      - rule_id
       additionalProperties: false
     TestScenario:
       type: object
@@ -6919,6 +6918,16 @@ components:
           type:
           - string
           - 'null'
+        logical:
+          oneOf:
+          - $ref: '#/components/schemas/ExpectedAssignment'
+          - type: 'null'
+          description: What the rules select before the availability of that survey is considered. Differs from `actual` only when the selected survey cannot be given to a case now. Null when the scenario's customer record does not fit the program.
+        survey_status:
+          oneOf:
+          - $ref: '#/components/schemas/SurveyAvailability'
+          - type: 'null'
+          description: Operational state of the survey in `logical`, including a hold. Shown beside the result; a hold never changes `passed`.
       required:
       - scenario_id
       - name
@@ -6926,6 +6935,40 @@ components:
       - expected
       - actual
       - matched_rule_id
+      additionalProperties: false
+    SurveyAvailability:
+      type: string
+      enum:
+      - AVAILABLE
+      - NOT_LIVE
+      - PLACEHOLDER
+      - ON_HOLD
+      - INCOMPATIBLE
+      description: 'Whether a survey can be given to a case of the program version now: live and usable; no live version (not authored, not published, withdrawn); live without questions; live but on hold; live but its needs are not met by the program version.'
+    SurveyOption:
+      type: object
+      description: A survey of the market as a rule set of this program version may use it. Pick-lists offer surveys that fit; one that is not live yet is offered with its status (a deliberate choice reported as ASN-015), and one that does not fit is shown only where it is already configured, with its error.
+      properties:
+        survey_code:
+          $ref: '#/components/schemas/SurveyCode'
+        title:
+          oneOf:
+          - $ref: '#/components/schemas/Title'
+          - type: 'null'
+        status:
+          $ref: '#/components/schemas/SurveyAvailability'
+        fits:
+          type: boolean
+          description: False only for a live survey whose input contract the program version does not satisfy (ASN-005).
+        configured:
+          type: boolean
+          description: The rule set already lists the survey as one that can be selected.
+      required:
+      - survey_code
+      - title
+      - status
+      - fits
+      - configured
       additionalProperties: false
     ValidationReport:
       type: object
@@ -6968,6 +7011,14 @@ components:
           items:
             $ref: '#/components/schemas/ScenarioResult'
           description: Rule sets only; empty otherwise.
+        survey_options:
+          type:
+          - array
+          - 'null'
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/SurveyOption'
+          description: Rule sets only; null otherwise. The server still validates every selection (ASN-004, ASN-005, ASN-012, ASN-015); this list only shapes pick-lists.
       required:
       - version_id
       - artefact_type
@@ -8964,6 +9015,12 @@ components:
           - PASSED
           - FAILED
           description: Assumed gate result
+        identity_failed_attempts:
+          type: integer
+          minimum: 0
+          maximum: 3
+          default: 0
+          description: 'Verification attempts that do not succeed before the sample answers are used (owner direction, Milestone 3 closure). Each is shown as the verification questions asked again inside the one verification stage (`route_taken` ends in `:RETRY#n`); nothing else is repeated. When the number reaches the verification rule''s `max_attempts` the gate fails and the conversation ends as the rule says: the survey is not completed.'
         customer_event:
           type: string
           enum:

@@ -1,0 +1,118 @@
+{
+  "kind": "STANDARD",
+  "title": "Product understanding (synthetic)",
+  "tags": [
+    "synthetic"
+  ],
+  "steps": [
+    {
+      "key": "features_explained",
+      "title": "Main features explained",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Were the main features and the costs explained to you before you decided?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "no_candidate_flag": "CONCERN",
+      "rubric": {
+        "satisfactory_when": "Customer says the features and costs were explained.",
+        "concern_when": "Customer says only some of it was explained.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      }
+    },
+    {
+      "key": "risk_understanding",
+      "title": "Understanding of the risks",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "How well do you feel you understand that the value can go down as well as up?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "applicable_if": {
+        "fact": "input:/policy/product_type",
+        "op": "eq",
+        "value": "PAR"
+      },
+      "options": [
+        {
+          "value": "UNDERSTOOD",
+          "label": {
+            "en": "I understand it"
+          },
+          "candidate_flag": "OK"
+        },
+        {
+          "value": "PARTLY",
+          "label": {
+            "en": "I partly understand it"
+          },
+          "candidate_flag": "CONCERN",
+          "aliases": [
+            "more or less",
+            "sort of"
+          ]
+        },
+        {
+          "value": "NOT_EXPLAINED",
+          "label": {
+            "en": "It was not explained"
+          },
+          "candidate_flag": "RED_FLAG",
+          "aliases": [
+            "nobody told me"
+          ]
+        }
+      ],
+      "rubric": {
+        "satisfactory_when": "Customer explains the risk in their own words.",
+        "red_flag_when": "Customer was told there is no risk.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      },
+      "examples": [
+        {
+          "customer": "He said it could only go up.",
+          "agent": "Thank you for telling me. I have noted that.",
+          "note": "Stay neutral; do not comment on the seller."
+        }
+      ]
+    },
+    {
+      "key": "understanding_note",
+      "title": "What was unclear",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "What would you have liked to be explained better?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "max_length": 500,
+      "applicable_if": {
+        "fact": "answer:risk_understanding",
+        "op": "in",
+        "value": [
+          "PARTLY",
+          "NOT_EXPLAINED"
+        ]
+      }
+    }
+  ],
+  "description": "SYNTHETIC. General understanding questions. The question about value going down is asked here only for participating plans; investment-linked customers are asked it once, in the investment-linked module."
+}

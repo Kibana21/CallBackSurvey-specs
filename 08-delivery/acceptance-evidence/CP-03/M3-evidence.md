@@ -1,6 +1,6 @@
 # CP-03 Milestone 3 (CP-03G backend; CP-03H frontend) — evidence for owner review
 
-Date: 1 Jan 2027. Status: **built and submitted for owner review; not accepted.** CP-03 is not accepted. Milestone 4 (CP-03I) has not been started, nor has CP-04, conversation execution, voice or telephony. Local, synthetic, test-only: no AI provider call, no real data, no telephony, `GoogleLive/` never opened, `.env.local` files not modified, nothing staged, committed or pushed. The CP00-001 exception was not widened; the credential finding stays open.
+Date: 1 Jan 2027. Status: **accepted under the owner's instruction of 1 Jan 2027 after targeted corrections (§13).** Original status: built and submitted for owner review; not accepted. CP-03 is not accepted. Milestone 4 (CP-03I) has not been started, nor has CP-04, conversation execution, voice or telephony. Local, synthetic, test-only: no AI provider call, no real data, no telephony, `GoogleLive/` never opened, `.env.local` files not modified, nothing staged, committed or pushed. The CP00-001 exception was not widened; the credential finding stays open.
 
 Milestone 2 was closed first under the owner's instruction of 1 Jan 2027: corrections and acceptance record in [M2-evidence.md](M2-evidence.md) §11; their test results are in §4 below.
 
@@ -189,5 +189,31 @@ Sign in at http://localhost:3000 with the persona named in each step (Sign in, t
 - English only until the language decision. All compliance wording is placeholder.
 - Not measured: whether real business users find survey selection easy.
 
+## 13. Corrections at the close of Milestone 3 and acceptance record (1 Jan 2027)
+
+The owner reviewed this record, the plan, the decisions, the traceability matrix, the data model and the screenshots on 1 Jan 2027, approved the architecture and implementation direction subject to targeted corrections, and instructed: "Once Milestone 3 corrections and required tests pass, record Milestone 3 as accepted under this instruction." The decisions are transcribed in [CP-03-owner-decisions.md](../../reviews/CP-03-owner-decisions.md) §10. Results of the runs are in [CP-03-acceptance-proposed.md](CP-03-acceptance-proposed.md) §5; every test named here ran and passed on the final code.
+
+| # | Decision in §11 above / owner instruction | What was done | Test or evidence |
+|---|---|---|---|
+| 1 | The draft set aside in the development data (§11 item 1; instruction §2) | Not restored. Read back on 1 Jan 2027: version 3 of the development insurance program is `ARCHIVED`, still contains the spouse-name field, and is still attributed to the person who authored it. The loader option that set drafts aside no longer exists for the development schema; setting versions aside is refused outside the test schema. The rule is in backend `AGENTS.md` §7a | `test_a_draft_in_the_way_is_never_removed_silently`; read-only query recorded in the acceptance record §9 |
+| 2 | Display names (3.1) | Safe fallback accepted; nothing changed | — |
+| 3 | Rate limit (3.2) | Default 300 kept; the browser-test and performance overrides are labelled and separate. One defect found and fixed: the wait the service reported was rounded down, so "Try again" at the end of the countdown could be refused once more; it is now rounded up | `test_the_wait_given_is_never_shorter_than_needed`; `e2e/paced/wait-screen.spec.ts`; `e2e/paced/human-paced.spec.ts` |
+| 4 | Independent expected results (3.3) | The author states what each test example should give; "Suggest from the rules" is optional; a differing choice is stated before saving; a failing example explains the difference and blocks Submit and Publish; nothing is regenerated; the approver sees "Should give" and "Gave". An example can also name the survey a sending system asked for, so the required refused-request example can be written | AC-F005-044 (traceability §12) |
+| 5 | Required scenarios and overlaps (3.4) | Unchanged rule for an empty rule set. Confirmed and possible overlaps are worded differently ("Can both apply" / "May both apply"); only confirmed ones need an example. No solver | `test_the_fixture_rule_set_validates_and_required_coverage_is_enforced`; `e2e/m3/t-closure.spec.ts` |
+| 6 | Holds and test examples (3.5) | The survey the rules select, whether it can be used now, and what happens to a case are reported separately in the example results, the simulator and the review; a held or withdrawn version stays unassignable | AC-F005-045 |
+| 7 | Survey availability and F-12 (3.6) | AC-F005-012 and AC-F005-015 reconciled with `ASN-005`, `ASN-015` and F-12 (configuration-authoring §16). New guard: a survey that stopped being live after the review blocks publishing | `test_m4_acceptance.py` (five tests) |
+| 8 | Survey pick-lists (3.7) | Rule pick-lists offer only surveys that fit the program; not-live surveys only once listed, with their status; a placeholder without questions is not offered; an existing unsuitable selection stays visible with its error; the service validates regardless | AC-F005-046 |
+| 9 | Simulator repeating groups (3.8) | Add, edit, remove; optional values and lists; limits; the existing schema-driven form | AC-F005-047 |
+| 10 | Protected explanations (3.9) | Verified, no code change needed: summary with case access; detail, calculated values and expected sections only with context access, audited; nothing for the sending system or people without case access; no customer or calculated value in events, outbox, audit or the summary | `test_protected_explanations_stay_protected` |
+| 11 | Legacy cases (3.10) | Unchanged behaviour, now tested: no decision is invented | AC-F005-050 |
+| 12 | Single survey, several modules (instruction §4) | The review found two gaps and one duplicated question in the synthetic variants; corrected through the lifecycle (examples README "Milestone 4 corrections"). Preview shows verification retries inside the one verification stage | AC-F005-048, AC-F004-099 |
+| 13 | §3 "Not covered": two supervisors at the same instant | Covered | AC-F005-049 |
+| 14 | §7 screenshots not individually opened | Reviewed in Milestone 4 (acceptance record §8) | — |
+| 15 | §10 deviation 9: mockup PNGs | The two frames (`J05-1`, `J06-1`, eight files) were re-captured from the corrected HTML | files under `06-ui-ux/mockups/cp-03/screenshots/` |
+
+**Changes to statements made above in this record.** §5: a test example is now given its expected result by its author (target 3 content actions met: name, customer, expected result; opening and confirming the dialog are two further presses). §10 deviations 2, 4, 5 and 6 are superseded by the decisions above. §12: "the survey pick-lists show every survey of the market" and "repeating groups keep the sample content" no longer apply.
+
+**Milestone 3 is recorded as accepted under the owner's instruction of 1 Jan 2027.** This is the agent's record of that instruction taking effect after the corrections passed; the owner's message is the authority. CP-03 as a whole is **not** accepted.
+
 ## Gate
-Owner review of Milestone 3. Nothing in Milestone 3 is marked accepted; CP-03 is not accepted. Milestone 4 is not started.
+Milestone 3 accepted under the owner's instruction (§13). CP-03 was proposed for acceptance in [CP-03-acceptance-proposed.md](CP-03-acceptance-proposed.md) and accepted by the owner on 1 Jan 2027 ([CP-03-acceptance.md](CP-03-acceptance.md); local synthetic functional acceptance only).

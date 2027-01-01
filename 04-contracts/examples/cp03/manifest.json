@@ -138,5 +138,20 @@
     "file": "survey.SFU_PRIORITY.draft.json",
     "schema": "survey-schemas/survey-definition.v2.schema.json",
     "check": null
+  },
+  {
+    "file": "module.PRODUCT_UNDERSTANDING.v2.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_GENERAL.selection.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_ILP_NFTF.selection.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
   }
 ]

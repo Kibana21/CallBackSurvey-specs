@@ -24,3 +24,15 @@ Synthetic, Singapore-only, for technical demonstration. They are not approved bu
 - **Survey variants built from the same modules:** `PSV_GENERAL`, `PSV_ENHANCED` (adds the investment-linked and replacement sections), `PSV_DETAILED` (adds the enhanced verification section as well), `PSV_ILP_NFTF`; `SFU_STANDARD`, `SFU_PRIORITY`.
 - **Selection rules and test scenarios:** `rules.*.v2.json`, `scenarios.*.json`. Every scenario's expected result is what the engine gives; the backend test `test_every_saved_scenario_gives_its_expected_result` checks it.
 - **Opening wording** of both conversation styles is neutral: nothing about a purchase or a service request is said before verification.
+
+## Milestone 4 corrections (1 Jan 2027, owner instruction §4)
+
+Synthetic, for technical demonstration; not approved business, risk or compliance content. The review of the survey variants against "one case, one survey, several modules" found that the order of the selection rules could leave out questions a customer needs, and one question asked twice:
+
+| Finding | Correction (a new version through the lifecycle; nothing frozen was changed) |
+|---|---|
+| An investment-linked plan sold remotely is selected by the first rule and received the remote-sale survey, which had no investment-linked section and no enhanced verification section. A customer who was also High risk was therefore not asked those questions | `survey.PSV_ILP_NFTF.selection.json`: adds the investment-linked and enhanced verification sections (each applies by its own condition) |
+| An investment-linked plan sold face to face with a Standard risk profile reaches "Otherwise" and received the general survey, which had no investment-linked section | `survey.PSV_GENERAL.selection.json`: adds the investment-linked section |
+| The general module asked investment-linked customers how well they understand that the value can go down; the investment-linked module asks whether they were told the value can go down | `module.PRODUCT_UNDERSTANDING.v2.json`: the general question is asked for participating plans only. Every insurance variant is published again pinning it |
+
+The files `survey.PSV_GENERAL.draft.json`, `survey.PSV_ILP_NFTF.draft.json` and `module.PRODUCT_UNDERSTANDING.v1.json` are unchanged: they remain the Milestone 2 fixture set, which is loaded first. The selection set in `seed/synthetic-cp03.json` then publishes the corrected documents as higher revisions. The rules and test examples are unchanged. Expected results in the scenario files are their author's statements; the backend test `test_every_saved_scenario_gives_its_expected_result` checks that the rules give them.

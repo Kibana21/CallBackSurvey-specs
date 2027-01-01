@@ -43,6 +43,6 @@ The original prototype code and credentials live outside this repository. Implem
 - CP-01: **Accepted** 31 Dec 2026 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-01/CP-01-acceptance.md)); production security items remain open.
 - CP-02: **Accepted** 1 Jan 2027 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-02/CP-02-acceptance.md)).
 - UI/UX: the [Harbour design system](06-ui-ux/design-system.md) is authoritative and mandatory (§7 Governance).
-- CP-03: not started; see the [CP-03 handover](08-delivery/handover/CP-02-completion-CP-03-handover.md).
-- SPIKE-01, CP-03 onward: Planned, not implemented or tested.
+- CP-03: **Accepted** 1 Jan 2027 as local synthetic functional acceptance only, not production or compliance approval ([record](08-delivery/acceptance-evidence/CP-03/CP-03-acceptance.md)). The temporary CP00-001 exception expired at that acceptance; CP00-001 is open and unremediated.
+- SPIKE-01, CP-04 onward: Planned, not implemented or tested, and not authorised; see the [CP-04 handover](08-delivery/handover/CP-03-completion-CP-04-handover.md) §1 for the gates.
 - Open decisions: [decision register](07-decisions/index.md).

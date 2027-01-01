@@ -216,3 +216,19 @@ Additive changes made to `openapi.yaml` in Milestone 3 and at the close of Miles
 | `AssignmentDecisionPage` | `has_attempt`, `selectable_surveys` and schema `SelectableSurvey` | The assign and reassign dialog |
 
 Examples added for the demonstrations (all synthetic, Singapore): `module.ILP_UNDERSTANDING.v1.json`, `module.ENHANCED_VERIFICATION.v1.json`, `module.SERVICE_ESCALATION.v1.json`, `survey.PSV_ENHANCED.draft.json`, `survey.PSV_DETAILED.draft.json`, `survey.SFU_PRIORITY.draft.json`. Examples revised: both program documents (calculated fields), both `rules.*.v2.json` and both `scenarios.*.json`; the opening wording of both conversation profiles and of `survey.SFU_STANDARD.draft.json` and `module.SERVICE_IDENTITY.v1.json` (nothing about the customer's matter before verification).
+
+## Milestone 3 closure and Milestone 4 notes (1 Jan 2027)
+
+Additive changes to `openapi.yaml` (no operation added, removed or renamed; no field changed type; CP-01 and CP-02 operations untouched):
+
+| Where | Change | Why |
+|---|---|---|
+| `ExpectedAssignment` | `rule_id` is no longer required (still nullable); description restated | An author states the survey or outcome expected without having to name the deciding rule. Absent = not compared; null = "no rule decides". Every document that was valid before is still valid. Results always carry all four properties |
+| `ScenarioResult` | `logical`, `survey_status` (both optional) | What the rules select is reported apart from whether that survey can be used now (owner decision 3.5) |
+| new `SurveyAvailability` | `AVAILABLE`, `NOT_LIVE`, `PLACEHOLDER`, `ON_HOLD`, `INCOMPATIBLE` | Status vocabulary for the two rows above and below |
+| new `SurveyOption`; `ValidationReport.survey_options` (optional, null for other types) | Each survey of the market as a rule set of the program version may use it | Pick-lists restricted to surveys that fit (owner decision 3.7). It shapes lists only; the service validates every selection |
+| `SurveyPreviewRequest` | `identity_failed_attempts` (0–3, default 0) | Verification retries shown inside the one verification stage (owner instruction §4.2) |
+
+Behaviour that changed without a contract change: a test example that expects a survey is judged on the survey the rules select, whatever its operational state (previously a survey that was not live made such an example fail); publishing a rule set is refused when a selectable survey stopped being live after the review (`PUBLISH_BLOCKED`, `ASN-015`).
+
+Examples added (synthetic, Singapore): `module.PRODUCT_UNDERSTANDING.v2.json`, `survey.PSV_GENERAL.selection.json`, `survey.PSV_ILP_NFTF.selection.json`. No existing example file was changed.
