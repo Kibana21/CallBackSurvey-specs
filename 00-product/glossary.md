@@ -2,8 +2,13 @@
 | Term | Definition |
 |---|---|
 | Program | Versioned business use case, input/output schemas, assignment, approved profile references and policies |
-| Survey version | Immutable, approved question graph (composed from pinned block versions at authoring time) with metadata and rule references; the unit selected by case assignment |
-| Question block | Reusable versioned set of questions; published survey pins resolved block versions |
+| Survey version | Immutable, approved question graph (composed from pinned module versions at authoring time) with metadata and rule references; the unit selected by case assignment |
+| Question module (formerly "block") | Reusable versioned set of questions with its own conditions and routes; a published survey contains the exact content of the module versions it pins |
+| Conversation profile | Versioned reusable conversation configuration: persona, instructions, greeting, disclosures, handlers, inactivity steps, conclusion. Shown to authors as "conversation style" |
+| Calculated field (derived fact) | Program-defined value computed by a decision table from input variables, e.g. a risk profile; deterministic, classified, never model-inferred |
+| Customer fields | Interface name for a program's input variables |
+| Survey selection | Interface name for assignment rules; the stored explanation is shown as "Why this survey" |
+| Hold / withdrawal | Controls that stop a published survey version being assigned or executed without changing its content (ADR-006) |
 | Profile | Versioned voice/agent, execution or evaluation config with approved provider/model policy |
 | State | Runtime active conversation phase with allowed questions, tools and transitions |
 | Case | Verification obligation for one request; stable upstream reference |

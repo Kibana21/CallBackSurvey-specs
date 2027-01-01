@@ -99,4 +99,16 @@ Projections:
 An outcome webhook is a status event, not closure approval.
 
 ## 7. Version lifecycle
-DRAFT (mutable) → STAGING (immutable snapshot) → PENDING_APPROVAL → APPROVED → ACTIVE → SUPERSEDED/ARCHIVED. Failed tests or a rejected approval require a new draft; a frozen snapshot is never mutated. Activation of a new release and supersession of the prior one are atomic. Staging test calls are pinned, and no real customer is ever used on staging. Resolved program/survey/block/profile/rule hashes are stored with the case assignment and with each executed attempt. The activation scope per artefact type (e.g. one active version per survey code and market) is specified before CP-03 (CP00-026).
+Revision 0.3.0 (CP-03A, 1 Jan 2027; resolves CP00-026). The authoritative transition table L1–L11, guards, activation scope and publish checks are in [configuration-authoring.md §2](../02-architecture/configuration-authoring.md).
+
+States: DRAFT (mutable) → STAGING (immutable snapshot) → PENDING_APPROVAL → APPROVED → ACTIVE → SUPERSEDED, plus REJECTED, WITHDRAWN and ARCHIVED. They apply to programs, question modules, conversation profiles, surveys and assignment rule sets.
+- Submit for approval is one atomic command (DRAFT → STAGING → PENDING_APPROVAL in one transaction). In CP-03 STAGING is only passed through; it becomes a resting state for Test Lab (CP-07).
+- A frozen snapshot is never mutated and never returns to DRAFT. A rejected approval (REJECTED) or cancelled submission (ARCHIVED) is reworked as a new version.
+- Activation of a new release and supersession of the prior one are atomic; a program version and its initial rule set are submitted, approved and published together.
+- Activation scope: one ACTIVE version per program, module, profile and survey (code + market), and one ACTIVE rule set per program version.
+- An incorrect published survey version is put on hold (a separate record; state unchanged) or moved to WITHDRAWN; its content is never changed (configuration-authoring.md §12).
+- Staging test calls are pinned, and no real customer is ever used on staging. Resolved program/survey/module/profile/rule hashes are stored with the case assignment and with each executed attempt.
+
+**Guard added to C9 and C10 (mandatory before any real call execution; implemented at CP-05 and CP-08):** the case's pinned survey version is neither on hold nor withdrawn; otherwise the start is refused with `SURVEY_VERSION_UNAVAILABLE`.
+
+**C3 and C4 (CP-03):** performed by a supervisor with `case.reassign` within scope, by re-evaluation against the rule set and schema of the case's pinned program version or by selection from that rule set's allow-list; C4 only while no attempt has ever existed. A re-evaluation that selects no survey leaves the case in PENDING_ASSIGNMENT (command succeeds). Publishing configuration performs no case transition.

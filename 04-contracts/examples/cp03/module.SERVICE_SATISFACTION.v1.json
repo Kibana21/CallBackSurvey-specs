@@ -1,0 +1,124 @@
+{
+  "kind": "STANDARD",
+  "title": "Service satisfaction (synthetic)",
+  "tags": [
+    "synthetic",
+    "service"
+  ],
+  "steps": [
+    {
+      "key": "issue_resolved",
+      "title": "Issue resolved",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Was your request fully resolved?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "HANDOFF",
+      "no_candidate_flag": "CONCERN",
+      "rubric": {
+        "satisfactory_when": "Customer confirms the request was resolved.",
+        "concern_when": "Customer says it is only partly resolved.",
+        "indicator_tags": [
+          "service_recovery"
+        ]
+      }
+    },
+    {
+      "key": "satisfaction_score",
+      "title": "Satisfaction score",
+      "type": "NUMBER",
+      "prompt": {
+        "en": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "number_kind": "INTEGER",
+      "minimum": "0",
+      "maximum": "10"
+    },
+    {
+      "key": "what_could_improve",
+      "title": "What could be better",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "What could we have done better?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "max_length": 500,
+      "applicable_if": {
+        "any": [
+          {
+            "fact": "answer:issue_resolved",
+            "op": "is_false"
+          },
+          {
+            "fact": "answer:satisfaction_score",
+            "op": "lte",
+            "value": 6
+          }
+        ]
+      }
+    },
+    {
+      "key": "contact_again",
+      "title": "Preferred follow-up",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "Would you like someone to contact you again about this?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "options": [
+        {
+          "value": "YES_PHONE",
+          "label": {
+            "en": "Yes, by phone"
+          }
+        },
+        {
+          "value": "YES_EMAIL",
+          "label": {
+            "en": "Yes, by email"
+          }
+        },
+        {
+          "value": "NO",
+          "label": {
+            "en": "No, thank you"
+          }
+        }
+      ],
+      "routes": [
+        {
+          "when": {
+            "fact": "answer:contact_again",
+            "op": "eq",
+            "value": "NO"
+          },
+          "go_to": {
+            "special": "CONCLUSION"
+          },
+          "label": "No further contact"
+        }
+      ]
+    }
+  ]
+}

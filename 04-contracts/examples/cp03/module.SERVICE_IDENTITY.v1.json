@@ -1,0 +1,49 @@
+{
+  "kind": "IDENTITY",
+  "title": "Request-holder verification (synthetic)",
+  "description": "SYNTHETIC identity check for programs that hold the name a request was made under. The real identity means are a compliance decision (OD-002).",
+  "tags": [
+    "synthetic"
+  ],
+  "agent_instructions": [
+    "Do not mention any detail of the request before this section passes.",
+    "Never ask for passwords, one-time codes or secret values."
+  ],
+  "gate": {
+    "pass_when": {
+      "fact": "answer_match:display_name",
+      "op": "eq",
+      "value": "MATCHED"
+    },
+    "max_attempts": 2,
+    "on_fail": "END_UNVERIFIABLE"
+  },
+  "steps": [
+    {
+      "key": "display_name",
+      "title": "Name on the request",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "[Placeholder wording] To make sure I am speaking to the right person, could you tell me your full name?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "END_UNVERIFIABLE",
+      "max_length": 100,
+      "expected": {
+        "fact": "input:/customer/display_name",
+        "match": "CASE_INSENSITIVE"
+      },
+      "evidence_required": true,
+      "rubric": {
+        "satisfactory_when": "Customer gives the name without prompting."
+      },
+      "agent_instructions": [
+        "Never say or hint at the name on file."
+      ]
+    }
+  ]
+}

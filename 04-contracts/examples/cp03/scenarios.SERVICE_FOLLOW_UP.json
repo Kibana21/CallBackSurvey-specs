@@ -1,0 +1,148 @@
+[
+  {
+    "scenario_id": "priority",
+    "name": "Low previous score",
+    "variables": {
+      "customer": {
+        "display_name": "Synthetic Service Customer"
+      },
+      "service_request": {
+        "ticket_reference": "SR-000123",
+        "category": "DELIVERY",
+        "channel": "APP",
+        "closed_at": "2026-12-30T16:30:00Z"
+      },
+      "follow_up": {
+        "topics": [
+          "NEXT_STEPS"
+        ],
+        "previous_score": 3
+      },
+      "campaign_code": "SYN_DEC_FOLLOWUP"
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "SFU_PRIORITY",
+      "pending_reason": null,
+      "rule_id": "priority"
+    }
+  },
+  {
+    "scenario_id": "satisfaction-topic",
+    "name": "Satisfaction is a topic",
+    "variables": {
+      "customer": {
+        "display_name": "Synthetic Service Customer"
+      },
+      "service_request": {
+        "ticket_reference": "SR-000123",
+        "category": "DELIVERY",
+        "channel": "APP",
+        "closed_at": "2026-12-30T16:30:00Z"
+      },
+      "follow_up": {
+        "topics": [
+          "RESOLUTION_CONFIRMATION",
+          "SATISFACTION"
+        ],
+        "previous_score": 8
+      },
+      "campaign_code": "SYN_DEC_FOLLOWUP"
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "SFU_STANDARD",
+      "pending_reason": null,
+      "rule_id": "satisfaction-topic"
+    }
+  },
+  {
+    "scenario_id": "no-match",
+    "name": "Nothing applies, so the case waits for review",
+    "variables": {
+      "customer": {
+        "display_name": "Synthetic Service Customer"
+      },
+      "service_request": {
+        "ticket_reference": "SR-000123",
+        "category": "DELIVERY",
+        "channel": "APP",
+        "closed_at": "2026-12-30T16:30:00Z"
+      },
+      "follow_up": {
+        "topics": [
+          "NEXT_STEPS"
+        ],
+        "previous_score": 8
+      },
+      "campaign_code": "SYN_DEC_FOLLOWUP"
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "PENDING",
+      "survey_code": null,
+      "pending_reason": "NO_RULE_MATCHED",
+      "rule_id": null
+    }
+  },
+  {
+    "scenario_id": "missing-previous-score",
+    "name": "Previous score not provided, so the case waits for review",
+    "variables": {
+      "customer": {
+        "display_name": "Synthetic Service Customer"
+      },
+      "service_request": {
+        "ticket_reference": "SR-000123",
+        "category": "DELIVERY",
+        "channel": "APP",
+        "closed_at": "2026-12-30T16:30:00Z"
+      },
+      "follow_up": {
+        "topics": [
+          "RESOLUTION_CONFIRMATION",
+          "SATISFACTION"
+        ]
+      },
+      "campaign_code": "SYN_DEC_FOLLOWUP"
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "PENDING",
+      "survey_code": null,
+      "pending_reason": "RULE_INPUT_UNKNOWN",
+      "rule_id": null
+    }
+  },
+  {
+    "scenario_id": "both-apply",
+    "name": "Low previous score and satisfaction topic (two rules apply, the first wins)",
+    "variables": {
+      "customer": {
+        "display_name": "Synthetic Service Customer"
+      },
+      "service_request": {
+        "ticket_reference": "SR-000123",
+        "category": "DELIVERY",
+        "channel": "APP",
+        "closed_at": "2026-12-30T16:30:00Z"
+      },
+      "follow_up": {
+        "topics": [
+          "SATISFACTION"
+        ],
+        "previous_score": 3
+      },
+      "campaign_code": "SYN_DEC_FOLLOWUP"
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "SFU_PRIORITY",
+      "pending_reason": null,
+      "rule_id": "priority"
+    }
+  }
+]

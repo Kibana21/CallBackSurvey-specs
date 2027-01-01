@@ -183,3 +183,6 @@ During this step, two validator checks were tightened because the clarification 
 During the **initial CP-00 review**, before any instruction not to access credentials, the agent ran a command that displayed the first 120 bytes of `GoogleLive/api_key.json`. Those bytes showed the credential type (`service_account`) and the GCP project ID. The private-key field was filtered from the output and was not displayed. During the remediation step, the agent ran a file-existence check (`ls`) on the same path. No other access occurred. The file was never modified, copied, moved or transmitted outside the local session.
 
 Because the project ID appeared in the session transcript, the owner should take this exposure into account when deciding on CP00-001.
+
+## CP00-001 exception for CP-03 (owner, 1 Jan 2027)
+The owner granted a new temporary exception for CP00-001, limited to isolated, local, synthetic CP-03 development. It applies only to CP-03, permits no AI provider calls, real customer data or telephony execution, is not credential remediation or production security approval, expires upon CP-03 acceptance and does not extend automatically to any subsequent checkpoint. `GoogleLive/` and the credential files must not be accessed, read, modified or moved by the agent. The finding remains open and unremediated.

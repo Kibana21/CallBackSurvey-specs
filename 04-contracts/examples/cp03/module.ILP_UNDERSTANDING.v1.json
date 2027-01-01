@@ -1,0 +1,73 @@
+{
+  "kind": "STANDARD",
+  "title": "Investment-linked plan questions (synthetic)",
+  "description": "SYNTHETIC. Asked only when the product type is investment-linked.",
+  "tags": [
+    "synthetic"
+  ],
+  "applicable_if": {
+    "fact": "input:/policy/product_type",
+    "op": "eq",
+    "value": "ILP"
+  },
+  "steps": [
+    {
+      "key": "value_can_fall",
+      "title": "Told the value can fall",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Were you told that the value of your plan can go down as well as up?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "no_candidate_flag": "CONCERN",
+      "rubric": {
+        "satisfactory_when": "Customer was told the value can fall.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      }
+    },
+    {
+      "key": "charges_explained",
+      "title": "Charges explained",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "How clearly were the charges explained to you?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "options": [
+        {
+          "value": "CLEARLY",
+          "label": {
+            "en": "Clearly"
+          },
+          "candidate_flag": "OK"
+        },
+        {
+          "value": "PARTLY",
+          "label": {
+            "en": "Partly"
+          },
+          "candidate_flag": "CONCERN"
+        },
+        {
+          "value": "NOT_EXPLAINED",
+          "label": {
+            "en": "Not explained"
+          },
+          "candidate_flag": "RED_FLAG"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 # Contracts
-Revision 0.3.0-proposed (CP-02A, 31 Dec 2026).
+Revision 0.4.0-proposed (CP-03A, 1 Jan 2027; **for owner approval, CP-03 part not implemented**). Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) is the accepted CP-02 contract and is unchanged apart from the additive edits listed under "CP-03 (0.4.0-proposed)" below.
 
 - **openapi.yaml** is the target external intake/case API plus the CP-01 foundation operations. `x-checkpoint` gates implementation and `x-permissions` declares the required permission ([access-control-model.md](../02-architecture/access-control-model.md)). Every operation must declare `x-permissions` (an empty list means "any authenticated principal of the declared security scheme", or public for health).
   - Staff operations are called by the Next.js BFF using the staff OIDC access token as bearer (ADR-012). The browser does not call FastAPI directly.
@@ -25,7 +25,7 @@ Revision 0.3.0-proposed (CP-02A, 31 Dec 2026).
 - **New problem codes (CP-02):** IDEMPOTENCY_CONFLICT, SOURCE_INACTIVE, PROGRAM_NOT_PERMITTED, PAYLOAD_TOO_LARGE (413), INVALID_STATE_TRANSITION, ALREADY_CANCELLED, CANCEL_ALREADY_REQUESTED, DUPLICATE_SOURCE, IDENTITY_BINDING_CONFLICT. 422 `errors[].code` values used in CP-02: required, type, enum, pattern, format, min_length, max_length, minimum, maximum, min_items, max_items, unique_items, unknown_field, unsupported_program, survey_not_permitted, real_traffic_not_authorised.
 - **Remaining contract debt:** none for CP-02. The result API (CP-06), attempts (CP-05), reschedule (CP-08) and webhooks (CP-09) are elaborated at their checkpoints.
 - **program input schemas:** [program-schemas/](program-schemas/) holds the supported-subset meta-schema and the synthetic CP-02 program schemas (POST_SALE_VERIFICATION v1/v2, SERVICE_FOLLOW_UP v1), plus the assignment-rule document schema. `survey-schemas/program-input.schema.json` is superseded (kept for history). The CP-02 field set (CP00-006) is decided (D-02). program-output schemas remain illustrative until CP-06. Use the schemas to generate forms. Backend-only variable classification is carried by the survey definition/access policy. Store the full registered schema hash per version, and reject missing/unknown fields as specified.
-- **survey-definition schema:** structural validation only, now including `metadata` (title, product, channel, tags, focus). The compiler additionally enforces graph reachability, type compatibility, transition priorities, allowed facts and tools, gates, cycle bounds, exact wording and disclosure policy. Predicates are a bounded declarative DSL, never `eval()`.
+- **survey-definition schema (v1, superseded):** `survey-schemas/survey-definition.schema.json` and `examples/survey-definition.json` are **superseded by `survey-definition.v2`** (CP-03A; see below) and kept for history only; no executable instance of v1 ever existed. The rest of this bullet describes v1. Structural validation only, now including `metadata` (title, product, channel, tags, focus). The compiler additionally enforces graph reachability, type compatibility, transition priorities, allowed facts and tools, gates, cycle bounds, exact wording and disclosure policy. Predicates are a bounded declarative DSL, never `eval()`.
   - The schema does not yet express blocks, rubric, gates, compound predicates or translations; redesign before CP-03 (CP00-028).
   - The example flow is a conceptual synthetic fixture with **known semantic defects** (unreachable `greeting_done`, missing default transitions; CP00-029, fix before CP-03). It is not approved identity/disclosure wording.
 - **domain-event schema:** versioned envelope with `aggregate_type`, `aggregate_id` and `aggregate_version` for ordering and dedupe. Individual event payloads are expanded at their owning checkpoint.
@@ -34,3 +34,185 @@ Revision 0.3.0-proposed (CP-02A, 31 Dec 2026).
   - The receiver validates timestamp/replay, dedupes by event_id, and acknowledges with 2xx after durable receipt.
   - Delivery is at-least-once with retry/backoff and a delivery ledger. Exact retry windows and rotation are agreed at CP-09. Signing secrets are never exposed in UI or logs.
 - Internal authoring, streaming audio, review and telephony contracts are elaborated before checkpoints CP-03 onward, with provider capabilities and rate limits verified. Do not invent endpoints during coding.
+
+## CP-03 (0.4.0-proposed, CP-03A baseline)
+Design source: [configuration-authoring.md](../02-architecture/configuration-authoring.md) rev 0.2.0. The CP-03 operations are merged into `openapi.yaml` with `x-checkpoint: CP-03`; none is implemented. They are staff operations called by the BFF (`StaffOIDC`), scope level S (outside scope → 404), with the 0.3.0 conventions: snake_case, closed objects, cursor paging, `expected_row_version` in command bodies, `application/problem+json` with a stable `code`.
+
+**Additive edits to pre-existing components (the only changes to anything a CP-01/CP-02 operation can reach):**
+- `AssignmentReason` (response enum): adds `NO_RULE_MATCHED`, `RULE_INPUT_UNKNOWN`, `NO_ACTIVE_RULE_SET`, `SURVEY_VERSION_ON_HOLD`, `SURVEY_INCOMPATIBLE_WITH_CASE_PROGRAM`, `EVALUATION_ERROR`.
+- `CaseAssignment.basis` (response enum): adds `RULE_MATCH`, `MANUAL_SELECTION`.
+- `responses.Conflict`: description lists the new codes (text only).
+- `info.version` and `info.description`.
+
+No CP-01/CP-02 path, parameter, request body or required field changed. Clients that validate responses strictly must accept the new enum values once CP-03 is implemented; until then the backend never emits them.
+
+**Key behaviours fixed by the contract:**
+- **Submit for approval is one operation and one transaction** (`submit<Type>Version`, L3+L4). There is no freeze operation. A blocked submit returns 409 `VALIDATION_BLOCKED` or `WARNINGS_NOT_ACKNOWLEDGED` with the validation report in the problem body (`ValidationBlockedProblem`).
+- Program submit, approve, reject and publish act atomically on the bundle (program version + initial rule set).
+- Approval carries `expected_content_hash`; an author can never approve (409 `SOD_CONFLICT`).
+- `test_only` is `readOnly` in every response and is accepted by no request body.
+- `assignCase` returns **200** for every successful command, including a re-evaluation that still selects no survey (`decision.outcome.kind = PENDING` with the reason code). Re-evaluation uses the case's pinned program version.
+- Stored decisions are split: `listCaseAssignmentDecisions` (`case.read`) returns summaries with rule results and the names of missing fields; `getCaseAssignmentDecisionDetail` (`case.read_context`, audited) returns condition-level results. Neither has any input value. `simulateAssignment` is the only place `actual_value` appears (synthetic input, never stored).
+- Hold and withdrawal of a published survey version: `placeSurveyVersionHold`, `releaseSurveyVersionHold`, `withdrawSurveyVersion` (`survey.activate`), `listSurveyVersionAffectedCases` (`case.read`). `SurveyVersionDetail.availability` and `AssignmentDecisionPage.pinned_survey_version_status` expose AVAILABLE / ON_HOLD / WITHDRAWN. The call-start refusal `SURVEY_VERSION_UNAVAILABLE` is reserved for CP-05/CP-08.
+
+**Corrections at the close of Milestone 1 (owner direction, 1 Jan 2027; additive):**
+- `ReleaseEvidence.test_only` (boolean, `readOnly`, required, always true in CP-03) is returned with every review and bundle evidence record.
+- `program-document.v1` gains the optional `field_order` (group → ordered field names). Served `input_schema` documents list `properties` in that order; documents without it are served as stored.
+- `IN_USE` (retire refused) carries the reason in `detail`: `ACTIVE_SOURCE_GRANT`, `UNRESOLVED_CASES`, `LIVE_PROGRAM_VERSION` (space-separated when more than one applies).
+- No path, parameter or request body changed.
+
+**New problem codes (409):** `DRAFT_EXISTS`, `CANDIDATE_EXISTS`, `VALIDATION_BLOCKED`, `WARNINGS_NOT_ACKNOWLEDGED`, `EVIDENCE_MISSING`, `CONTENT_HASH_MISMATCH`, `PUBLISH_BLOCKED`, `IN_USE`, `HOLD_EXISTS`, `NO_ACTIVE_HOLD`. Reused: `VERSION_CONFLICT`, `INVALID_STATE_TRANSITION`, `SOD_CONFLICT`, `CONFLICT`; 422 `survey_not_permitted`. Validation finding codes (`PRG-`, `SUR-`, `ASN-nnn`) are catalogued in configuration-authoring.md §8.
+
+**Controlled code sets** (assignment basis, decision trigger, pending reasons, assignment change, retire, hold and withdrawal reasons, rule and condition results) are exactly those of configuration-authoring.md §13. No set has an "other" value.
+
+**Content documents** (`input_schema`, `program_document`, `definition_document`, `rule_document`) are typed as objects in OpenAPI and validated against JSON Schemas:
+
+| Schema | Content of |
+|---|---|
+| `survey-schemas/condition.v1.schema.json` | Conditions in every document below |
+| `survey-schemas/module-definition.v1.schema.json` | `question_module_versions.definition_document`; inline and resolved sections of a survey |
+| `survey-schemas/conversation-profile.v1.schema.json` | `conversation_profile_versions.definition_document` |
+| `survey-schemas/survey-definition.v2.schema.json` | `survey_versions.definition_document` (authoring and frozen forms) |
+| `program-schemas/program-document.v1.schema.json` | `program_versions.program_document` (metadata, context, calculated fields with `x-classification`) |
+| `program-schemas/assignment-rule-document.v2.schema.json` | `assignment_rule_versions.rule_document` when `rule_schema_version = 2` (v1 stays valid) |
+| `program-schemas/program-input.meta.schema.json` rev 1.1 | Adds optional `x-value-type: decimal` on string leaves; all existing program schemas still validate |
+| `event-schemas/cp03-case-events.schema.json` | Case events from CP-03: compatible extension of the CP-02 schema, no new event type; `schema_version` 2 payloads may carry `trigger`, `reason_code`, `supersedes_assignment_id`, `decision_id` |
+
+Examples for both synthetic programs (insurance post-sale verification and non-insurance service follow-up) are in [examples/cp03/](examples/cp03/), mapped in its `manifest.json`.
+
+**Shared implementation expectation.** The per-type routes exist so that every operation declares its exact permission and returns a typed body. They are thin: one lifecycle service (transition table, authorship, reviews, evidence, hashing, publish checks) behind a route factory parameterised by artefact type; one validation pipeline (JSON Schema, then the semantic rules) used by `validate` and, authoritatively, inside Submit; one history service and one diff service behind the per-type read routes; one condition evaluator used by calculated fields, survey conditions, rules, scenarios and the simulator. No lifecycle or validation logic may be duplicated per type.
+
+**Simplification review of the operation set (CP-03A):** removed the five `freeze*` operations (Submit is atomic; STAGING is not a resting state in CP-03) and the 409 `ASSIGNMENT_UNRESOLVED` code; renamed the L7 command to `cancel<Type>Submission` so that "withdraw" has one meaning (L11). Kept per type, deliberately: lifecycle commands, history and diff (permissions differ by type: `survey.read` vs `program.read`, `survey.edit` / `profile.edit` / `program.edit` / `assignment.edit`; a generic route could not declare one `x-permissions`), `validate`, and both where-used reads (module and profile usage are each needed to find the surveys to hold, §12). Added five operations required by the owner amendments (decision detail, three hold/withdraw commands, affected cases). Net: 97 → 97.
+
+**Known limits:** no OpenAPI 3.1 meta-validator is installed (structure checked by an in-house script: parse, reference resolution, operation metadata, closed objects, semantic diff against the previous revision); content documents are not cross-validated by OpenAPI, only by their JSON Schemas; the stored `graph` of a frozen survey and the API read model `SurveyGraph` share node and edge kinds, and finer engine detail is fixed at CP-04; `run:` facts are a placeholder namespace until CP-04; the frontend's generated API types will change (additively) the next time `pnpm gen:api` runs against this revision.
+
+### CP-03 operation inventory
+<!-- BEGIN:cp03-operations (generated) -->
+97 CP-03 operations (Programs 8; Lifecycle commands 35; Governance 12; Modules 9; ConversationProfiles 9; Surveys 10; Hold and withdrawal 4; RuleSets 5; Assignment 1; Cases 4).
+
+| Group | operationId | Method and path | Permission | Lifecycle |
+|---|---|---|---|---|
+| Programs | `listPrograms` | `GET /api/v1/programs` | `program.read` | — |
+| Programs | `createProgram` | `POST /api/v1/programs` | `program.edit` | — |
+| Programs | `getProgram` | `GET /api/v1/programs/{program_id}` | `program.read` | — |
+| Programs | `listProgramVersions` | `GET /api/v1/programs/{program_id}/versions` | `program.read` | — |
+| Programs | `createProgramVersionDraft` | `POST /api/v1/programs/{program_id}/versions` | `program.edit` | L1 |
+| Programs | `getProgramVersion` | `GET /api/v1/program-versions/{version_id}` | `program.read` | — |
+| Programs | `updateProgramVersionDraft` | `PUT /api/v1/program-versions/{version_id}` | `program.edit` | L2 |
+| Programs | `validateProgramVersion` | `POST /api/v1/program-versions/{version_id}/validate` | `program.read` | — |
+| Programs lifecycle | `submitProgramVersion` | `POST /api/v1/program-versions/{version_id}/submit` | `program.edit` | L3+L4 |
+| Programs lifecycle | `cancelProgramSubmission` | `POST /api/v1/program-versions/{version_id}/cancel-submission` | `program.edit` | L7 |
+| Programs lifecycle | `discardProgramVersion` | `POST /api/v1/program-versions/{version_id}/discard` | `program.edit` | L9 |
+| Programs lifecycle | `approveProgramVersion` | `POST /api/v1/program-versions/{version_id}/approve` | `survey.approve` | L5 |
+| Programs lifecycle | `rejectProgramVersion` | `POST /api/v1/program-versions/{version_id}/reject` | `survey.approve` | L6 |
+| Programs lifecycle | `publishProgramVersion` | `POST /api/v1/program-versions/{version_id}/publish` | `survey.activate` | L8 |
+| Programs lifecycle | `retireProgramVersion` | `POST /api/v1/program-versions/{version_id}/retire` | `survey.activate` | L10 |
+| Governance | `listProgramVersionLifecycleEvents` | `GET /api/v1/program-versions/{version_id}/lifecycle-events` | `program.read` | — |
+| Governance | `getProgramVersionDiff` | `GET /api/v1/program-versions/{version_id}/diff` | `program.read` | — |
+| Modules | `listModules` | `GET /api/v1/question-modules` | `survey.read` | — |
+| Modules | `createModule` | `POST /api/v1/question-modules` | `survey.edit` | — |
+| Modules | `getModule` | `GET /api/v1/question-modules/{module_id}` | `survey.read` | — |
+| Modules | `listModuleVersions` | `GET /api/v1/question-modules/{module_id}/versions` | `survey.read` | — |
+| Modules | `createModuleVersionDraft` | `POST /api/v1/question-modules/{module_id}/versions` | `survey.edit` | L1 |
+| Modules | `getModuleVersion` | `GET /api/v1/question-module-versions/{version_id}` | `survey.read` | — |
+| Modules | `updateModuleVersionDraft` | `PUT /api/v1/question-module-versions/{version_id}` | `survey.edit` | L2 |
+| Modules | `validateModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/validate` | `survey.read` | — |
+| Modules | `listModuleUsage` | `GET /api/v1/question-module-versions/{version_id}/usage` | `survey.read` | — |
+| Modules lifecycle | `submitModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/submit` | `survey.edit` | L3+L4 |
+| Modules lifecycle | `cancelModuleSubmission` | `POST /api/v1/question-module-versions/{version_id}/cancel-submission` | `survey.edit` | L7 |
+| Modules lifecycle | `discardModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/discard` | `survey.edit` | L9 |
+| Modules lifecycle | `approveModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/approve` | `survey.approve` | L5 |
+| Modules lifecycle | `rejectModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/reject` | `survey.approve` | L6 |
+| Modules lifecycle | `publishModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/publish` | `survey.activate` | L8 |
+| Modules lifecycle | `retireModuleVersion` | `POST /api/v1/question-module-versions/{version_id}/retire` | `survey.activate` | L10 |
+| Governance | `listModuleVersionLifecycleEvents` | `GET /api/v1/question-module-versions/{version_id}/lifecycle-events` | `survey.read` | — |
+| Governance | `getModuleVersionDiff` | `GET /api/v1/question-module-versions/{version_id}/diff` | `survey.read` | — |
+| ConversationProfiles | `listConversationProfiles` | `GET /api/v1/conversation-profiles` | `survey.read` | — |
+| ConversationProfiles | `createConversationProfile` | `POST /api/v1/conversation-profiles` | `profile.edit` | — |
+| ConversationProfiles | `getConversationProfile` | `GET /api/v1/conversation-profiles/{profile_id}` | `survey.read` | — |
+| ConversationProfiles | `listConversationProfileVersions` | `GET /api/v1/conversation-profiles/{profile_id}/versions` | `survey.read` | — |
+| ConversationProfiles | `createConversationProfileVersionDraft` | `POST /api/v1/conversation-profiles/{profile_id}/versions` | `profile.edit` | L1 |
+| ConversationProfiles | `getConversationProfileVersion` | `GET /api/v1/conversation-profile-versions/{version_id}` | `survey.read` | — |
+| ConversationProfiles | `updateConversationProfileVersionDraft` | `PUT /api/v1/conversation-profile-versions/{version_id}` | `profile.edit` | L2 |
+| ConversationProfiles | `validateConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/validate` | `survey.read` | — |
+| ConversationProfiles | `listConversationProfileUsage` | `GET /api/v1/conversation-profile-versions/{version_id}/usage` | `survey.read` | — |
+| ConversationProfiles lifecycle | `submitConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/submit` | `profile.edit` | L3+L4 |
+| ConversationProfiles lifecycle | `cancelConversationProfileSubmission` | `POST /api/v1/conversation-profile-versions/{version_id}/cancel-submission` | `profile.edit` | L7 |
+| ConversationProfiles lifecycle | `discardConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/discard` | `profile.edit` | L9 |
+| ConversationProfiles lifecycle | `approveConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/approve` | `survey.approve` | L5 |
+| ConversationProfiles lifecycle | `rejectConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/reject` | `survey.approve` | L6 |
+| ConversationProfiles lifecycle | `publishConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/publish` | `survey.activate` | L8 |
+| ConversationProfiles lifecycle | `retireConversationProfileVersion` | `POST /api/v1/conversation-profile-versions/{version_id}/retire` | `survey.activate` | L10 |
+| Governance | `listConversationProfileVersionLifecycleEvents` | `GET /api/v1/conversation-profile-versions/{version_id}/lifecycle-events` | `survey.read` | — |
+| Governance | `getConversationProfileVersionDiff` | `GET /api/v1/conversation-profile-versions/{version_id}/diff` | `survey.read` | — |
+| Surveys | `listSurveys` | `GET /api/v1/surveys` | `survey.read` | — |
+| Surveys | `createSurvey` | `POST /api/v1/surveys` | `survey.edit` | — |
+| Surveys | `getSurvey` | `GET /api/v1/surveys/{survey_id}` | `survey.read` | — |
+| Surveys | `listSurveyVersions` | `GET /api/v1/surveys/{survey_id}/versions` | `survey.read` | — |
+| Surveys | `createSurveyVersionDraft` | `POST /api/v1/surveys/{survey_id}/versions` | `survey.edit` | L1 |
+| Surveys | `getSurveyVersion` | `GET /api/v1/survey-versions/{version_id}` | `survey.read` | — |
+| Surveys | `updateSurveyVersionDraft` | `PUT /api/v1/survey-versions/{version_id}` | `survey.edit` | L2 |
+| Surveys | `validateSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/validate` | `survey.read` | — |
+| Surveys | `getSurveyGraph` | `GET /api/v1/survey-versions/{version_id}/graph` | `survey.read` | — |
+| Surveys | `previewSurvey` | `POST /api/v1/survey-versions/{version_id}/preview` | `survey.read` | — |
+| Surveys lifecycle | `submitSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/submit` | `survey.edit` | L3+L4 |
+| Surveys lifecycle | `cancelSurveySubmission` | `POST /api/v1/survey-versions/{version_id}/cancel-submission` | `survey.edit` | L7 |
+| Surveys lifecycle | `discardSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/discard` | `survey.edit` | L9 |
+| Surveys lifecycle | `approveSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/approve` | `survey.approve` | L5 |
+| Surveys lifecycle | `rejectSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/reject` | `survey.approve` | L6 |
+| Surveys lifecycle | `publishSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/publish` | `survey.activate` | L8 |
+| Surveys lifecycle | `retireSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/retire` | `survey.activate` | L10 |
+| Hold and withdrawal | `placeSurveyVersionHold` | `POST /api/v1/survey-versions/{version_id}/hold` | `survey.activate` | — |
+| Hold and withdrawal | `releaseSurveyVersionHold` | `POST /api/v1/survey-versions/{version_id}/hold/release` | `survey.activate` | — |
+| Hold and withdrawal | `withdrawSurveyVersion` | `POST /api/v1/survey-versions/{version_id}/withdraw` | `survey.activate` | L11 |
+| Hold and withdrawal | `listSurveyVersionAffectedCases` | `GET /api/v1/survey-versions/{version_id}/affected-cases` | `case.read` | — |
+| Governance | `listSurveyVersionLifecycleEvents` | `GET /api/v1/survey-versions/{version_id}/lifecycle-events` | `survey.read` | — |
+| Governance | `getSurveyVersionDiff` | `GET /api/v1/survey-versions/{version_id}/diff` | `survey.read` | — |
+| RuleSets | `listRuleSetVersions` | `GET /api/v1/program-versions/{version_id}/rule-sets` | `program.read` | — |
+| RuleSets | `createRuleSetVersionDraft` | `POST /api/v1/program-versions/{version_id}/rule-sets` | `assignment.edit` | L1 |
+| RuleSets | `getRuleSetVersion` | `GET /api/v1/rule-set-versions/{version_id}` | `program.read` | — |
+| RuleSets | `updateRuleSetVersionDraft` | `PUT /api/v1/rule-set-versions/{version_id}` | `assignment.edit` | L2 |
+| RuleSets | `validateRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/validate` | `program.read` | — |
+| RuleSets lifecycle | `submitRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/submit` | `assignment.edit` | L3+L4 |
+| RuleSets lifecycle | `cancelRuleSetSubmission` | `POST /api/v1/rule-set-versions/{version_id}/cancel-submission` | `assignment.edit` | L7 |
+| RuleSets lifecycle | `discardRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/discard` | `assignment.edit` | L9 |
+| RuleSets lifecycle | `approveRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/approve` | `survey.approve` | L5 |
+| RuleSets lifecycle | `rejectRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/reject` | `survey.approve` | L6 |
+| RuleSets lifecycle | `publishRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/publish` | `survey.activate` | L8 |
+| RuleSets lifecycle | `retireRuleSetVersion` | `POST /api/v1/rule-set-versions/{version_id}/retire` | `survey.activate` | L10 |
+| Governance | `listRuleSetVersionLifecycleEvents` | `GET /api/v1/rule-set-versions/{version_id}/lifecycle-events` | `program.read` | — |
+| Governance | `getRuleSetVersionDiff` | `GET /api/v1/rule-set-versions/{version_id}/diff` | `program.read` | — |
+| Governance | `listConfigurationReviews` | `GET /api/v1/configuration-reviews` | `survey.read` | — |
+| Governance | `getConfigurationReview` | `GET /api/v1/configuration-reviews/{review_id}` | `survey.read` | — |
+| Assignment | `simulateAssignment` | `POST /api/v1/assignment-simulations` | `assignment.simulate` | — |
+| Cases | `assignCase` | `POST /api/v1/callback-cases/{case_id}/assignment` | `case.reassign` | — |
+| Cases | `listCaseAssignmentDecisions` | `GET /api/v1/callback-cases/{case_id}/assignment-decisions` | `case.read` | — |
+| Cases | `getCaseAssignmentDecisionDetail` | `GET /api/v1/callback-cases/{case_id}/assignment-decisions/{decision_id}` | `case.read_context` | — |
+| Cases | `reevaluatePendingCases` | `POST /api/v1/programs/{program_id}/pending-case-reevaluations` | `case.reassign` | — |
+<!-- END:cp03-operations -->
+
+## Milestone 2 implementation notes (1 Jan 2027)
+- Creating a module, conversation profile or survey also creates its first draft (version 1), so an author has one action, not two. The separate "create draft" operations remain for later versions.
+- Version comparisons (`diff`) leave out `definition_schema_version`: it is a storage format marker, not content.
+- `AC-F004-058 (b)` (422 at `/profile`) is not reachable through the interface, which requires a style; see M2-evidence §9.
+- Fixture set: `examples/cp03/module.SERVICE_IDENTITY.v1.json` added (verification for a program without the insurance customer fields).
+
+
+## Milestone 3 implementation notes (1 Jan 2027)
+
+All nine remaining CP-03 operations are implemented: `placeSurveyVersionHold`, `releaseSurveyVersionHold`, `withdrawSurveyVersion`, `listSurveyVersionAffectedCases`, `simulateAssignment`, `assignCase`, `listCaseAssignmentDecisions`, `getCaseAssignmentDecisionDetail`, `reevaluatePendingCases`. The route inventory test now requires the implemented routes to equal every CP-01, CP-02 and CP-03 operation.
+
+Additive changes made to `openapi.yaml` in Milestone 3 and at the close of Milestone 2 (no operation removed or renamed; no existing field changed type):
+
+| Where | Addition | Why |
+|---|---|---|
+| `SurveyPreviewRequest` | `customer_event`, `customer_event_at` | Preview of consent refusal, not available, wrong number, callback request, refusal, opt-out and handover (owner correction) |
+| `SurveyPreview` | `completion`, `conversation_disposition`, `mandatory_not_asked`; four more `ended_at` values | An early ending is never shown as a completed survey |
+| `listModules`, `listConversationProfiles`, `listSurveys` | query `include_unused` | Unused shells leave everyday lists; nothing is deleted |
+| `createProgram`, `createModule`, `createConversationProfile`, `createSurvey` | summary and description | Creating an item also creates its first draft (owner decision) |
+| `DecisionOutcome` | `survey_title` (optional) | The case panel names the survey without needing another permission |
+| `DerivedFactValue` | `title` (optional) | Calculated fields are shown by their label |
+| `AssignmentSimulationResult`, `AssignmentDecisionDetail` | `expected_sections` and schema `ExpectedSection` | Which modules of the selected survey are expected to apply, from intake information only |
+| `AssignmentDecisionPage` | `has_attempt`, `selectable_surveys` and schema `SelectableSurvey` | The assign and reassign dialog |
+
+Examples added for the demonstrations (all synthetic, Singapore): `module.ILP_UNDERSTANDING.v1.json`, `module.ENHANCED_VERIFICATION.v1.json`, `module.SERVICE_ESCALATION.v1.json`, `survey.PSV_ENHANCED.draft.json`, `survey.PSV_DETAILED.draft.json`, `survey.SFU_PRIORITY.draft.json`. Examples revised: both program documents (calculated fields), both `rules.*.v2.json` and both `scenarios.*.json`; the opening wording of both conversation profiles and of `survey.SFU_STANDARD.draft.json` and `module.SERVICE_IDENTITY.v1.json` (nothing about the customer's matter before verification).

@@ -1,0 +1,119 @@
+{
+  "kind": "STANDARD",
+  "title": "Purchase confirmation (synthetic)",
+  "tags": [
+    "synthetic"
+  ],
+  "steps": [
+    {
+      "key": "purchase_confirmed",
+      "title": "Purchase confirmed",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Our records show a purchase made on {{input:/policy/purchase_date|date_long}}. Do you recall making this purchase?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "END_UNVERIFIABLE",
+      "no_candidate_flag": "RED_FLAG",
+      "rubric": {
+        "satisfactory_when": "Customer clearly recalls the purchase.",
+        "red_flag_when": "Customer does not recognise the purchase at all.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      }
+    },
+    {
+      "key": "payment_recall",
+      "title": "How often payments are made",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "How often do you pay for it?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "applicable_if": {
+        "fact": "answer:purchase_confirmed",
+        "op": "is_true"
+      },
+      "options": [
+        {
+          "value": "MONTHLY",
+          "label": {
+            "en": "Every month"
+          }
+        },
+        {
+          "value": "ANNUAL",
+          "label": {
+            "en": "Once a year"
+          }
+        },
+        {
+          "value": "SINGLE",
+          "label": {
+            "en": "One single payment"
+          }
+        }
+      ],
+      "expected": {
+        "fact": "input:/policy/premium/payment_frequency",
+        "match": "EXACT"
+      },
+      "agent_instructions": [
+        "Do not say or hint at the payment frequency on file."
+      ],
+      "rubric": {
+        "satisfactory_when": "Answer matches what is on file.",
+        "concern_when": "Customer is unsure how often they pay."
+      }
+    },
+    {
+      "key": "bought_for",
+      "title": "Who the purchase is for",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "Who did you buy it for?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "applicable_if": {
+        "fact": "answer:purchase_confirmed",
+        "op": "is_true"
+      },
+      "options": [
+        {
+          "value": "SELF",
+          "label": {
+            "en": "Myself"
+          }
+        },
+        {
+          "value": "FAMILY",
+          "label": {
+            "en": "A family member"
+          }
+        },
+        {
+          "value": "OTHER",
+          "label": {
+            "en": "Someone else"
+          },
+          "candidate_flag": "CONCERN"
+        }
+      ]
+    }
+  ]
+}

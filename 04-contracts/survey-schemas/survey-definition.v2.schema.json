@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/survey-schemas/survey-definition.v2.schema.json",
+  "title": "Survey definition v2 (CP-03 proposed; resolves CP00-028)",
+  "description": "Content of survey_versions.definition_document (ADR-017). One schema serves two profiles. AUTHORING (state DRAFT): sections reference exact module versions or are inline; `resolved`, `profile.resolved`, `input_contract` and `graph` are absent. FROZEN (any other state): the server has added `resolved` to every module reference, `profile.resolved`, `input_contract` and `graph`; the document is self-contained and immutable, and definition_hash is the SHA-256 of its RFC 8785 form. The validator enforces the profile for the state. Supersedes survey-schemas/survey-definition.schema.json (v1 had no executable instances).",
+  "type": "object",
+  "properties": {
+    "definition_schema_version": { "const": 2 },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "tags": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" } },
+        "focus": { "type": "string", "maxLength": 2000, "description": "What the conversation must establish." }
+      },
+      "required": ["title"], "additionalProperties": false
+    },
+    "test_only": { "type": "boolean" },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "profile_code": { "$ref": "#/$defs/code" }, "version_no": { "type": "integer", "minimum": 1 },
+        "overrides": { "type": "object", "properties": { "greeting": { "$ref": "module-definition.v1.schema.json#/$defs/spokenText" }, "purpose": { "$ref": "module-definition.v1.schema.json#/$defs/spokenText" }, "closing": { "$ref": "module-definition.v1.schema.json#/$defs/spokenText" } }, "additionalProperties": false },
+        "resolved": { "type": "object", "properties": { "content_hash": { "$ref": "#/$defs/hash" }, "definition": { "$ref": "conversation-profile.v1.schema.json" } }, "required": ["content_hash", "definition"], "additionalProperties": false }
+      },
+      "required": ["profile_code", "version_no"], "additionalProperties": false
+    },
+    "sections": {
+      "type": "array", "minItems": 1, "maxItems": 30,
+      "items": {
+        "oneOf": [
+          { "type": "object", "description": "Reference to an exact module version.",
+            "properties": {
+              "alias": { "$ref": "module-definition.v1.schema.json#/$defs/key" },
+              "module": { "type": "object", "properties": { "module_code": { "$ref": "#/$defs/code" }, "version_no": { "type": "integer", "minimum": 1 } }, "required": ["module_code", "version_no"], "additionalProperties": false },
+              "applicable_if": { "$ref": "condition.v1.schema.json", "description": "Additional to the module's own condition (logical AND)." },
+              "route_overrides": { "type": "array", "maxItems": 20, "items": { "type": "object", "properties": { "step": { "$ref": "module-definition.v1.schema.json#/$defs/key" }, "routes": { "type": "array", "maxItems": 10, "items": { "$ref": "module-definition.v1.schema.json#/$defs/route" } } }, "required": ["step", "routes"], "additionalProperties": false } },
+              "resolved": { "type": "object", "properties": { "content_hash": { "$ref": "#/$defs/hash" }, "definition": { "$ref": "module-definition.v1.schema.json" } }, "required": ["content_hash", "definition"], "additionalProperties": false }
+            },
+            "required": ["alias", "module"], "additionalProperties": false },
+          { "type": "object", "description": "Inline module owned by this survey.",
+            "properties": { "alias": { "$ref": "module-definition.v1.schema.json#/$defs/key" }, "inline": { "$ref": "module-definition.v1.schema.json" } },
+            "required": ["alias", "inline"], "additionalProperties": false }
+        ]
+      }
+    },
+    "variable_exposure": {
+      "type": "object", "description": "input: pointer -> exposure. Variables not listed take the default for their classification (configuration-authoring.md §4.4).",
+      "propertyNames": { "pattern": "^input:(/[a-z][a-z0-9_]{0,63}){1,4}$" },
+      "additionalProperties": { "enum": ["IMMEDIATE", "POST_VERIFICATION", "BACKEND_ONLY"] }
+    },
+    "token_fallbacks": {
+      "type": "object", "description": "input: pointer -> language -> text spoken when an optional value is absent.",
+      "propertyNames": { "pattern": "^input:(/[a-z][a-z0-9_]{0,63}){1,4}$" },
+      "additionalProperties": { "$ref": "module-definition.v1.schema.json#/$defs/spokenText" }
+    },
+    "evaluation": {
+      "type": "object", "description": "Authored guidance for post-call evaluation (CP-06). Outcome values are platform-defined (state-machines.md §4); authors cannot add values.",
+      "properties": {
+        "instructions": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 500 } },
+        "indicator_tags": { "type": "array", "maxItems": 20, "items": { "type": "object", "properties": { "tag": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }, "title": { "type": "string", "minLength": 1, "maxLength": 120 } }, "required": ["tag", "title"], "additionalProperties": false } },
+        "outcome_definitions": {
+          "type": "object",
+          "properties": { "PASS": { "type": "string", "maxLength": 1000 }, "REVIEW": { "type": "string", "maxLength": 1000 }, "ESCALATE": { "type": "string", "maxLength": 1000 }, "UNVERIFIABLE": { "type": "string", "maxLength": 1000 } },
+          "required": ["PASS", "REVIEW", "ESCALATE", "UNVERIFIABLE"], "additionalProperties": false
+        }
+      },
+      "required": ["instructions", "outcome_definitions"], "additionalProperties": false
+    },
+    "input_contract": {
+      "type": "array", "description": "FROZEN only; derived by the server (configuration-authoring.md §4.3).",
+      "items": { "type": "object", "properties": { "fact": { "type": "string" }, "type": { "enum": ["string", "enum", "integer", "decimal", "boolean", "date", "date-time", "array", "object_array"] }, "enum_values": { "type": "array", "items": { "type": "string" } }, "needs_value": { "type": "boolean" } }, "required": ["fact", "type", "needs_value"], "additionalProperties": false }
+    },
+    "graph": {
+      "type": "object", "description": "FROZEN only; compiled by the server (configuration-authoring.md §5.5). Node and edge detail is fixed with the engine at CP-04; CP-03 fixes the fields the routing view and linter need.",
+      "properties": {
+        "compiler_version": { "type": "string", "maxLength": 20 },
+        "nodes": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "maxLength": 200 }, "kind": { "enum": ["FRAME", "GATE", "STEP", "HANDLER", "TERMINAL"] }, "section": { "type": "string" }, "step": { "type": "string" }, "label": { "type": "string", "maxLength": 200 }, "mandatory": { "type": "boolean" } }, "required": ["id", "kind", "label"], "additionalProperties": false } },
+        "edges": { "type": "array", "items": { "type": "object", "properties": { "from": { "type": "string" }, "to": { "type": "string" }, "kind": { "enum": ["DEFAULT", "ROUTE", "APPLICABILITY_SKIP", "GATE_PASS", "GATE_FAIL", "DECLINE", "CLARIFICATION_LIMIT", "HANDLER"] }, "when": { "$ref": "condition.v1.schema.json" }, "label": { "type": "string", "maxLength": 200 } }, "required": ["from", "to", "kind"], "additionalProperties": false } }
+      },
+      "required": ["compiler_version", "nodes", "edges"], "additionalProperties": false
+    }
+  },
+  "required": ["definition_schema_version", "metadata", "test_only", "profile", "sections", "variable_exposure", "evaluation"],
+  "additionalProperties": false,
+  "$defs": {
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

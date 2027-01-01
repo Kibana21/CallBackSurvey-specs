@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CallBackSurvey program input schema — supported subset (CP-02, ADR-017)",
-  "description": "Every program input schema (program_versions.input_schema) must validate against this meta-schema before a program version can be stored. It limits schemas to a closed, form-renderable subset: objects nested to at most three levels, arrays of scalars or flat objects, string/integer/boolean leaves; every leaf carries a title and an x-classification. No $ref, $id, $defs, composition keywords, number type or remote resolution are permitted. Any keyword not listed is rejected.",
+  "title": "CallBackSurvey program input schema — supported subset, revision 1.1 (CP-02, ADR-017; CP-03 adds x-value-type)",
+  "description": "Every program input schema (program_versions.input_schema) must validate against this meta-schema before a program version can be stored. It limits schemas to a closed, form-renderable subset: objects nested to at most three levels, arrays of scalars or flat objects, string/integer/boolean leaves; every leaf carries a title and an x-classification. No $ref, $id, $defs, composition keywords, number type or remote resolution are permitted. Any keyword not listed is rejected. Revision 1.1 (CP-03A, D3-06) adds one optional annotation on string leaves, x-value-type: decimal, which lets conditions compare the value numerically with exact decimal arithmetic; every revision-1.0 schema remains valid.",
   "type": "object",
   "properties": {
     "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
@@ -54,7 +54,8 @@
         "minLength": { "type": "integer", "minimum": 0, "maximum": 2000 },
         "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 },
         "pattern": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "format": { "enum": ["date", "date-time"] }
+        "format": { "enum": ["date", "date-time"] },
+        "x-value-type": { "const": "decimal" }
       },
       "required": ["type", "title", "x-classification"],
       "anyOf": [

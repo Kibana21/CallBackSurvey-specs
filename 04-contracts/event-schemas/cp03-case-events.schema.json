@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CP-03 callback-case domain events (compatible extension of the CP-02 schema)",
+  "description": "Applied together with domain-event.schema.json (the envelope). Supersedes cp02-case-events.schema.json for events written from CP-03; every event valid against the CP-02 schema is valid here. No new event type is introduced (configuration-authoring.md §9): CASE_ASSIGNED is also emitted for manual assignment (C3) and reassignment (C4), and CASE_ASSIGNMENT_REQUIRED also when a re-evaluation leaves the case pending with a different reason. schema_version 2 payloads may carry the additional optional fields. Payloads hold identifiers and controlled codes only: no context values, PII, external references, rule or condition results, or free text (data-classification.md). Code sets: configuration-authoring.md §13.",
+  "type": "object",
+  "properties": {
+    "aggregate_type": {
+      "const": "callback_case"
+    },
+    "schema_version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "aggregate_type",
+    "schema_version",
+    "case_id"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "CALLBACK_REQUEST_ACCEPTED"
+        },
+        "payload": {
+          "$ref": "#/$defs/RequestAccepted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "CASE_ASSIGNED"
+        },
+        "payload": {
+          "$ref": "#/$defs/CaseAssigned"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "CASE_ASSIGNMENT_REQUIRED"
+        },
+        "payload": {
+          "$ref": "#/$defs/AssignmentRequired"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "CASE_STATUS_CHANGED"
+        },
+        "payload": {
+          "$ref": "#/$defs/StatusChanged"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "CASE_CANCEL_REQUESTED"
+        },
+        "payload": {
+          "$ref": "#/$defs/CancelRequested"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+    },
+    "status": {
+      "enum": [
+        "PENDING_ASSIGNMENT",
+        "READY",
+        "SCHEDULED",
+        "IN_PROGRESS",
+        "PENDING_EVALUATION",
+        "PENDING_REVIEW",
+        "IN_REVIEW",
+        "CLOSED",
+        "CANCELLED"
+      ]
+    },
+    "RequestAccepted": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "source_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "program_code": {
+          "$ref": "#/$defs/code"
+        },
+        "market_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "program_version_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "input_schema_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "is_synthetic": {
+          "type": "boolean"
+        },
+        "initial_status": {
+          "enum": [
+            "READY",
+            "PENDING_ASSIGNMENT"
+          ]
+        }
+      },
+      "required": [
+        "request_id",
+        "source_id",
+        "program_code",
+        "market_code",
+        "program_version_id",
+        "input_schema_hash",
+        "is_synthetic",
+        "initial_status"
+      ],
+      "additionalProperties": false
+    },
+    "CaseAssigned": {
+      "type": "object",
+      "properties": {
+        "assignment_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "program_version_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "survey_version_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "assignment_rule_version_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "configuration_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "basis": {
+          "enum": [
+            "DEFAULT_SURVEY",
+            "REQUESTED_SURVEY",
+            "RULE_MATCH",
+            "MANUAL_SELECTION"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "reason_code": {
+          "enum": [
+            "RULES_PUBLISHED",
+            "SURVEY_PUBLISHED",
+            "INCORRECT_ASSIGNMENT",
+            "SURVEY_VERSION_WITHDRAWN",
+            "OPERATIONAL_DECISION",
+            "SYNTHETIC_TEST_SETUP"
+          ],
+          "description": "Supervisor reason for manual assignment, reassignment or re-evaluation."
+        },
+        "supersedes_assignment_id": {
+          "$ref": "#/$defs/uuid",
+          "description": "The assignment replaced by this one (C4). The old row is kept."
+        },
+        "decision_id": {
+          "$ref": "#/$defs/uuid",
+          "description": "The assignment_decisions row that explains this assignment."
+        }
+      },
+      "required": [
+        "assignment_id",
+        "program_version_id",
+        "survey_version_id",
+        "assignment_rule_version_id",
+        "configuration_hash",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "AssignmentRequired": {
+      "type": "object",
+      "properties": {
+        "assignment_reason": {
+          "enum": [
+            "NO_DEFAULT_SURVEY",
+            "NO_ACTIVE_SURVEY_VERSION",
+            "NO_RULE_MATCHED",
+            "RULE_INPUT_UNKNOWN",
+            "NO_ACTIVE_RULE_SET",
+            "SURVEY_VERSION_ON_HOLD",
+            "SURVEY_INCOMPATIBLE_WITH_CASE_PROGRAM",
+            "EVALUATION_ERROR"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/trigger"
+        },
+        "decision_id": {
+          "$ref": "#/$defs/uuid"
+        }
+      },
+      "required": [
+        "assignment_reason"
+      ],
+      "additionalProperties": false
+    },
+    "StatusChanged": {
+      "type": "object",
+      "properties": {
+        "from_status": {
+          "$ref": "#/$defs/status"
+        },
+        "to_status": {
+          "$ref": "#/$defs/status"
+        },
+        "transition": {
+          "type": "string",
+          "pattern": "^C[0-9]{1,2}$"
+        },
+        "reason_code": {
+          "$ref": "#/$defs/code"
+        }
+      },
+      "required": [
+        "from_status",
+        "to_status",
+        "transition",
+        "reason_code"
+      ],
+      "additionalProperties": false
+    },
+    "CancelRequested": {
+      "type": "object",
+      "properties": {
+        "requested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason_code": {
+          "$ref": "#/$defs/code"
+        }
+      },
+      "required": [
+        "requested_at",
+        "reason_code"
+      ],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "enum": [
+        "INTAKE",
+        "REEVALUATION",
+        "MANUAL_SELECTION"
+      ]
+    }
+  },
+  "$id": "https://callbacksurvey.example.invalid/schemas/event-schemas/cp03-case-events.schema.json"
+}

@@ -1,5 +1,5 @@
 # Traceability matrix
-Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026, local synthetic only; evidence in `acceptance-evidence/CP-01/`). F002/F003 (CP-02) are **accepted** (1 Jan 2027, local synthetic only; record `acceptance-evidence/CP-02/CP-02-acceptance.md`). Everything else is Planned; nothing beyond CP-02 is implemented. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0); F002/F003 are detailed and measurable (rev 0.4.0, CP-02A baseline approved 31 Dec 2026; implemented, tested and accepted 1 Jan 2027, evidence in `acceptance-evidence/CP-02/`). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
+Revision 0.4.0 (CP-03A baseline, 1 Jan 2027, for owner approval; CP-03 rows planned, not executed; the F004/F005 rows were elaborated from 8 one-line rows to 43 requirements, detail and coverage check in [plans/CP-03-traceability.md](plans/CP-03-traceability.md)). Previously revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026, local synthetic only; evidence in `acceptance-evidence/CP-01/`). F002/F003 (CP-02) are **accepted** (1 Jan 2027, local synthetic only; record `acceptance-evidence/CP-02/CP-02-acceptance.md`). Everything else is Planned; nothing beyond CP-02 is implemented. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0); F002/F003 are detailed and measurable (rev 0.4.0, CP-02A baseline approved 31 Dec 2026; implemented, tested and accepted 1 Jan 2027, evidence in `acceptance-evidence/CP-02/`). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
 
 ## Functional requirements
 | BR | FR | Feature / CP | Acceptance | Planned test | Status |
@@ -22,14 +22,49 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 | BR-002, BR-010 | FR-CASE-003 | F003 / CP-02 | AC-F003-007, AC-F003-008, AC-F003-009, AC-F003-012 | TC-F003-007, TC-F003-008, TC-F003-009, TC-F003-012 | Accepted (CP-02, 1 Jan 2027) |
 | BR-002, BR-010 | FR-CASE-004 | F003 / CP-02 | AC-F003-010, AC-F003-011 | TC-F003-010, TC-F003-011 | Accepted (CP-02, 1 Jan 2027) |
 | BR-002, BR-010 | FR-CASE-005 | F003 / CP-02 | AC-F003-013, AC-F003-014, AC-F003-015, AC-F003-016 | TC-F003-013, TC-F003-014, TC-F003-015, TC-F003-016 | Accepted (CP-02, 1 Jan 2027) |
-| BR-003, BR-012 | FR-SUR-001 | F004 / CP-03 | AC-F004-001 | TC-F004-001 | Planned |
-| BR-003, BR-012 | FR-SUR-002 | F004 / CP-03 | AC-F004-002 | TC-F004-002 | Planned |
-| BR-003, BR-012 | FR-SUR-003 | F004 / CP-03 | AC-F004-003 | TC-F004-003 | Planned |
-| BR-003, BR-012 | FR-SUR-004 | F004 / CP-03 | AC-F004-004 | TC-F004-004 | Planned |
-| BR-003, BR-012 | FR-SUR-005 | F004 / CP-03 | AC-F004-005 | TC-F004-005 | Planned |
-| BR-004 | FR-ASN-001 | F005 / CP-03 | AC-F005-001 | TC-F005-001 | Planned |
-| BR-004 | FR-ASN-002 | F005 / CP-03 | AC-F005-002 | TC-F005-002 | Planned |
-| BR-004 | FR-ASN-003 | F005 / CP-03 | AC-F005-003 | TC-F005-003 | Planned |
+| BR-003, BR-012 | FR-PRG-001 | F004 / CP-03 | AC-F004-001, AC-F004-033, AC-F004-055 | TC-F004-001, TC-F004-033, TC-F004-055 | Planned |
+| BR-003, BR-012 | FR-PRG-002 | F004 / CP-03 | AC-F004-002, AC-F004-003, AC-F004-048 | TC-F004-002, TC-F004-003, TC-F004-048 | Planned |
+| BR-003, BR-012 | FR-PRG-003 | F004 / CP-03 | AC-F004-004, AC-F004-005, AC-F004-071 | TC-F004-004, TC-F004-005, TC-F004-071 | Planned |
+| BR-003, BR-012 | FR-PRG-004 | F004 / CP-03 | AC-F004-006, AC-F004-068, AC-F005-009 | TC-F004-006, TC-F004-068, TC-F005-009 | Planned |
+| BR-003, BR-012 | FR-PRG-005 | F004 / CP-03 | AC-F004-007, AC-F004-008, AC-F004-064 | TC-F004-007, TC-F004-008, TC-F004-064 | Planned |
+| BR-003, BR-012 | FR-SUR-001 | F004 / CP-03 | AC-F004-009, AC-F004-010, AC-F004-053 | TC-F004-009, TC-F004-010, TC-F004-053 | Planned |
+| BR-003, BR-012 | FR-SUR-002 | F004 / CP-03 | AC-F004-011, AC-F004-012, AC-F004-069 | TC-F004-011, TC-F004-012, TC-F004-069 | Planned |
+| BR-003, BR-012 | FR-SUR-003 | F004 / CP-03 | AC-F004-016, AC-F004-020, AC-F004-026 | TC-F004-016, TC-F004-020, TC-F004-026 | Planned |
+| BR-003, BR-012 | FR-SUR-004 | F004 / CP-03 | AC-F004-034, AC-F004-039, AC-F004-047, AC-F004-067, AC-F004-080 | TC-F004-034, TC-F004-039, TC-F004-047, TC-F004-067, TC-F004-080 | Planned |
+| BR-003, BR-012 | FR-SUR-005 | F004 / CP-03 | AC-F004-024, AC-F004-056 | TC-F004-024, TC-F004-056 | Planned |
+| BR-003, BR-012 | FR-SUR-006 | F004 / CP-03 | AC-F004-013, AC-F004-014 | TC-F004-013, TC-F004-014 | Planned |
+| BR-003, BR-012 | FR-SUR-007 | F004 / CP-03 | AC-F004-015, AC-F004-016, AC-F004-017 | TC-F004-015, TC-F004-016, TC-F004-017 | Planned |
+| BR-003, BR-012 | FR-SUR-008 | F004 / CP-03 | AC-F004-018, AC-F004-019, AC-F004-021, AC-F004-061 | TC-F004-018, TC-F004-019, TC-F004-021, TC-F004-061 | Planned |
+| BR-003, BR-012 | FR-SUR-009 | F004 / CP-03 | AC-F004-010, AC-F004-022, AC-F004-023, AC-F004-024, AC-F004-069 | TC-F004-010, TC-F004-022, TC-F004-023, TC-F004-024, TC-F004-069 | Planned |
+| BR-003, BR-012 | FR-SUR-010 | F004 / CP-03 | AC-F004-025, AC-F004-057 | TC-F004-025, TC-F004-057 | Planned |
+| BR-003, BR-012 | FR-SUR-011 | F004 / CP-03 | AC-F004-027, AC-F004-028 | TC-F004-027, TC-F004-028 | Planned |
+| BR-003, BR-012 | FR-SUR-012 | F004 / CP-03 | AC-F004-047, AC-F004-048, AC-F004-049, AC-F004-050, AC-F004-079, AC-F005-026 | TC-F004-047, TC-F004-048, TC-F004-049, TC-F004-050, TC-F004-079, TC-F005-026 | Planned |
+| BR-003, BR-012 | FR-SUR-013 | F004 / CP-03 | AC-F004-061, AC-F004-062, AC-F004-071, AC-F004-074 | TC-F004-061, TC-F004-062, TC-F004-071, TC-F004-074 | Planned |
+| BR-003, BR-005 | FR-CNV-001 | F004 / CP-03 | AC-F004-029, AC-F004-058 | TC-F004-029, TC-F004-058 | Planned |
+| BR-003, BR-005 | FR-CNV-002 | F004 / CP-03 | AC-F004-030, AC-F004-059 | TC-F004-030, TC-F004-059 | Planned |
+| BR-003, BR-005 | FR-CNV-003 | F004 / CP-03 | AC-F004-031, AC-F004-060 | TC-F004-031, TC-F004-060 | Planned |
+| BR-003, BR-005 | FR-CNV-004 | F004 / CP-03 | AC-F004-032, AC-F004-033, AC-F004-070, AC-F005-012 | TC-F004-032, TC-F004-033, TC-F004-070, TC-F005-012 | Planned |
+| BR-003, BR-012 | FR-UX-001 | F004 / CP-03 | AC-F004-058, AC-F004-072, AC-F004-073, AC-F004-074 | TC-F004-058, TC-F004-072, TC-F004-073, TC-F004-074 | Planned |
+| BR-003, BR-012 | FR-UX-002 | F004 / CP-03 | AC-F004-073, AC-F004-075 | TC-F004-073, TC-F004-075 | Planned |
+| BR-003, BR-012 | FR-UX-003 | F004 / CP-03 | AC-F004-076, AC-F004-077 | TC-F004-076, TC-F004-077 | Planned |
+| BR-003, BR-012 | FR-UX-004 | F004 / CP-03 | AC-F004-057, AC-F004-062, AC-F004-078, AC-F004-079, AC-F004-080, AC-F005-041 | TC-F004-057, TC-F004-062, TC-F004-078, TC-F004-079, TC-F004-080, TC-F005-041 | Planned |
+| BR-003, BR-012 | FR-GOV-001 | F004 / CP-03 | AC-F004-026, AC-F004-034, AC-F004-035, AC-F004-036, AC-F004-039, AC-F004-063, AC-F004-064, AC-F005-034 | TC-F004-026, TC-F004-034, TC-F004-035, TC-F004-036, TC-F004-039, TC-F004-063, TC-F004-064, TC-F005-034 | Planned |
+| BR-003, BR-012 | FR-GOV-002 | F004 / CP-03 | AC-F004-037, AC-F004-038, AC-F004-065 | TC-F004-037, TC-F004-038, TC-F004-065 | Planned |
+| BR-003, BR-012 | FR-GOV-003 | F004 / CP-03 | AC-F004-040, AC-F004-070, AC-F005-014 | TC-F004-040, TC-F004-070, TC-F005-014 | Planned |
+| BR-003, BR-012 | FR-GOV-004 | F004 / CP-03 | AC-F004-041, AC-F004-042, AC-F004-043, AC-F004-067, AC-F005-015 | TC-F004-041, TC-F004-042, TC-F004-043, TC-F004-067, TC-F005-015 | Planned |
+| BR-003, BR-012 | FR-GOV-005 | F004 / CP-03 | AC-F004-044, AC-F004-045, AC-F004-046, AC-F004-053, AC-F004-066 | TC-F004-044, TC-F004-045, TC-F004-046, TC-F004-053, TC-F004-066 | Planned |
+| BR-004 | FR-ASN-001 | F005 / CP-03 | AC-F004-071, AC-F005-001, AC-F005-002, AC-F005-026, AC-F005-030 | TC-F004-071, TC-F005-001, TC-F005-002, TC-F005-026, TC-F005-030 | Planned |
+| BR-004 | FR-ASN-002 | F005 / CP-03 | AC-F005-003, AC-F005-031, AC-F005-040 | TC-F005-003, TC-F005-031, TC-F005-040 | Planned |
+| BR-004 | FR-ASN-003 | F005 / CP-03 | AC-F005-002, AC-F005-025 | TC-F005-002, TC-F005-025 | Planned |
+| BR-004 | FR-ASN-004 | F005 / CP-03 | AC-F005-004, AC-F005-005, AC-F005-026 | TC-F005-004, TC-F005-005, TC-F005-026 | Planned |
+| BR-004 | FR-ASN-005 | F005 / CP-03 | AC-F005-006, AC-F005-007, AC-F005-008, AC-F005-009, AC-F005-039, AC-F005-040 | TC-F005-006, TC-F005-007, TC-F005-008, TC-F005-009, TC-F005-039, TC-F005-040 | Planned |
+| BR-004 | FR-ASN-006 | F005 / CP-03 | AC-F005-011, AC-F005-012, AC-F005-013, AC-F005-014, AC-F005-015, AC-F005-038 | TC-F005-011, TC-F005-012, TC-F005-013, TC-F005-014, TC-F005-015, TC-F005-038 | Planned |
+| BR-004 | FR-ASN-007 | F005 / CP-03 | AC-F005-016, AC-F005-017, AC-F005-018, AC-F005-027, AC-F005-037, AC-F005-041 | TC-F005-016, TC-F005-017, TC-F005-018, TC-F005-027, TC-F005-037, TC-F005-041 | Planned |
+| BR-004 | FR-ASN-008 | F005 / CP-03 | AC-F005-019, AC-F005-020, AC-F005-027, AC-F005-041 | TC-F005-019, TC-F005-020, TC-F005-027, TC-F005-041 | Planned |
+| BR-004 | FR-ASN-009 | F005 / CP-03 | AC-F005-021, AC-F005-022, AC-F005-023, AC-F005-024, AC-F005-027, AC-F005-032, AC-F005-036 | TC-F005-021, TC-F005-022, TC-F005-023, TC-F005-024, TC-F005-027, TC-F005-032, TC-F005-036 | Planned |
+| BR-004 | FR-ASN-010 | F005 / CP-03 | AC-F004-054, AC-F005-010, AC-F005-030, AC-F005-031, AC-F005-040 | TC-F004-054, TC-F005-010, TC-F005-030, TC-F005-031, TC-F005-040 | Planned |
+| BR-004 | FR-ASN-011 | F005 / CP-03 | AC-F005-033, AC-F005-034, AC-F005-035, AC-F005-036 | TC-F005-033, TC-F005-034, TC-F005-035, TC-F005-036 | Planned |
+| BR-004 | FR-ASN-012 | F005 / CP-03 | AC-F005-018, AC-F005-019, AC-F005-037, AC-F005-038 | TC-F005-018, TC-F005-019, TC-F005-037, TC-F005-038 | Planned |
 | BR-005, BR-010 | FR-CON-001 | F006 / CP-04 | AC-F006-001 | TC-F006-001 | Planned |
 | BR-005, BR-010 | FR-CON-002 | F006 / CP-04 | AC-F006-002 | TC-F006-002 | Planned |
 | BR-005, BR-010 | FR-CON-003 | F006 / CP-04 | AC-F006-003 | TC-F006-003 | Planned |
@@ -88,6 +123,18 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 | NFR-QUAL-001 | AC-F012-002 | TC-F012-002 | CP-07 | Planned |
 | NFR-PORT-001 | AC-F007-001 | TC-F007-001 | CP-05 | Planned |
 
+### CP-03 additions (planned; existing rows above unchanged)
+| NFR | CP-03 acceptance | Planned test | Note |
+|---|---|---|---|
+| NFR-ACC-001 | AC-F004-049, AC-F004-051, AC-F004-062, AC-F005-026, AC-F005-028 | TC-F004-049, TC-F004-051, TC-F004-062, TC-F005-026, TC-F005-028 | Keyboard operation, axe, UI/UX gate |
+| NFR-AUD-001 | AC-F004-046 | TC-F004-046 | One audit row per lifecycle command; chain verifies |
+| NFR-PERF-003 | AC-F004-052, AC-F005-029 | TC-F004-052, TC-F005-029 | Proposed local thresholds: validation p95 ≤ 1 s; rule evaluation p95 ≤ 20 ms; intake p95 ≤ 500 ms retained |
+| NFR-REL-001 | AC-F004-045, AC-F004-063, AC-F004-064 | TC-F004-045, TC-F004-063, TC-F004-064 | Atomic Submit, bundle and lifecycle commands under fault injection |
+| NFR-REL-002 | AC-F005-039 | TC-F005-039 | Evaluator failure is explicit (EVALUATION_ERROR); request never lost |
+| NFR-SEC-001 | AC-F004-044, AC-F004-055, AC-F004-056, AC-F004-066, AC-F005-018, AC-F005-037 | TC-F004-044, TC-F004-055, TC-F004-056, TC-F004-066, TC-F005-018, TC-F005-037 | Authoring, governance and assignment authorisation and scope |
+| NFR-SEC-003 | AC-F004-046, AC-F005-017, AC-F005-037 | TC-F004-046, TC-F005-017, TC-F005-037 | No input value in decision traces, events, audit or logs |
+| NFR-SEC-004 | AC-F004-023, AC-F004-069 | TC-F004-023, TC-F004-069 | Exposure levels and expected answers protected at authoring time; runtime enforcement is CP-04 |
+
 ## Behaviour requirements (prototype-derived, CP00-035)
 | BEH | FR | Acceptance | Test |
 |---|---|---|---|
@@ -99,7 +146,7 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 |---|---|
 | G001 | TC-F006-005, TC-F009-002 |
 | G002 | TC-F009-002 |
-| G003 | TC-F004-002, TC-F009-002 |
+| G003 | TC-F004-024, TC-F005-002, TC-F009-002 |
 | G004 | TC-F006-001, TC-F006-005 |
 | G005 | TC-F006-005, TC-F009-002 |
 | G006 | TC-F006-004, TC-F006-006 |
@@ -120,8 +167,8 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 | ID | Scenario | Planned tests |
 |---|---|---|
 | ST-001 | Request replay/race | TC-F002-007, TC-F002-008, TC-F002-009, TC-F002-023, TC-F002-028 |
-| ST-002 | Scope isolation and SoD | TC-F001-003, TC-F001-007, TC-F002-015, TC-F003-001, TC-F010-002 |
-| ST-003 | Version pin | TC-F005-003, TC-F012-001 |
+| ST-002 | Scope isolation and SoD | TC-F001-003, TC-F001-007, TC-F002-015, TC-F003-001, TC-F004-037, TC-F004-044, TC-F004-065, TC-F004-066, TC-F005-018, TC-F010-002 |
+| ST-003 | Version pin | TC-F004-017, TC-F004-043, TC-F004-067, TC-F005-025, TC-F012-001 |
 | ST-004 | State guard / prompt injection | TC-F006-001, TC-F006-002 |
 | ST-005 | Recovery | TC-F002-013, TC-F011-002, TC-F008-002 |
 | ST-006 | Call trace | TC-F008-003, TC-F010-002 |

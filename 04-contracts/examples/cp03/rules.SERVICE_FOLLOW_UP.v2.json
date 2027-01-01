@@ -1,0 +1,42 @@
+{
+  "allowed_survey_codes": [
+    "SFU_STANDARD",
+    "SFU_PRIORITY"
+  ],
+  "explicit_request": "DISABLED",
+  "rules": [
+    {
+      "rule_id": "priority",
+      "name": "Priority follow-up",
+      "priority": 10,
+      "enabled": true,
+      "on_unknown": "BLOCK",
+      "when": {
+        "fact": "derived:follow_up_priority",
+        "op": "eq",
+        "value": "PRIORITY"
+      },
+      "then": {
+        "survey_code": "SFU_PRIORITY"
+      }
+    },
+    {
+      "rule_id": "satisfaction-topic",
+      "name": "Satisfaction is a follow-up topic",
+      "priority": 20,
+      "enabled": true,
+      "on_unknown": "BLOCK",
+      "when": {
+        "fact": "input:/follow_up/topics",
+        "op": "contains",
+        "value": "SATISFACTION"
+      },
+      "then": {
+        "survey_code": "SFU_STANDARD"
+      }
+    }
+  ],
+  "default": {
+    "action": "PENDING"
+  }
+}

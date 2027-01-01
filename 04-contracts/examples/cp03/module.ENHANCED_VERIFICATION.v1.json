@@ -1,0 +1,56 @@
+{
+  "kind": "STANDARD",
+  "title": "Enhanced verification questions (synthetic)",
+  "description": "SYNTHETIC. Asked only when the calculated risk tier is High. Not an approved risk policy.",
+  "tags": [
+    "synthetic"
+  ],
+  "applicable_if": {
+    "fact": "derived:risk_tier",
+    "op": "eq",
+    "value": "HIGH"
+  },
+  "steps": [
+    {
+      "key": "decided_freely",
+      "title": "Decided in their own time",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Did you feel free to take your time before deciding?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "no_candidate_flag": "RED_FLAG",
+      "rubric": {
+        "satisfactory_when": "Customer decided without pressure.",
+        "red_flag_when": "Customer describes being pressed to decide.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      }
+    },
+    {
+      "key": "pressure_note",
+      "title": "What made it feel rushed",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "Could you tell me what made it feel rushed?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "max_length": 500,
+      "applicable_if": {
+        "fact": "answer:decided_freely",
+        "op": "is_false"
+      }
+    }
+  ]
+}

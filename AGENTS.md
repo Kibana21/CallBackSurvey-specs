@@ -18,4 +18,5 @@ This repository is the source of truth for CallBackSurvey; read it before workin
    - UI/UX compliance in the definition of done;
    - real-browser screenshots inspected by eye;
    - a UI/UX section in every plan and handover.
+10. **Simple by default, powerful when needed (owner direction, 1 Jan 2027).** Author-facing screens are for business and compliance users. Follow [configuration-authoring.md §11](02-architecture/configuration-authoring.md): interface terminology, sensible defaults, progressive disclosure, and no JSON, expressions, state definitions, hashes, internal state codes or permission codes in author workflows. The simplicity criteria (F004 FR-UX-001..004) are acceptance requirements. Mockup navigation and reviewer annotations are never built into the application.
 

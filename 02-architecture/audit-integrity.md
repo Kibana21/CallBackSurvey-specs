@@ -74,6 +74,20 @@ The audit log records security- and compliance-relevant actions: authentication 
 | case.cancelled / case.cancel_requested | C5 / C11 | case_id, reason_code, row_version |
 | case.context_viewed | Successful unmasked context read; committed **before** the response is sent | case_id, field_pointers (never values) |
 
+### CP-03 additions (CP-03A baseline, for owner approval)
+| Action | When | Details (ids/codes only) |
+|---|---|---|
+| config.version.created / .saved / .discarded | Draft created, saved (every save), discarded | artefact_type, artefact code, version_id, version_no, row_version, content hash |
+| config.version.submitted | Atomic submit (includes the freeze) | as above + review_id, bundle_id |
+| config.version.approved / .rejected / .submission_cancelled | Review decision or cancellation | review_id, content hash, decided_by reference |
+| config.version.published / .superseded / .retired | Publish (both rows in one transaction), retire | version ids, reason_code |
+| config.version.hold_placed / .hold_released / .withdrawn | Hold or withdrawal of a survey version | version_id, hold_id, reason_code |
+| case.assigned / case.reassigned | C3 / C4 | case_id, decision_id, old and new assignment ids, basis, reason_code |
+| case.assignment_reevaluated | Re-evaluation that left the case pending | case_id, decision_id, pending reason |
+| case.assignment_detail_viewed | Protected condition-level decision detail returned; committed before the response | case_id, decision_id |
+
+Governance comments (review, hold, withdrawal) are stored on their own records, not in audit details. Simulations, previews and validations are not audited (no state change, synthetic input). No audit detail, lifecycle event or case event contains a customer value.
+
 Denials use `access.denied` with reasons including `source_inactive` and `program_not_permitted`. Masked list/detail/timeline reads are not audited (D-12). `external_reference_id` values never appear in audit details.
 
 The BFF records sign-in and sign-out outcomes as **telemetry**, not audit, because the backend cannot verify them. Moving sign-in audit to the backend is a decision for OD-001.

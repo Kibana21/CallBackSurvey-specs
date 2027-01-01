@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/survey-schemas/module-definition.v1.schema.json",
+  "title": "Question module definition v1 (CP-03 proposed)",
+  "description": "Content of question_module_versions.definition_document and of inline/resolved sections in survey-definition.v2 (configuration-authoring.md §3.1, §5). Semantic rules (unique keys, forward routes, producers, exposure, translations) are enforced by the validator (SUR codes).",
+  "type": "object",
+  "properties": {
+    "kind": { "enum": ["OPENING", "IDENTITY", "STANDARD", "CONCLUSION"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 1000 },
+    "tags": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" } },
+    "applicable_if": { "$ref": "condition.v1.schema.json" },
+    "agent_instructions": { "$ref": "#/$defs/instructions" },
+    "examples": { "$ref": "#/$defs/examples" },
+    "gate": {
+      "type": "object", "description": "IDENTITY modules only (SUR-018).",
+      "properties": {
+        "pass_when": { "$ref": "condition.v1.schema.json" },
+        "max_attempts": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "on_fail": { "enum": ["END_UNVERIFIABLE", "HANDOFF"] }
+      },
+      "required": ["pass_when", "max_attempts", "on_fail"], "additionalProperties": false
+    },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 40, "items": { "$ref": "#/$defs/step" } }
+  },
+  "required": ["kind", "title", "steps"], "additionalProperties": false,
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "spokenText": {
+      "type": "object", "description": "Language code -> text. May contain {{namespace:fact|formatter}} tokens. Every supported language of the profile must be present (SUR-020).",
+      "propertyNames": { "$ref": "#/$defs/lang" }, "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1000 }
+    },
+    "instructions": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 500 } },
+    "examples": {
+      "type": "array", "maxItems": 10,
+      "items": { "type": "object", "properties": { "customer": { "type": "string", "minLength": 1, "maxLength": 500 }, "agent": { "type": "string", "minLength": 1, "maxLength": 500 }, "note": { "type": "string", "maxLength": 300 } }, "required": ["customer", "agent"], "additionalProperties": false }
+    },
+    "target": {
+      "oneOf": [
+        { "type": "object", "properties": { "step": { "$ref": "#/$defs/key" } }, "required": ["step"], "additionalProperties": false },
+        { "type": "object", "properties": { "section": { "$ref": "#/$defs/key" } }, "required": ["section"], "additionalProperties": false, "description": "Survey-level only (inline sections and route_overrides)." },
+        { "type": "object", "properties": { "special": { "enum": ["NEXT_SECTION", "CONCLUSION", "END_UNVERIFIABLE", "END_REFUSED", "HANDOFF"] } }, "required": ["special"], "additionalProperties": false }
+      ]
+    },
+    "route": { "type": "object", "properties": { "when": { "$ref": "condition.v1.schema.json" }, "go_to": { "$ref": "#/$defs/target" }, "label": { "type": "string", "maxLength": 80 } }, "required": ["when", "go_to"], "additionalProperties": false },
+    "option": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+        "label": { "$ref": "#/$defs/spokenText" },
+        "aliases": { "type": "array", "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+        "candidate_flag": { "enum": ["OK", "CONCERN", "RED_FLAG"] }
+      },
+      "required": ["value", "label"], "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "enum": ["YES_NO", "SINGLE_CHOICE", "MULTI_SELECT", "NUMBER", "FREE_TEXT", "STATEMENT"] },
+        "prompt": { "$ref": "#/$defs/spokenText" },
+        "wording_mode": { "enum": ["EXACT", "PARAPHRASE"] },
+        "required": { "type": "boolean" },
+        "applicable_if": { "$ref": "condition.v1.schema.json" },
+        "options": { "type": "array", "minItems": 2, "maxItems": 20, "items": { "$ref": "#/$defs/option" } },
+        "min_selected": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "max_selected": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "number_kind": { "enum": ["INTEGER", "DECIMAL"] },
+        "minimum": { "type": "string", "pattern": "^-?\\d{1,12}(\\.\\d{1,4})?$" },
+        "maximum": { "type": "string", "pattern": "^-?\\d{1,12}(\\.\\d{1,4})?$" },
+        "max_length": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "yes_candidate_flag": { "enum": ["OK", "CONCERN", "RED_FLAG"] },
+        "no_candidate_flag": { "enum": ["OK", "CONCERN", "RED_FLAG"] },
+        "expected": {
+          "type": "object", "description": "Server-side comparison with a BACKEND_ONLY input fact; never revealed (BEH-005, SUR-017).",
+          "properties": { "fact": { "type": "string", "pattern": "^input:(/[a-z][a-z0-9_]{0,63}){1,4}$" }, "match": { "enum": ["EXACT", "CASE_INSENSITIVE", "NUMERIC_TOLERANCE", "DATE"] }, "tolerance": { "type": "string", "pattern": "^\\d{1,12}(\\.\\d{1,4})?$" } },
+          "required": ["fact", "match"], "additionalProperties": false
+        },
+        "evidence_required": { "type": "boolean" },
+        "clarification": { "type": "object", "properties": { "max": { "type": "integer", "minimum": 0, "maximum": 3 }, "prompt": { "$ref": "#/$defs/spokenText" } }, "required": ["max"], "additionalProperties": false },
+        "confirm_low_confidence": { "type": "boolean" },
+        "on_decline": { "enum": ["CONTINUE", "END_UNVERIFIABLE", "HANDOFF"] },
+        "remedial": { "type": "object", "properties": { "when": { "$ref": "condition.v1.schema.json" }, "text": { "$ref": "#/$defs/spokenText" } }, "required": ["when", "text"], "additionalProperties": false },
+        "routes": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/route" } },
+        "agent_instructions": { "$ref": "#/$defs/instructions" },
+        "examples": { "$ref": "#/$defs/examples" },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "satisfactory_when": { "type": "string", "maxLength": 500 }, "concern_when": { "type": "string", "maxLength": 500 }, "red_flag_when": { "type": "string", "maxLength": 500 },
+            "indicator_tags": { "type": "array", "maxItems": 10, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["key", "title", "type", "prompt"],
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "STATEMENT" } } }, "then": { "not": { "anyOf": [ { "required": ["routes"] }, { "required": ["options"] }, { "required": ["expected"] }, { "required": ["rubric"] } ] } }, "else": { "required": ["wording_mode", "required", "clarification", "on_decline"] } },
+        { "if": { "properties": { "type": { "enum": ["SINGLE_CHOICE", "MULTI_SELECT"] } } }, "then": { "required": ["options"] }, "else": { "not": { "required": ["options"] } } },
+        { "if": { "properties": { "type": { "const": "NUMBER" } } }, "then": { "required": ["number_kind"] } }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -4,9 +4,9 @@ Envelope: event_id UUID, event_type, schema_version, occurred_at UTC, correlatio
 | Event | Source / effect |
 |---|---|
 | CALLBACK_REQUEST_ACCEPTED | API -> case/audit |
-| CASE_ASSIGNED / CASE_ASSIGNMENT_REQUIRED | assignment engine |
+| CASE_ASSIGNED / CASE_ASSIGNMENT_REQUIRED | assignment engine. From CP-03 also emitted for manual assignment, reassignment and re-evaluation ([cp03-case-events.schema.json](../04-contracts/event-schemas/cp03-case-events.schema.json), a compatible extension: new basis and reason values, optional `supersedes_assignment_id`). No new case event type. |
 | CASE_STATUS_CHANGED | domain transitions/outbox |
-| CONFIG_VERSION_PUBLISHED | maker/checker |
+| CONFIG_VERSION_PUBLISHED | maker/checker. **Not emitted in CP-03:** configuration changes are recorded in `configuration_lifecycle_events` and audit; a domain event is added when an asynchronous consumer exists (CP-06 or later). |
 | CALL_ATTEMPT_CREATED / DIAL_INTENT_RECORDED | scheduler/runtime |
 | CALL_CONNECTED / CALL_ENDED / CALL_RECONCILIATION_REQUIRED | transport, normalised |
 | VOICE_SESSION_STARTED / ENDED | adapter |

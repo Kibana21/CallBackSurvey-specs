@@ -1,0 +1,61 @@
+{
+  "description": "SYNTHETIC. Post-sale verification callback: confirms with the customer what was purchased and how it was sold.",
+  "owner_unit": "Synthetic verification unit",
+  "tags": [
+    "synthetic",
+    "verification"
+  ],
+  "context_notes": "Synthetic fixture. Variables are supplied by the source system; the platform holds no customer or policy master.",
+  "derived_facts": [
+    {
+      "name": "risk_tier",
+      "title": "Risk profile",
+      "description": "SYNTHETIC example of a calculated field. A decision table over incoming customer information; never inferred by a model and not an approved risk policy.",
+      "values": [
+        "STANDARD",
+        "ELEVATED",
+        "HIGH"
+      ],
+      "x-classification": "CONFIDENTIAL",
+      "rows": [
+        {
+          "when": {
+            "all": [
+              {
+                "fact": "input:/selected_client",
+                "op": "is_true"
+              },
+              {
+                "fact": "input:/policy/premium/amount",
+                "op": "gte",
+                "value": "50000"
+              }
+            ]
+          },
+          "value": "HIGH"
+        },
+        {
+          "when": {
+            "any": [
+              {
+                "fact": "input:/selected_client",
+                "op": "is_true"
+              },
+              {
+                "fact": "input:/policy/is_replacement",
+                "op": "is_true"
+              },
+              {
+                "fact": "input:/policy/premium/amount",
+                "op": "gte",
+                "value": "50000"
+              }
+            ]
+          },
+          "value": "ELEVATED"
+        }
+      ],
+      "default": "STANDARD"
+    }
+  ]
+}

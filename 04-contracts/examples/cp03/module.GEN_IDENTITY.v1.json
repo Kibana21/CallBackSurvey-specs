@@ -1,0 +1,49 @@
+{
+  "kind": "IDENTITY",
+  "title": "Customer identity verification (synthetic)",
+  "description": "SYNTHETIC identity check. The real identity means are a compliance decision (OD-002).",
+  "tags": [
+    "synthetic"
+  ],
+  "agent_instructions": [
+    "Do not reveal any purchase detail before this section passes.",
+    "Never ask for passwords, one-time codes or secret values."
+  ],
+  "gate": {
+    "pass_when": {
+      "fact": "answer_match:full_name",
+      "op": "eq",
+      "value": "MATCHED"
+    },
+    "max_attempts": 2,
+    "on_fail": "END_UNVERIFIABLE"
+  },
+  "steps": [
+    {
+      "key": "full_name",
+      "title": "Full name as on the application",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "[Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?"
+      },
+      "wording_mode": "EXACT",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "END_UNVERIFIABLE",
+      "max_length": 100,
+      "expected": {
+        "fact": "input:/customer/name",
+        "match": "CASE_INSENSITIVE"
+      },
+      "evidence_required": true,
+      "rubric": {
+        "satisfactory_when": "Customer states their name without prompting."
+      },
+      "agent_instructions": [
+        "Never say or hint at the name on file."
+      ]
+    }
+  ]
+}

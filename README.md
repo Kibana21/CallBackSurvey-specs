@@ -39,7 +39,7 @@ This revision remediates the CP-00 specification review. See [CP-00-remediation.
 The original prototype code and credentials live outside this repository. Implementation agents must not read, copy or use prototype credential files.
 
 ## Status
-- CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains **unresolved**; its limited synthetic-development exception covered CP-01/CP-02 only and has not been extended.
+- CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains **unresolved**; its first synthetic-development exception covered CP-01/CP-02 only. A separate temporary exception granted by the owner on 1 Jan 2027, limited to isolated, local, synthetic CP-03 development (no AI provider calls, real customer data or telephony; not remediation or production security approval; expires at CP-03 acceptance; does not extend to later checkpoints) is recorded in [CP-03-owner-decisions.md](08-delivery/reviews/CP-03-owner-decisions.md) §8.
 - CP-01: **Accepted** 31 Dec 2026 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-01/CP-01-acceptance.md)); production security items remain open.
 - CP-02: **Accepted** 1 Jan 2027 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-02/CP-02-acceptance.md)).
 - UI/UX: the [Harbour design system](06-ui-ux/design-system.md) is authoritative and mandatory (§7 Governance).

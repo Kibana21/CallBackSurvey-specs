@@ -1,0 +1,260 @@
+[
+  {
+    "scenario_id": "remote-ilp",
+    "name": "Remote investment-linked sale",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "ILP",
+        "sales_channel": "NFTF",
+        "premium": {
+          "amount": "800.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "50000.00"
+          }
+        ]
+      },
+      "selected_client": false
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_ILP_NFTF",
+      "pending_reason": null,
+      "rule_id": "ilp-nftf"
+    }
+  },
+  {
+    "scenario_id": "high-risk",
+    "name": "High risk profile, face to face",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "PAR",
+        "sales_channel": "F2F",
+        "premium": {
+          "amount": "60000.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "50000.00"
+          }
+        ]
+      },
+      "selected_client": true
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_DETAILED",
+      "pending_reason": null,
+      "rule_id": "high-risk"
+    }
+  },
+  {
+    "scenario_id": "elevated-risk",
+    "name": "Replacement policy (elevated risk profile)",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "PAR",
+        "sales_channel": "F2F",
+        "premium": {
+          "amount": "800.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": true,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "50000.00"
+          }
+        ]
+      },
+      "selected_client": false
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_ENHANCED",
+      "pending_reason": null,
+      "rule_id": "elevated-risk"
+    }
+  },
+  {
+    "scenario_id": "large-rider",
+    "name": "Large rider cover",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "PAR",
+        "sales_channel": "F2F",
+        "premium": {
+          "amount": "800.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "750000.00"
+          }
+        ]
+      },
+      "selected_client": false
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_ENHANCED",
+      "pending_reason": null,
+      "rule_id": "large-rider"
+    }
+  },
+  {
+    "scenario_id": "ordinary-sale",
+    "name": "Ordinary sale",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "PAR",
+        "sales_channel": "F2F",
+        "premium": {
+          "amount": "800.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "50000.00"
+          }
+        ]
+      },
+      "selected_client": false
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_GENERAL",
+      "pending_reason": null,
+      "rule_id": null
+    }
+  },
+  {
+    "scenario_id": "remote-ilp-high-risk",
+    "name": "Remote investment-linked sale with a high risk profile (two rules apply, the first wins)",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "ILP",
+        "sales_channel": "NFTF",
+        "premium": {
+          "amount": "60000.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER",
+            "sum_assured": "50000.00"
+          }
+        ]
+      },
+      "selected_client": true
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_ILP_NFTF",
+      "pending_reason": null,
+      "rule_id": "ilp-nftf"
+    }
+  },
+  {
+    "scenario_id": "rider-without-cover",
+    "name": "Rider cover amount not provided (that rule is skipped)",
+    "variables": {
+      "customer": {
+        "name": "Synthetic Test Customer",
+        "preferred_language": "en"
+      },
+      "policy": {
+        "policy_reference": "SYN-POL-0001",
+        "product_type": "PAR",
+        "sales_channel": "F2F",
+        "premium": {
+          "amount": "800.00",
+          "currency": "SGD",
+          "payment_frequency": "MONTHLY"
+        },
+        "purchase_date": "2026-12-01",
+        "policy_term_years": 20,
+        "is_replacement": false,
+        "riders": [
+          {
+            "rider_code": "CI_RIDER"
+          }
+        ]
+      },
+      "selected_client": false
+    },
+    "requested_survey_code": null,
+    "expected": {
+      "outcome": "ASSIGNED",
+      "survey_code": "PSV_GENERAL",
+      "pending_reason": null,
+      "rule_id": null
+    }
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "definition_schema_version": 2,
+  "metadata": {
+    "title": "Service follow-up — priority (synthetic)",
+    "description": "SYNTHETIC demonstration survey for the service follow-up program.",
+    "tags": [
+      "synthetic"
+    ],
+    "focus": "Confirm the request was resolved and offer a manager call when the follow-up is a priority."
+  },
+  "test_only": true,
+  "profile": {
+    "profile_code": "FOLLOW_UP_FRIENDLY",
+    "version_no": 1,
+    "overrides": {
+      "greeting": {
+        "en": "Hello, this is the Callback Assistant from the organisation."
+      }
+    }
+  },
+  "sections": [
+    {
+      "alias": "opening",
+      "module": {
+        "module_code": "GEN_OPENING",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "verification",
+      "module": {
+        "module_code": "SERVICE_IDENTITY",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "service",
+      "module": {
+        "module_code": "SERVICE_SATISFACTION",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "priority",
+      "module": {
+        "module_code": "SERVICE_ESCALATION",
+        "version_no": 1
+      }
+    },
+    {
+      "alias": "conclusion",
+      "module": {
+        "module_code": "GEN_CONCLUSION",
+        "version_no": 1
+      }
+    }
+  ],
+  "evaluation": {
+    "instructions": [
+      "Summarise the customer's own words; do not infer dissatisfaction that was not expressed."
+    ],
+    "indicator_tags": [
+      {
+        "tag": "service_recovery",
+        "title": "Needs service recovery"
+      }
+    ],
+    "outcome_definitions": {
+      "PASS": "Guidance text only (rule table: OD-015). The customer recalls the matter and raises no concern.",
+      "REVIEW": "Guidance text only. Something the customer said needs a person to look at it.",
+      "ESCALATE": "Guidance text only. The customer describes something serious.",
+      "UNVERIFIABLE": "Guidance text only. The customer could not be verified or the conversation ended early."
+    }
+  },
+  "variable_exposure": {}
+}

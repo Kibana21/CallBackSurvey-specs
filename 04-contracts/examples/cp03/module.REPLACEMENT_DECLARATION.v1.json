@@ -1,0 +1,152 @@
+{
+  "kind": "STANDARD",
+  "title": "Replacement declaration (synthetic)",
+  "tags": [
+    "synthetic"
+  ],
+  "applicable_if": {
+    "fact": "input:/policy/is_replacement",
+    "op": "is_true"
+  },
+  "steps": [
+    {
+      "key": "replaced_existing",
+      "title": "Replaced an existing arrangement",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Did this purchase replace something you already had?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "no_candidate_flag": "CONCERN",
+      "routes": [
+        {
+          "when": {
+            "fact": "answer:replaced_existing",
+            "op": "is_false"
+          },
+          "go_to": {
+            "special": "NEXT_SECTION"
+          },
+          "label": "No replacement recalled"
+        }
+      ]
+    },
+    {
+      "key": "downsides_explained",
+      "title": "Downsides of switching explained",
+      "type": "SINGLE_CHOICE",
+      "prompt": {
+        "en": "How were the downsides of switching explained to you?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": true,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "HANDOFF",
+      "applicable_if": {
+        "fact": "answer:replaced_existing",
+        "op": "is_true"
+      },
+      "options": [
+        {
+          "value": "IN_WRITING",
+          "label": {
+            "en": "In writing"
+          },
+          "candidate_flag": "OK"
+        },
+        {
+          "value": "VERBALLY",
+          "label": {
+            "en": "Verbally only"
+          },
+          "candidate_flag": "CONCERN"
+        },
+        {
+          "value": "NOT_EXPLAINED",
+          "label": {
+            "en": "Not explained"
+          },
+          "candidate_flag": "RED_FLAG",
+          "aliases": [
+            "nobody told me",
+            "no"
+          ]
+        }
+      ],
+      "rubric": {
+        "satisfactory_when": "Customer describes a written comparison.",
+        "red_flag_when": "Customer was told there is no downside.",
+        "indicator_tags": [
+          "conduct_indicator"
+        ]
+      },
+      "examples": [
+        {
+          "customer": "He said there was nothing to lose.",
+          "agent": "Thank you for telling me. I have noted that.",
+          "note": "Stay neutral; do not comment on the seller."
+        }
+      ]
+    },
+    {
+      "key": "documents_received",
+      "title": "Documents received",
+      "type": "MULTI_SELECT",
+      "prompt": {
+        "en": "Which of these did you receive?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "min_selected": 0,
+      "max_selected": 2,
+      "options": [
+        {
+          "value": "COMPARISON",
+          "label": {
+            "en": "A written comparison"
+          }
+        },
+        {
+          "value": "DECLARATION",
+          "label": {
+            "en": "A replacement declaration form"
+          }
+        }
+      ]
+    },
+    {
+      "key": "switch_note",
+      "title": "Anything else about the switch",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "Is there anything else you would like to tell me about the switch?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "max_length": 500,
+      "applicable_if": {
+        "fact": "answer:downsides_explained",
+        "op": "in",
+        "value": [
+          "VERBALLY",
+          "NOT_EXPLAINED"
+        ]
+      }
+    }
+  ]
+}

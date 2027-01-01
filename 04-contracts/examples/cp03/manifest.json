@@ -1,0 +1,142 @@
+[
+  {
+    "file": "POST_SALE_VERIFICATION.v3.input.schema.example.json",
+    "schema": "program-schemas/program-input.meta.schema.json",
+    "check": null
+  },
+  {
+    "file": "program-document.POST_SALE_VERIFICATION.json",
+    "schema": "program-schemas/program-document.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.GEN_IDENTITY.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.REPLACEMENT_DECLARATION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "profile.STANDARD_CALLBACK.v1.json",
+    "schema": "survey-schemas/conversation-profile.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_GENERAL.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "rules.POST_SALE_VERIFICATION.v2.json",
+    "schema": "program-schemas/assignment-rule-document.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "scenarios.POST_SALE_VERIFICATION.json",
+    "schema": "openapi#/components/schemas/TestScenario[]",
+    "check": "variables:examples/cp03/POST_SALE_VERIFICATION.v3.input.schema.example.json"
+  },
+  {
+    "file": "program-document.SERVICE_FOLLOW_UP.json",
+    "schema": "program-schemas/program-document.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.SERVICE_SATISFACTION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.SERVICE_IDENTITY.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "profile.FOLLOW_UP_FRIENDLY.v1.json",
+    "schema": "survey-schemas/conversation-profile.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.SFU_STANDARD.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "rules.SERVICE_FOLLOW_UP.v2.json",
+    "schema": "program-schemas/assignment-rule-document.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "scenarios.SERVICE_FOLLOW_UP.json",
+    "schema": "openapi#/components/schemas/TestScenario[]",
+    "check": "variables:program-schemas/SERVICE_FOLLOW_UP.v1.input.schema.json"
+  },
+  {
+    "file": "event.case-assigned-reassignment.json",
+    "schema": "event-schemas/cp03-case-events.schema.json",
+    "check": "envelope"
+  },
+  {
+    "file": "event.case-assignment-required-unknown-input.json",
+    "schema": "event-schemas/cp03-case-events.schema.json",
+    "check": "envelope"
+  },
+  {
+    "file": "module.GEN_OPENING.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.PURCHASE_CONFIRMATION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.PRODUCT_UNDERSTANDING.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.GEN_CONCLUSION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_ILP_NFTF.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.ILP_UNDERSTANDING.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.ENHANCED_VERIFICATION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "module.SERVICE_ESCALATION.v1.json",
+    "schema": "survey-schemas/module-definition.v1.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_ENHANCED.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.PSV_DETAILED.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  },
+  {
+    "file": "survey.SFU_PRIORITY.draft.json",
+    "schema": "survey-schemas/survey-definition.v2.schema.json",
+    "check": null
+  }
+]

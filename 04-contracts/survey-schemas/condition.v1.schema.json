@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/survey-schemas/condition.v1.schema.json",
+  "title": "Condition language v1 (CP-03 proposed)",
+  "description": "Declarative, typed, three-valued condition used by derived facts, applicability, routes, gates and assignment rules (configuration-authoring.md §6.1-6.2). Structure only: fact existence, operator/type compatibility, value validity, depth (<= 4) and leaf count (<= 50) are checked by the validator (SUR-006/007, ASN-003). No expressions or code.",
+  "$ref": "#/$defs/condition",
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        { "$ref": "#/$defs/all" }, { "$ref": "#/$defs/any" }, { "$ref": "#/$defs/not" },
+        { "$ref": "#/$defs/always" }, { "$ref": "#/$defs/leaf" }
+      ]
+    },
+    "all": { "type": "object", "properties": { "all": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/condition" } } }, "required": ["all"], "additionalProperties": false },
+    "any": { "type": "object", "properties": { "any": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/condition" } } }, "required": ["any"], "additionalProperties": false },
+    "not": { "type": "object", "properties": { "not": { "$ref": "#/$defs/condition" } }, "required": ["not"], "additionalProperties": false },
+    "always": { "type": "object", "properties": { "always": { "const": true } }, "required": ["always"], "additionalProperties": false },
+    "fact": {
+      "type": "string", "maxLength": 300,
+      "description": "Fact reference: namespace + name (fact registry, configuration-authoring.md §4.1). input: is followed by a JSON Pointer into the program variables. Inside any_item/all_items, item: is followed by a field name of the array item.",
+      "pattern": "^(input:(/[a-z][a-z0-9_]{0,63}){1,4}|derived:[a-z][a-z0-9_]{0,63}|case:[a-z][a-z0-9_]{0,63}|answer:[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?|answer_match:[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?|answer_status:[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?|gate:(identity|disclosure|completion)|run:[a-z][a-z0-9_]{0,63}|item:[a-z][a-z0-9_]{0,63})$"
+    },
+    "scalar": { "oneOf": [ { "type": "string", "maxLength": 200 }, { "type": "integer" }, { "type": "boolean" } ] },
+    "leaf": {
+      "oneOf": [
+        { "type": "object", "description": "Unary operators",
+          "properties": { "fact": { "$ref": "#/$defs/fact" }, "op": { "enum": ["is_true", "is_false", "is_present", "is_absent", "is_empty"] } },
+          "required": ["fact", "op"], "additionalProperties": false },
+        { "type": "object", "description": "Single-value comparison. Decimal and date values are strings.",
+          "properties": { "fact": { "$ref": "#/$defs/fact" }, "op": { "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "before", "after", "on_or_before", "on_or_after", "contains", "count_gte", "count_lte"] }, "value": { "$ref": "#/$defs/scalar" } },
+          "required": ["fact", "op", "value"], "additionalProperties": false },
+        { "type": "object", "description": "List-value comparison",
+          "properties": { "fact": { "$ref": "#/$defs/fact" }, "op": { "enum": ["in", "not_in", "contains_any", "contains_all"] }, "value": { "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": { "$ref": "#/$defs/scalar" } } },
+          "required": ["fact", "op", "value"], "additionalProperties": false },
+        { "type": "object", "description": "Inclusive range",
+          "properties": { "fact": { "$ref": "#/$defs/fact" }, "op": { "const": "between" }, "value": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/scalar" } } },
+          "required": ["fact", "op", "value"], "additionalProperties": false },
+        { "type": "object", "description": "Quantifier over an array of flat objects; the nested condition uses item: facts only.",
+          "properties": { "fact": { "$ref": "#/$defs/fact" }, "op": { "enum": ["any_item", "all_items"] }, "where": { "$ref": "#/$defs/condition" } },
+          "required": ["fact", "op", "where"], "additionalProperties": false }
+      ]
+    }
+  }
+}

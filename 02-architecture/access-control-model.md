@@ -43,16 +43,16 @@ The full catalogue is seeded in CP-01. Permissions marked for later checkpoints 
 | case.read_context | View unmasked case context snapshot | CP-02 |
 | case.create | Staff manual or synthetic intake where the program permits | CP-02 |
 | case.cancel | Cancel, or request cancellation of, a case | CP-02 |
-| case.reassign | Assign or reassign an approved survey version before the first attempt | CP-03 |
+| case.reassign | Assign or reassign an approved survey version before the first attempt; re-evaluate pending cases | CP-03 |
 | case.schedule | Schedule, reschedule or withdraw a due time | CP-08 |
 | program.read | View program configuration and versions | CP-03 |
-| program.edit | Edit draft program configuration | CP-03 |
-| survey.read | View surveys, blocks, profiles and versions | CP-03 |
-| survey.edit | Create and edit drafts; freeze staging snapshots | CP-03 |
-| survey.approve | Approve or reject a pending version | CP-03 |
-| survey.activate | Activate an approved version (atomic supersession) | CP-03 |
-| profile.edit | Edit draft voice/agent/execution/evaluation profiles | CP-03 |
-| assignment.edit | Edit draft assignment rules | CP-03 |
+| program.edit | Edit and submit draft program configuration (customer fields, classification, calculated fields) | CP-03 |
+| survey.read | View surveys, question modules, conversation profiles, versions, reviews and history | CP-03 |
+| survey.edit | Create, edit and submit drafts of surveys and question modules | CP-03 |
+| survey.approve | Approve or reject a pending **configuration version of any type** (program, module, profile, survey, rule set); never a version the subject authored (D3-03) | CP-03 |
+| survey.activate | Publish an approved configuration version of any type (atomic supersession); retire; place or release a hold on, or withdraw, a survey version (D3-03) | CP-03 |
+| profile.edit | Edit and submit draft conversation profiles (further profile types at later checkpoints) | CP-03 |
+| assignment.edit | Edit and submit draft assignment rule sets and their test scenarios | CP-03 |
 | assignment.simulate | Run the assignment simulator on synthetic inputs | CP-03 |
 | call.test | Start or stop authorised synthetic browser test attempts | CP-05 |
 | call.reconcile | Reconcile UNKNOWN attempts; record irrecoverable disposition | CP-05 |
@@ -135,7 +135,7 @@ Enforced when a role assignment is created (`409 SOD_CONFLICT`) and again at dec
 
 | ID | Rule | Enforced |
 |---|---|---|
-| SOD-001 | A subject cannot hold SURVEY_MAKER and SURVEY_CHECKER with overlapping scope. At decision time, the approver of a version must differ from every author of that version. | Assignment: CP-01. Decision: CP-03. |
+| SOD-001 | A subject cannot hold SURVEY_MAKER and SURVEY_CHECKER with overlapping scope. At decision time, the approver of a version must differ from every author of that version and of every version bundled with it (all five configuration types). | Assignment: CP-01. Decision: CP-03. |
 | SOD-002 | A subject cannot create or revoke role assignments for themselves, including through a group they belong to (`403 SELF_ASSIGNMENT_FORBIDDEN`). | CP-01 |
 | SOD-003 | PLATFORM_ADMIN cannot be combined, for the same subject, with any role granting `evidence.*`, `review.*` or `audit.read`. | CP-01 |
 | SOD-004 | Reviewer decisions never modify automated evaluation outputs; they are appended as separate review decisions. | CP-06 |
@@ -170,3 +170,9 @@ CP-01 includes a generated **matrix-conformance test** (AC-F001-005). For every 
    - `callbacksurvey seed synthetic` (local/test only) registers `SYNTH_SOURCE`, bound to the synthetic issuer's existing machine client, and `SYNTH_MANUAL`, both with grants for the seeded programs, and keeps the CP-01 persona assignments.
    - `callbacksurvey source register …` (audited as SYSTEM, local/test only for synthetic sources) adds further sources.
    - `callbacksurvey access bootstrap-admin` stays unchanged for the first administrator.
+
+## 9. CP-03 notes (CP-03A, owner direction 1 Jan 2027)
+- **No new roles or permission codes.** The role × permission matrix in §5 is unchanged; only the descriptions in §3 are widened (D3-03). The matrix-conformance test is unaffected.
+- Scope: programs and rule sets are checked against market and program scope; surveys, modules and profiles carry a market and are checked against market scope; reviews, history, differences and holds inherit the scope of their artefact; case assignment commands and decisions inherit the case's scope. Out-of-scope resources return 404.
+- The protected part of an assignment decision (condition-level detail) requires `case.read_context` and is audited; the summary requires `case.read`.
+- Navigation groups follow responsibilities (configuration-authoring.md §11.3) and are a usability aid only.

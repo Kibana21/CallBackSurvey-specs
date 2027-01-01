@@ -1,0 +1,41 @@
+{
+  "description": "SYNTHETIC. Customer-service follow-up: confirms a closed service request was resolved and records satisfaction.",
+  "owner_unit": "Synthetic customer care",
+  "tags": [
+    "synthetic",
+    "service"
+  ],
+  "context_notes": "Synthetic fixture with a different structure from the insurance program; same platform, same tables.",
+  "derived_facts": [
+    {
+      "name": "follow_up_priority",
+      "title": "Follow-up priority",
+      "x-classification": "CONFIDENTIAL",
+      "description": "SYNTHETIC example of a calculated field. A low previous score makes the follow-up a priority; without a previous score it is left unresolved rather than guessed.",
+      "values": [
+        "PRIORITY",
+        "STANDARD",
+        "UNRESOLVED"
+      ],
+      "rows": [
+        {
+          "when": {
+            "fact": "input:/follow_up/previous_score",
+            "op": "lte",
+            "value": 4
+          },
+          "value": "PRIORITY"
+        },
+        {
+          "when": {
+            "fact": "input:/follow_up/previous_score",
+            "op": "gte",
+            "value": 5
+          },
+          "value": "STANDARD"
+        }
+      ],
+      "default": "UNRESOLVED"
+    }
+  ]
+}

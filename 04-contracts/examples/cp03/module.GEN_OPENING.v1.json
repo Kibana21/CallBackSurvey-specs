@@ -1,0 +1,39 @@
+{
+  "kind": "OPENING",
+  "title": "Opening check (synthetic)",
+  "description": "SYNTHETIC. Confirms the customer is free to talk before anything else is asked.",
+  "tags": [
+    "synthetic"
+  ],
+  "steps": [
+    {
+      "key": "good_time",
+      "title": "Good time to talk",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Before we start, are you somewhere you can talk privately for a few minutes?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "routes": [
+        {
+          "when": {
+            "fact": "answer:good_time",
+            "op": "is_false"
+          },
+          "go_to": {
+            "special": "END_REFUSED"
+          },
+          "label": "Not a good time"
+        }
+      ],
+      "rubric": {
+        "satisfactory_when": "Customer confirms they can talk."
+      }
+    }
+  ]
+}

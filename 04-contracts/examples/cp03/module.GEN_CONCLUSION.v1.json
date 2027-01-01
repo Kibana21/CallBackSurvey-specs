@@ -1,0 +1,24 @@
+{
+  "kind": "CONCLUSION",
+  "title": "Closing question (synthetic)",
+  "tags": [
+    "synthetic"
+  ],
+  "steps": [
+    {
+      "key": "anything_else",
+      "title": "Remaining concerns",
+      "type": "FREE_TEXT",
+      "prompt": {
+        "en": "Is there anything else you would like to raise before we finish?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE",
+      "max_length": 500
+    }
+  ]
+}

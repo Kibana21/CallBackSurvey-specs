@@ -8,9 +8,9 @@ Revision 0.2.0. ADR-001/002/003/011/012/013/014 were accepted at CP-00 (31 Dec 2
 | [ADR-003](ADR-003-postgres-system-of-record.md) | PostgreSQL authoritative state and outbox | Accepted (CP-00, 31 Dec 2026) | CP-01 |
 | [ADR-004](ADR-004-api-driven-boundary.md) | API-driven boundary | Accepted (owner, 31 Dec 2026; D-01) | CP-02 |
 | [ADR-005](ADR-005-conversation-state.md) | Python conversation engine | Proposed — finalise after SPIKE-01 | CP-04 |
-| [ADR-006](ADR-006-version-pinning.md) | Immutable configurations | Proposed | CP-03 |
+| [ADR-006](ADR-006-version-pinning.md) | Immutable, version-pinned configuration; hold and withdrawal | Accepted (owner, 1 Jan 2027) | CP-03 |
 | [ADR-007](ADR-007-provider-adapters.md) | Provider adapters | Proposed — informed by SPIKE-01 | CP-05 |
-| [ADR-008](ADR-008-hybrid-surveys.md) | Hybrid structured survey; assignment selects approved version | Proposed — owner direction received | CP-03 |
+| [ADR-008](ADR-008-hybrid-surveys.md) | Hybrid structured survey; assignment selects approved version; simple-by-default authoring | Accepted (owner, 1 Jan 2027) | CP-03 |
 | [ADR-009](ADR-009-evaluation.md) | Evaluation authority, status separation, human outcomes | Proposed — owner direction received | CP-06 |
 | [ADR-010](ADR-010-evidence.md) | Evidence at media boundary | Proposed | CP-05 |
 | [ADR-011](ADR-011-background-execution.md) | TaskIQ + Redis target execution; PostgreSQL outbox for reliable publication; deployment deferred | Accepted (CP-00, 31 Dec 2026) | CP-01 |
@@ -35,7 +35,7 @@ Revision 0.2.0. ADR-001/002/003/011/012/013/014 were accepted at CP-00 (31 Dec 2
 | OD-008 | Retention, legal hold, residency, redaction; audit segment retention | Privacy/security | Real data | Synthetic evidence only |
 | OD-009 | SLO/RPO/RTO, concurrency limits and acceptance thresholds | Platform/product | CP-09 | Initial 10 browser synthetic target, not production guarantee |
 | OD-010 | Human role scopes/investigation and external result fields/webhook endpoint (incl. exposure of suspected mis-selling, CP00-040) | Compliance/integration | CP-06/09 (CP-02 part decided: D-10 source and staff projections) | Scoped minimal metadata; webhook off |
-| OD-011 | Correction/reassignment/resume across attempts | Product/compliance | CP-03 (reassignment) | Pin assignment, new run each attempt. Snapshot correction decided for CP-02 (D-06): cancel + resubmit with a new reference; references stay consumed |
+| OD-011 | Correction/reassignment/resume across attempts | Product/compliance | CP-04/05 (answer carry-over only). **Reassignment decided 1 Jan 2027** (RS-1..RS-8, configuration-authoring.md §6.7, §12) | Pin assignment, new run each attempt. Snapshot correction decided for CP-02 (D-06): cancel + resubmit with a new reference; references stay consumed |
 | OD-012 | Cloud, network, object storage, managed secrets and backup | Platform | Real data/deployment | Local synthetic stack |
 | OD-013 | Audit anchoring mechanism and production database least-privilege role design (ADR-016) (KMS key custody, WORM store or RFC 3161 service), checkpoint and verification intervals | Security/compliance | Production (CP-09 gate) | Local unanchored checkpoints; synthetic only |
 | OD-014 | Approval of role × permission × scope matrix, SoD rules and group-based SoD residual risk | Security/compliance | CP-01 acceptance | Matrix as proposed in access-control-model.md |

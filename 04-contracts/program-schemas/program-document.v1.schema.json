@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/program-schemas/program-document.v1.schema.json",
+  "title": "Program document v1 (CP-03 proposed)",
+  "description": "Content of program_versions.program_document: versioned descriptive metadata, program context and derived facts. The input schema stays in program_versions.input_schema (program-input meta-schema, revision 1.1 adds the optional x-value-type annotation on string leaves). Nothing here is program-type specific.",
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "owner_unit": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Business unit that owns the program (label only; not an access-control input)."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,31}$"
+      }
+    },
+    "context_notes": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "Program-specific context for authors and reviewers (what the callback is for, who is called, constraints). Authoring metadata; it reaches a model only through an approved survey or profile."
+    },
+    "derived_facts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "values": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Ordered decision table; first row whose condition is TRUE gives the value. UNKNOWN rows are skipped.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "when": {
+                  "$ref": "../survey-schemas/condition.v1.schema.json"
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                }
+              },
+              "required": [
+                "when",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "default": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+            "description": "Must be one of values; UNRESOLVED is allowed when listed."
+          },
+          "x-classification": {
+            "enum": [
+              "INTERNAL",
+              "CONFIDENTIAL",
+              "PII",
+              "SENSITIVE_PII"
+            ],
+            "description": "Classification of the calculated value. Must be at least the highest classification of the inputs read (PRG-011)."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "values",
+          "rows",
+          "default",
+          "x-classification"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verification_required": {
+      "type": "boolean",
+      "description": "Whether surveys for this program must verify the customer (IDENTITY section and gate). Default true when absent. A survey cannot override it (SUR-029)."
+    },
+    "field_sharing_limits": {
+      "type": "object",
+      "description": "input: pointer -> most open exposure a survey may choose for the field. Absent fields take the default for their classification. Surveys may be more restrictive, never more open (SUR-028).",
+      "propertyNames": {
+        "pattern": "^input:(/[a-z][a-z0-9_]{0,63}){1,4}$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "IMMEDIATE",
+          "POST_VERIFICATION",
+          "BACKEND_ONLY"
+        ]
+      }
+    },
+    "field_order": {
+      "type": "object",
+      "description": "Order in which customer fields and groups are shown to people (editor, manual intake form, previews, case context). Group data pointer -> ordered field names; the root group is the empty pointer and array items use /*. Display only: technical field names, validation and hashes of the input schema are unaffected. Fields not listed follow in stored order. Names must exist (PRG-004). Added 1 Jan 2027 (owner correction, Milestone 1): PostgreSQL JSONB does not keep property order.",
+      "maxProperties": 60,
+      "propertyNames": {
+        "pattern": "^(/[a-z][a-z0-9_]{0,63}|/\\*){0,6}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "maxItems": 200,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        }
+      }
+    }
+  },
+  "required": [
+    "derived_facts"
+  ],
+  "additionalProperties": false
+}

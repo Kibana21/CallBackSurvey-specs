@@ -1,6 +1,6 @@
 # UI design system — "Harbour" (light)
 
-Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: the private design canvas "CallBackSurvey — visual direction (proposal)" (sign-in, shell, worklist, case detail, source administration). This document is the **authoritative UI/UX specification** for CallBackSurvey and is mandatory for all future development; the binding rules are in §7 (Governance), which every other instruction document references rather than restates.
+Revision 0.3.0 (1 Jan 2027, CP-03A). Revision 0.2.0 was **approved by the owner on 1 Jan 2027**; the CP-03 extensions in §4.1 and §5.1 were approved in principle on the same day, **subject to the owner's review of the revised CP-03 mockups**, and nothing in them is implemented. Tokens, palette, typography and the shell are unchanged. Mockups: the private design canvas "CallBackSurvey — visual direction (proposal)" (sign-in, shell, worklist, case detail, source administration). This document is the **authoritative UI/UX specification** for CallBackSurvey and is mandatory for all future development; the binding rules are in §7 (Governance), which every other instruction document references rather than restates.
 
 ## 1. Principles (unchanged intent, now specified)
 - An original enterprise interface for CallBackSurvey, visually distinct from any reference product. Prototype screenshots inform composition only: card panels, small uppercase section labels, labelled field grids and status pills. Third-party brands are never copied.
@@ -85,6 +85,34 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 - **Schema-driven context viewer:** fields grouped into sections derived from JSON-pointer prefixes (e.g. `/policy/premium/amount` → section "Policy › Premium"); each row shows label, value or "Protected" lock with classification tag; arrays as a list or a masked row. No program-specific code.
 - **Schema-generated form:** the same subset as the backend meta-schema; objects become sections, arrays become repeatable rows with add/remove up to `maxItems`, and decimals are text inputs with `inputmode="decimal"`.
 
+### 4.1 CP-03 extensions (G-5; approved in principle, pending mockup review; to be built in `src/components/ui/`)
+No new colour, type, radius or shadow tokens. No new library. Each component ships with its states and tests, and is registered in the design-system tests.
+
+| Component | Purpose | Rules |
+|---|---|---|
+| `ui/dialog` | One shared dialog (confirm, reason select, optional comment) | Extracted from the cancel and revoke dialogs, which migrate to it unchanged in appearance. Focus-trapped; Escape closes; destructive actions outlined with icon and explicit text. |
+| Lifecycle status vocabulary | Version status pills | Existing tones only: Draft neutral; Waiting for approval attention; Approved – not yet live in-progress; Live success; Replaced neutral outline; Returned error; Withdrawn error outline; Archived neutral muted; On hold attention with icon. Text plus colour always. Internal state codes are never displayed. |
+| `ui/disclosure-group` | Collapsed advanced settings | Closed by default; header shows the title and a one-line summary of its content; keyboard operable (`button` with `aria-expanded`). |
+| `ui/condition-builder` | "When to ask", "What happens next", calculated fields, selection rules | Edits and displays conditions as sentences; field picker by label; operator and value controls typed by the field; all/any groups to the depth the backend allows; never shows pointers or expressions. |
+| `ui/field-picker` and `ui/token-input` | Insert a customer field into wording | Fields listed by label in the program's groups with data-protection label; inserted as a chip; plain textarea fallback. |
+| `ui/section-list` with `ui/reorder-controls` and item menu | Sections and questions: add inline, insert between, duplicate, move up/down, remove | Buttons, not drag-and-drop; every action reachable by keyboard; insert affordance between items. |
+| `ui/validation-summary` | Findings in plain language | Each finding links to and focuses the affected control; severity as icon plus text; reference code secondary. |
+| `ui/rule-trace` | Simulator explanation and "Why this survey" | Rule rows with result pill; sentence explanation; missing information listed by field label; condition detail expandable where permitted; values only in the simulator. |
+| `ui/diff-view` | Version differences | Added, changed, removed groups with before and after; not colour-only. |
+| `ui/graph-canvas` | Routing picture | Generated SVG from the compiled graph; read-only; layered top-to-bottom; SVG geometry attributes only (no inline `style`, CSP unchanged); list alternative for screen readers. |
+| `ui/split-pane` | Studio outline, editor and side panel | Layout dimensions only (VAC-01 exception class). Side panel stacks below at 1024 px. |
+| `ui/toggle` | On/off settings | Built on the existing checkbox styles; label states the on and off meaning. |
+| `ui/conversation-preview` | Preview transcript | Assistant and customer turns, skipped items with reasons, "checked privately" chip. |
+
+**Built in CP-03C (Milestone 1), in `CallBackSurvey-frontend/src/components/ui/`:** `dialog` (the cancel-case and revoke-assignment dialogs now use it, unchanged in appearance), the lifecycle status vocabulary (`src/lib/labels.ts`, rendered by `version-status`), `disclosure-group`, `validation-summary` and `diff-view`. One addition recorded here under G-5: **`ui/list-row`**, the selectable row of an outline list (customer fields in Program setup; the same row is the basis of `ui/section-list` in CP-03F). It is a real button with `aria-current` for the selection, indentation by level, and existing tokens only. The remaining components in the table are built in CP-03F and CP-03H. The design-system tests now also check that every dialog is the shared one, that these components exist, and that version states are rendered only through the status vocabulary.
+
+**Built in CP-03F (Milestone 2), in the same folder:** `condition-builder` (field, comparison and value as pick-lists; the sentence is written above the rows; "any of" groups only under More options), and four additions recorded here under G-5: **`ui/tab-list`** (in-page tabs with arrow-key movement, wrapping on small screens), **`ui/choice-group`** (a small set of choices as real radio buttons; selection shown by border and weight as well as colour), **`ui/wording-input`** (spoken wording with an "Insert customer field" picker; it replaces the planned `field-picker` and `token-input`) and **`ui/move-buttons`** (Move up / Move down, the reorder control of sections, questions and customer fields). `disclosure-group` can be opened from outside so one shortcut can open "More options" at the right group. `LinkTabs` now wraps on small screens. Existing tokens only. Not built as separate components: `graph-canvas` (the routing picture is an ordered list described in words), `split-pane`, `conversation-preview` (inside the Studio's Preview tab), `section-list` (built from `list-row`). `rule-trace` and `toggle` belong to CP-03H. The design-system tests require the five Milestone 2 components.
+
+**Built in CP-03H (Milestone 3), in the same folder:** `rule-trace` (every rule in the order checked, its outcome as a status pill with words, conditions one by one where the viewer may see them, "not provided" named by field label; synthetic values appear only in the simulator) and one addition recorded here under G-5: **`ui/retry-later`** (the wait screen shown when the service asks a person to slow down: plain message, countdown of the wait the service gave, Try again enabled afterwards; nothing is retried automatically). Outside `ui/`, three shared pieces reuse existing components only: `customer-form` (a synthetic customer entered from the program's own customer fields; used by the survey preview, the simulator and test examples), `version-governance` (Retire, Stop using this version, Release hold; all on the shared dialog with structured reasons) and `why-this-survey` (the case panel). `toggle` was not built: On/Off on a rule and "Allow external systems to choose a survey" are ordinary check boxes with a text label, which needed no new component. The breadcrumb shows the current level and the one above it on narrow screens. Existing tokens only; no new colour, font or library. The design-system tests require `rule-trace` and `retry-later`, and the rule that lifecycle codes appear only in the status vocabulary now also covers the Milestone 3 screens.
+
+### 4.2 Simplicity rules for author-facing screens (owner direction, mandatory)
+Authoritative text: configuration-authoring.md §11. In summary: default fields only on first display; advanced groups collapsed; business terminology (§11.2 of that document); conditions as sentences; customer fields by label; no JSON, expressions, pointers, hashes, internal state codes or permission codes; author actions are Save draft, Preview and Submit for approval. Reviewer annotations and mockup navigation never appear in the application.
+
 ## 5. Screen compositions (CP-01 and CP-02)
 - **Authentication:** split sign-in (brand panel and sign-in card); the synthetic persona selector, styled on the issuer at :8090 with its own static stylesheet, local/test only; signed-out page.
 - **Overview:** Home (areas available to the user, plus a summary of their access); My access.
@@ -93,6 +121,15 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 - **System pages:** forbidden, not found and error.
 - **Callback cases:** worklist (header, filter card, active-filter tags, table, pagination); case detail (header with status and actions, Summary/Timeline tabs, overview card, context viewer, assignment card, timeline, cancel dialog); full context page (audited notice); manual intake.
 - **Sources:** source systems (table with a detail panel offering grants and status forms).
+
+### 5.1 Screen compositions (CP-03; see screen-inventory.md and mockups/cp-03/)
+- **Survey Studio:** survey list with new-survey dialog; workspace with tabs Questions, Conversation, Customer fields, Evaluation, Routing picture, Preview, History; header with status pill, plain validation summary and the three author actions.
+- **Module library; Conversation styles:** list and editor reusing the Studio question editor and form patterns.
+- **Survey selection:** rule list as sentences, default, switches, test scenarios; simulator (schema-generated synthetic form and explanation).
+- **Approvals:** inbox table; review page (evidence, differences, components, collapsed technical details); shared dialogs; hold/withdraw and affected cases.
+- **Program setup:** program list; customer fields tree and field form; calculated fields; read-only technical view.
+- **Case detail:** Why this survey card; assign and reassign dialogs; hold/withdrawal banner.
+- **Responsive rule for editors:** full editing at 1280 px and above; at 1024 px the side panel stacks under the editor; at 390 px editors are read-only with a notice, while lists, history, approvals, simulator results and the case panel remain usable.
 
 ## 6. Visual acceptance criteria (VAC; apply to every screen)
 | ID | Criterion | Verification |
@@ -107,6 +144,7 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 | VAC-08 | Professional loading (skeleton), empty (with next action) and error (with correlation ID) states on each data page | Component tests and screenshots |
 | VAC-09 | No development overlays, debug text or broken layout (dev-tools badge disabled; zero console CSP violations) | E2E console assertion and screenshot review |
 | VAC-10 | Only implemented, authorised features are visible; no fabricated data or metrics | Navigation-gating tests; review |
+| VAC-11 | Author-facing screens follow §4.2: default fields only, advanced groups collapsed on first display, interface terminology, no denied technical terms | Automated denied-terms scan of rendered author screens; component tests for collapsed state; journey tests (F004 FR-UX criteria) |
 
 Screenshots of every implemented screen are captured after each frontend change and inspected by eye, not only through automated assertions.
 
@@ -142,7 +180,7 @@ New navigation entries go through the permission-filtered navigation configurati
 They must never be weakened to make a change pass. New exceptions need a written reason in the exceptions list.
 
 **G-7 Definition of done.** A checkpoint with frontend changes is not done until all of the following hold:
-- VAC-01..VAC-10 (§6) are met;
+- VAC-01..VAC-11 (§6) are met;
 - the design-system tests pass in `pnpm check`;
 - `pnpm e2e` passes with zero CSP violations and axe serious/critical = 0;
 - G-8 screenshots have been captured and inspected;

@@ -1,0 +1,88 @@
+{
+  "allowed_survey_codes": [
+    "PSV_GENERAL",
+    "PSV_ILP_NFTF",
+    "PSV_ENHANCED",
+    "PSV_DETAILED"
+  ],
+  "explicit_request": "DISABLED",
+  "rules": [
+    {
+      "rule_id": "ilp-nftf",
+      "name": "Investment-linked, sold remotely",
+      "priority": 10,
+      "enabled": true,
+      "on_unknown": "BLOCK",
+      "when": {
+        "all": [
+          {
+            "fact": "input:/policy/product_type",
+            "op": "eq",
+            "value": "ILP"
+          },
+          {
+            "fact": "input:/policy/sales_channel",
+            "op": "eq",
+            "value": "NFTF"
+          }
+        ]
+      },
+      "then": {
+        "survey_code": "PSV_ILP_NFTF"
+      }
+    },
+    {
+      "rule_id": "high-risk",
+      "name": "High risk profile",
+      "priority": 20,
+      "enabled": true,
+      "on_unknown": "BLOCK",
+      "when": {
+        "fact": "derived:risk_tier",
+        "op": "eq",
+        "value": "HIGH"
+      },
+      "then": {
+        "survey_code": "PSV_DETAILED"
+      }
+    },
+    {
+      "rule_id": "elevated-risk",
+      "name": "Elevated risk profile",
+      "priority": 30,
+      "enabled": true,
+      "on_unknown": "BLOCK",
+      "when": {
+        "fact": "derived:risk_tier",
+        "op": "eq",
+        "value": "ELEVATED"
+      },
+      "then": {
+        "survey_code": "PSV_ENHANCED"
+      }
+    },
+    {
+      "rule_id": "large-rider",
+      "name": "Large rider cover",
+      "priority": 40,
+      "enabled": true,
+      "on_unknown": "SKIP",
+      "when": {
+        "fact": "input:/policy/riders",
+        "op": "any_item",
+        "where": {
+          "fact": "item:sum_assured",
+          "op": "gte",
+          "value": "500000"
+        }
+      },
+      "then": {
+        "survey_code": "PSV_ENHANCED"
+      }
+    }
+  ],
+  "default": {
+    "action": "ASSIGN",
+    "survey_code": "PSV_GENERAL"
+  }
+}

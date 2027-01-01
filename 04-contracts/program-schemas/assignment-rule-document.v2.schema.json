@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/program-schemas/assignment-rule-document.v2.schema.json",
+  "title": "Assignment rule document \u2014 schema version 2 (CP-03 proposed)",
+  "description": "Content of assignment_rule_versions.rule_document when rule_schema_version = 2 (configuration-authoring.md \u00a76.3-6.4). Version-1 documents stay valid and behave as a version-2 document with explicit_request ALLOW_LISTED, no rules and default ASSIGN(default_survey_code) or PENDING. Semantic checks: ASN codes.",
+  "type": "object",
+  "properties": {
+    "allowed_survey_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/code"
+      },
+      "uniqueItems": true,
+      "maxItems": 50
+    },
+    "explicit_request": {
+      "enum": [
+        "ALLOW_LISTED",
+        "DISABLED"
+      ],
+      "description": "Whether an intake request may name a survey_code from allowed_survey_codes (FR-ASN-002). New rule sets start DISABLED; ALLOW_LISTED raises warning ASN-013 for checker approval."
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "description": "Stable across versions so traces and differences can follow a rule."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Unique within the rule set; lower number is evaluated first."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "when": {
+            "$ref": "../survey-schemas/condition.v1.schema.json"
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "survey_code": {
+                "$ref": "#/$defs/code"
+              }
+            },
+            "required": [
+              "survey_code"
+            ],
+            "additionalProperties": false
+          },
+          "on_unknown": {
+            "enum": [
+              "BLOCK",
+              "SKIP"
+            ]
+          }
+        },
+        "required": [
+          "rule_id",
+          "name",
+          "priority",
+          "enabled",
+          "when",
+          "then",
+          "on_unknown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "default": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "ASSIGN"
+            },
+            "survey_code": {
+              "$ref": "#/$defs/code"
+            }
+          },
+          "required": [
+            "action",
+            "survey_code"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "PENDING"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "allowed_survey_codes",
+    "explicit_request",
+    "rules",
+    "default"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+    }
+  }
+}

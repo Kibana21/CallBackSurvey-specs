@@ -90,5 +90,5 @@ The owner approved decisions D-01..D-18 with amendments on 31 Dec 2026 ([CP-02 p
 | CP00-048 | Resolved — minimal configuration model (JSONB documents, ADR-017) | logical-data-model.md "CP-02 physical model" |
 | CP00-052 / CP00-053 | Resolved — F002 (28) and F003 (16) measurable criteria with atomic FR coverage | F002/F003 acceptance-criteria.md, traceability-matrix.md |
 | ADR-004 | Accepted (D-01) | ADR-004 |
-| CP00-001 | **Unchanged — open.** The exception covers isolated synthetic development only until the end of CP-02 | CP-00 acceptance |
+| CP00-001 | **Unchanged — open and unremediated.** The first exception covered isolated synthetic development until the end of CP-02. A second, temporary exception granted by the owner on 1 Jan 2027, limited to isolated, local, synthetic CP-03 development (no AI provider calls, real customer data or telephony; not remediation or production security approval; expires at CP-03 acceptance; does not extend to later checkpoints). `GoogleLive/` and the credential files are not accessed, read, modified or moved. | CP-00 acceptance; [CP-03-owner-decisions.md](CP-03-owner-decisions.md) §8; [CP-00-remediation.md](CP-00-remediation.md) |
 

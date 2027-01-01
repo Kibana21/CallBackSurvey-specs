@@ -1,0 +1,29 @@
+{
+  "kind": "STANDARD",
+  "title": "Priority follow-up questions (synthetic)",
+  "description": "SYNTHETIC. Asked only when the calculated follow-up priority is Priority.",
+  "tags": [
+    "synthetic"
+  ],
+  "applicable_if": {
+    "fact": "derived:follow_up_priority",
+    "op": "eq",
+    "value": "PRIORITY"
+  },
+  "steps": [
+    {
+      "key": "manager_call_wanted",
+      "title": "Wants a call from a manager",
+      "type": "YES_NO",
+      "prompt": {
+        "en": "Would you like a manager to call you about this?"
+      },
+      "wording_mode": "PARAPHRASE",
+      "required": false,
+      "clarification": {
+        "max": 1
+      },
+      "on_decline": "CONTINUE"
+    }
+  ]
+}
