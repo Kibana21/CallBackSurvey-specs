@@ -25,6 +25,9 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
   - every route is rendered per request so Next.js can apply the nonce (the not-found page calls `connection()`);
   - the account menu uses a non-modal Radix DropdownMenu, because the modal variant injects an un-nonced scroll-lock `<style>`;
   - the organisation logo is a plain `<img>`, because `next/image` emits an inline `style` attribute.
+- **Root-level error pages** (verified 1 Jan 2027 with the production build, backend stopped, CSP unchanged):
+  - `src/app/global-error.tsx` replaces the root layout when it fails (for example when the protected layout cannot reach the backend). Next.js renders a per-request error shell that carries the nonce, and the component renders in the client with the compiled stylesheet. Result: HTTP 500, zero CSP violations, `lang="en"`, no error details, zero serious or critical axe findings. It has a plain "Return to the home page" link that works without JavaScript, and "Try again" (`retry`).
+  - **Limitation:** Next.js also prerenders its own built-in 500 document (`/_global-error`, "This page couldn't load") at build time. Because it is static, it has no nonce. If Next.js ever serves it, the CSP blocks all of its scripts and inline styles, so it fails closed. It shows readable, unstyled text with no data or internals. However, its "Reload" button needs JavaScript and does nothing (the browser's reload still works), and it lacks a `lang` attribute (axe `html-has-lang`). This is accepted rather than weakening the CSP with `'unsafe-inline'` or hashes of framework markup. Revisit it if a Next.js release allows the built-in document to be replaced or rendered dynamically.
 
 ## 3. Tokens
 | Token | Value | Use |
@@ -48,7 +51,21 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 | Status: error/disabled | `#B91C1C` on `#FEE2E2` | Disabled source, errors; destructive buttons are outlined or `#991B1B`, always with an icon and explicit text, so they are not confused with the crimson primary |
 | Status: success | `#065F46` on `#ECFDF5` | Confirmations |
 
-- **Typography (Inter):** page title 22/28 semibold; section label 11 px uppercase, +0.08em tracking, muted; body 14/20; table 13.5; small 12–12.5. Identifiers (references, codes, hashes) use a monospace stack.
+- **Typography (Inter):** the named type tokens below are the only permitted font sizes. Identifiers (references, codes, hashes) use a monospace stack.
+
+  | Token (Tailwind utility) | Size / line height | Use |
+  |---|---|---|
+  | `text-display` | 32 / 40 | Sign-in brand statement only |
+  | `text-title` | 22 / 28 | Page and dialog-level titles (one H1 per page) |
+  | `text-heading` | 16 / 24 | Dialog titles, section headings, brand statement body |
+  | `text-body` | 14 / 20 | Body text, primary buttons |
+  | `text-body-sm` | 13.5 / 20 | Tables, form controls, secondary buttons, callouts |
+  | `text-small` | 12.5 / 18 | Field labels, detail labels, field errors |
+  | `text-caption` | 12 / 16 | Hints, metadata, tags, tooltips |
+  | `text-label` | 11 / 16 | Uppercase section labels, table headers, chips |
+
+  Letter spacing uses `tracking-heading` (−0.01em), `tracking-chip` (0.06em) or `tracking-label` (0.08em). Radii use `rounded-control`, `rounded-inner` (10 px), `rounded-card`, `rounded-panel`, `rounded-check` (4 px) or `rounded-full` (pills). Shadows use `shadow-card`, `shadow-overlay` or `shadow-nav-active`. All are declared once in the `@theme` block of `src/app/globals.css` and registered with `tailwind-merge` in `src/lib/cn.ts` (otherwise a size token can silently remove a colour class).
+- **Exceptions (VAC-01):** layout dimensions are not design tokens and may use arbitrary values where the layout needs them: grid templates, table minimum widths, dialog widths, the page maximum width and the off-screen skip-link offset. The product-mark SVG artwork may use its two literal colours. Any other exception must be added, with a reason, to the exceptions list in `tests/unit/design-system.test.ts`.
 - **Spacing:** 4-px base with 8/12/16/20/28 steps. Page padding 28 px; card padding 16–20 px; grid gaps 16–20 px.
 - **Radius:** 8 px for controls, 12 px for cards, 14 px for sign-in panels, 999 px for pills.
 - **Elevation:** a single soft card shadow, plus a deeper one for menus and dialogs only. No gradients or decorative imagery; motion is limited to ≤150 ms state transitions and honours `prefers-reduced-motion`.
@@ -80,7 +97,7 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 ## 6. Visual acceptance criteria (VAC; apply to every screen)
 | ID | Criterion | Verification |
 |---|---|---|
-| VAC-01 | Typography, spacing, radius and colour come only from the tokens above; no ad-hoc values in pages | Code review and lint rule (no arbitrary Tailwind values outside `ui/`) |
+| VAC-01 | Typography, spacing, radius and colour come only from the tokens above; no ad-hoc values in pages | Static check (`tests/unit/design-system.test.ts`, run by `pnpm test`): no arbitrary font-size, line-height, letter-spacing, font, radius or shadow values, no inline font sizes and no raw hex colours in `src/`, except the documented exceptions; a self-test proves each rule detects a violation |
 | VAC-02 | Page composition: header (title, description, primary action), then content cards; consistent content width and page padding | Screenshot review |
 | VAC-03 | Clear hierarchy: one H1 per page; section labels; secondary text in secondary colour | Screenshot review; axe heading checks |
 | VAC-04 | Reusable components only; no unstyled native controls where a styled component exists | Static check (`tests/unit/design-system.test.ts`): every `<input>`, `<select>` and `<textarea>` uses the shared `.control`/`.check` style, and every raw `<button>` outside `components/ui` uses `buttonVariants` |
