@@ -1,15 +1,26 @@
 {
-  "external_reference_id": "SYNTH-0001",
+  "external_reference_id": "SYN-REQ-000001",
   "program_code": "POST_SALE_VERIFICATION",
   "market_code": "SG",
+  "phone_number": "+6580000001",
   "variables": {
-    "customer_name": "Synthetic Test Customer",
-    "product_type": "ILP",
-    "sales_channel": "NFTF",
-    "premium": "800.00",
-    "currency": "SGD",
-    "payment_frequency": "MONTHLY",
-    "selected_client": true,
-    "preferred_language": "en"
+    "customer": {
+      "name": "Synthetic Test Customer",
+      "preferred_language": "en"
+    },
+    "policy": {
+      "policy_reference": "SYN-POL-0001",
+      "product_type": "ILP",
+      "sales_channel": "NFTF",
+      "premium": {
+        "amount": "800.00",
+        "currency": "SGD",
+        "payment_frequency": "MONTHLY"
+      },
+      "purchase_date": "2026-12-01",
+      "policy_term_years": 20,
+      "is_replacement": false
+    },
+    "selected_client": true
   }
 }

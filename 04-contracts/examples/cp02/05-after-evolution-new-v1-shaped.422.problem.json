@@ -1,0 +1,13 @@
+{
+  "type": "https://callbacksurvey.example.invalid/problems/validation-failed",
+  "title": "Validation failed",
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "correlation_id": "corr-example-0005",
+  "errors": [
+    {
+      "pointer": "/variables/policy/riders",
+      "code": "required"
+    }
+  ]
+}

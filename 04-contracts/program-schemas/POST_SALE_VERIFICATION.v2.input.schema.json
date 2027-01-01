@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Post-sale verification — synthetic input v2",
+  "description": "SYNTHETIC schema-evolution fixture (ADR-017 §5): v2 adds the mandatory array policy.riders. Activating v2 needs no database migration; cases accepted under v1 keep their v1 version, schema hash, classification and snapshot, and identical replays of v1 requests still return the original receipt.",
+  "type": "object",
+  "properties": {
+    "customer": {
+      "type": "object",
+      "title": "Customer",
+      "properties": {
+        "name": { "type": "string", "title": "Customer name", "minLength": 1, "maxLength": 100, "x-classification": "PII" },
+        "preferred_language": { "type": "string", "title": "Preferred language", "enum": ["en", "zh", "ms", "ta"], "x-classification": "CONFIDENTIAL" }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "title": "Policy",
+      "properties": {
+        "policy_reference": { "type": "string", "title": "Policy or application reference", "pattern": "^[A-Z0-9-]{4,32}$", "maxLength": 32, "x-classification": "CONFIDENTIAL" },
+        "product_type": { "type": "string", "title": "Product type", "enum": ["ILP", "PAR", "IP", "WHOLE_LIFE"], "x-classification": "CONFIDENTIAL" },
+        "sales_channel": { "type": "string", "title": "Sales channel", "enum": ["F2F", "NFTF", "ROADSHOW", "BANCASSURANCE", "REPLACEMENT"], "x-classification": "CONFIDENTIAL" },
+        "premium": {
+          "type": "object",
+          "title": "Premium",
+          "properties": {
+            "amount": { "type": "string", "title": "Premium amount", "pattern": "^\\d{1,10}(\\.\\d{1,2})?$", "maxLength": 13, "x-classification": "CONFIDENTIAL" },
+            "currency": { "type": "string", "title": "Currency", "enum": ["SGD"], "x-classification": "CONFIDENTIAL" },
+            "payment_frequency": { "type": "string", "title": "Payment frequency", "enum": ["MONTHLY", "ANNUAL", "SINGLE"], "x-classification": "CONFIDENTIAL" }
+          },
+          "required": ["amount", "currency", "payment_frequency"],
+          "additionalProperties": false
+        },
+        "purchase_date": { "type": "string", "title": "Purchase date", "format": "date", "x-classification": "CONFIDENTIAL" },
+        "policy_term_years": { "type": "integer", "title": "Policy term (years)", "minimum": 1, "maximum": 99, "x-classification": "CONFIDENTIAL" },
+        "is_replacement": { "type": "boolean", "title": "Replacement policy", "x-classification": "CONFIDENTIAL" },
+        "riders": {
+          "type": "array",
+          "title": "Riders",
+          "items": {
+            "type": "object",
+            "title": "Rider",
+            "properties": {
+              "rider_code": { "type": "string", "title": "Rider code", "pattern": "^[A-Z0-9_]{2,16}$", "maxLength": 16, "x-classification": "CONFIDENTIAL" },
+              "sum_assured": { "type": "string", "title": "Sum assured", "pattern": "^\\d{1,12}(\\.\\d{1,2})?$", "maxLength": 15, "x-classification": "CONFIDENTIAL" }
+            },
+            "required": ["rider_code"],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": ["policy_reference", "product_type", "sales_channel", "premium", "purchase_date", "is_replacement", "riders"],
+      "additionalProperties": false
+    },
+    "selected_client": { "type": "boolean", "title": "Selected client", "x-classification": "CONFIDENTIAL" }
+  },
+  "required": ["customer", "policy", "selected_client"],
+  "additionalProperties": false
+}

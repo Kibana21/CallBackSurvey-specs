@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assignment rule document — schema version 1 (CP-02 minimal)",
+  "description": "Content of assignment_rule_versions.rule_document when rule_schema_version = 1. CP-02 supports only an allow-list and an optional default. CP-03 adds conditions and priorities in a new rule_schema_version (ADR-017); version-1 documents remain valid. A loader also checks that default_survey_code, when not null, is in allowed_survey_codes.",
+  "type": "object",
+  "properties": {
+    "allowed_survey_codes": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+      "uniqueItems": true,
+      "maxItems": 50
+    },
+    "default_survey_code": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" }
+      ]
+    }
+  },
+  "required": ["allowed_survey_codes", "default_survey_code"],
+  "additionalProperties": false
+}

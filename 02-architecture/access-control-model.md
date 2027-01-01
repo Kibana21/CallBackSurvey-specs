@@ -144,3 +144,29 @@ Group-based conflicts are checked against the group membership claims presented 
 
 ## 7. Verification
 CP-01 includes a generated **matrix-conformance test** (AC-F001-005). For every role × permission cell, the policy decision must equal this matrix, including the scope level. A change to this matrix without a matching change to the seed migration fails the test.
+
+## 8. Source-system authorisation (CP-02; replaces the CP-01 `AUTH_MACHINE_CLIENTS` placeholder, P-05)
+**Status:** final draft (CP-02A), owner approval pending with the CP-02A baseline (D-14 approved 31 Dec 2026).
+
+1. **Registry.** A source system is a `source_systems` row (`source_code`, `source_type` API or MANUAL, `is_synthetic`, `active`, identity binding) plus `source_program_grants` rows (exact `program_code` + `market_code` pairs). No secrets or external connection details are stored. CP-02 registers synthetic sources only.
+2. **Identity binding.** An API source is bound to exactly one machine credential, `(token issuer, client id)`, and the binding is unique. A binding equal to a configured staff client is rejected (`IDENTITY_BINDING_CONFLICT`). MANUAL sources have no binding: they are used only through staff `case.create`.
+3. **Classification stays fail-closed.** For each request, bindings are looked up in the database with no cache, so a disable is immediate:
+   - bound client → MACHINE (source id, code, active flag);
+   - configured staff client without `callbacks.*` scopes → STAFF;
+   - anything else, or a token that matches both → UNRECOGNISED → 401.
+
+   `AUTH_MACHINE_CLIENTS` is retired. The API refuses to boot while it is set, and the owner removes it from the backend `.env.local` before batch CP-02B. There is never a period in which both mechanisms are trusted.
+4. **Machine authorisation for each request.** All of the following must hold, otherwise the request is denied and audited:
+   - scope `callbacks.write` (submit) or `callbacks.read` (read) is present (`PERMISSION_DENIED`);
+   - the source is active (`SOURCE_INACTIVE`);
+   - for intake, a grant for the **exact requested program + market** exists (`PROGRAM_NOT_PERMITTED`);
+   - synthetic sources submit only to `test_only` program versions, and non-synthetic sources never to them (`PROGRAM_NOT_PERMITTED`).
+
+   These checks precede replay detection.
+5. **No impersonation.** The source is always the credential's bound source. Request bodies cannot name a source (`additionalProperties: false`). A source reads only cases with its own `source_id`; any other case is 404.
+6. **Staff use of sources.** `source.read` (OPS S, ADM O, AUD O) and `source.admin` (ADM O) apply to the registry. For manual intake, the MANUAL source must be inside the caller's `source_codes` scope, and the program + market inside the caller's `case.create` scope. The eligible-program listing applies the same filters server-side.
+7. **Synthetic-traffic identification** comes only from trusted configuration (`source_systems.is_synthetic`, `program_versions.test_only`); there is no client-supplied test flag. Cases inherit `is_synthetic`.
+8. **Local bootstrap.**
+   - `callbacksurvey seed synthetic` (local/test only) registers `SYNTH_SOURCE`, bound to the synthetic issuer's existing machine client, and `SYNTH_MANUAL`, both with grants for the seeded programs, and keeps the CP-01 persona assignments.
+   - `callbacksurvey source register …` (audited as SYSTEM, local/test only for synthetic sources) adds further sources.
+   - `callbacksurvey access bootstrap-admin` stays unchanged for the first administrator.

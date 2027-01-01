@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CP-02 callback-case domain events",
+  "description": "Applied together with domain-event.schema.json (the envelope). Used for case_events.payload and for the envelope stored in outbox_events (same event_id). Payloads hold identifiers and controlled codes only: no context values, PII, external references or free text (data-classification.md).",
+  "type": "object",
+  "properties": {
+    "aggregate_type": { "const": "callback_case" },
+    "schema_version": { "const": 1 },
+    "case_id": { "type": "string", "format": "uuid" }
+  },
+  "required": ["aggregate_type", "schema_version", "case_id"],
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": { "const": "CALLBACK_REQUEST_ACCEPTED" },
+        "payload": { "$ref": "#/$defs/RequestAccepted" }
+      }
+    },
+    {
+      "properties": {
+        "event_type": { "const": "CASE_ASSIGNED" },
+        "payload": { "$ref": "#/$defs/CaseAssigned" }
+      }
+    },
+    {
+      "properties": {
+        "event_type": { "const": "CASE_ASSIGNMENT_REQUIRED" },
+        "payload": { "$ref": "#/$defs/AssignmentRequired" }
+      }
+    },
+    {
+      "properties": {
+        "event_type": { "const": "CASE_STATUS_CHANGED" },
+        "payload": { "$ref": "#/$defs/StatusChanged" }
+      }
+    },
+    {
+      "properties": {
+        "event_type": { "const": "CASE_CANCEL_REQUESTED" },
+        "payload": { "$ref": "#/$defs/CancelRequested" }
+      }
+    }
+  ],
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$" },
+    "status": {
+      "enum": ["PENDING_ASSIGNMENT", "READY", "SCHEDULED", "IN_PROGRESS", "PENDING_EVALUATION", "PENDING_REVIEW", "IN_REVIEW", "CLOSED", "CANCELLED"]
+    },
+    "RequestAccepted": {
+      "type": "object",
+      "properties": {
+        "request_id": { "$ref": "#/$defs/uuid" },
+        "source_id": { "$ref": "#/$defs/uuid" },
+        "program_code": { "$ref": "#/$defs/code" },
+        "market_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "program_version_id": { "$ref": "#/$defs/uuid" },
+        "input_schema_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "is_synthetic": { "type": "boolean" },
+        "initial_status": { "enum": ["READY", "PENDING_ASSIGNMENT"] }
+      },
+      "required": ["request_id", "source_id", "program_code", "market_code", "program_version_id", "input_schema_hash", "is_synthetic", "initial_status"],
+      "additionalProperties": false
+    },
+    "CaseAssigned": {
+      "type": "object",
+      "properties": {
+        "assignment_id": { "$ref": "#/$defs/uuid" },
+        "program_version_id": { "$ref": "#/$defs/uuid" },
+        "survey_version_id": { "$ref": "#/$defs/uuid" },
+        "assignment_rule_version_id": { "$ref": "#/$defs/uuid" },
+        "configuration_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "basis": { "enum": ["DEFAULT_SURVEY", "REQUESTED_SURVEY"] }
+      },
+      "required": ["assignment_id", "program_version_id", "survey_version_id", "assignment_rule_version_id", "configuration_hash", "basis"],
+      "additionalProperties": false
+    },
+    "AssignmentRequired": {
+      "type": "object",
+      "properties": {
+        "assignment_reason": { "enum": ["NO_DEFAULT_SURVEY", "NO_ACTIVE_SURVEY_VERSION"] }
+      },
+      "required": ["assignment_reason"],
+      "additionalProperties": false
+    },
+    "StatusChanged": {
+      "type": "object",
+      "properties": {
+        "from_status": { "$ref": "#/$defs/status" },
+        "to_status": { "$ref": "#/$defs/status" },
+        "transition": { "type": "string", "pattern": "^C[0-9]{1,2}$" },
+        "reason_code": { "$ref": "#/$defs/code" }
+      },
+      "required": ["from_status", "to_status", "transition", "reason_code"],
+      "additionalProperties": false
+    },
+    "CancelRequested": {
+      "type": "object",
+      "properties": {
+        "requested_at": { "type": "string", "format": "date-time" },
+        "reason_code": { "$ref": "#/$defs/code" }
+      },
+      "required": ["requested_at", "reason_code"],
+      "additionalProperties": false
+    }
+  }
+}

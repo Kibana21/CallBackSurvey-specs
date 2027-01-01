@@ -1,0 +1,24 @@
+{
+  "event_id": "8e1e0000-0000-4000-8000-000000000001",
+  "event_type": "CALLBACK_REQUEST_ACCEPTED",
+  "schema_version": 1,
+  "occurred_at": "2026-12-31T09:00:00Z",
+  "correlation_id": "corr-example-0001",
+  "aggregate_type": "callback_case",
+  "aggregate_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "aggregate_version": 0,
+  "case_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "attempt_id": null,
+  "session_id": null,
+  "sequence": 1,
+  "payload": {
+    "request_id": "6a1e0000-0000-4000-8000-000000000001",
+    "source_id": "4a1e0000-0000-4000-8000-000000000001",
+    "program_code": "POST_SALE_VERIFICATION",
+    "market_code": "SG",
+    "program_version_id": "7a1e0000-0000-4000-8000-000000000001",
+    "input_schema_hash": "3f5a9c0e1b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f41",
+    "is_synthetic": true,
+    "initial_status": "READY"
+  }
+}

@@ -1,6 +1,6 @@
 # Logical data model
 
-Use PostgreSQL with UUIDs, timestamptz UTC, JSONB only for variable schema/context/version definitions or approved flexible metadata; relational keys for case, attempt, response and lifecycle. Migrations in backend via Alembic. This is logical target, not complete SQL DDL. All tables live in the `callbacksurvey` schema (ADR-016). CP-01 tables: organisations, principals, permissions/roles/role_permissions/sod_rules, role_assignments, audit_events, audit_chain_heads, audit_checkpoints, bff_sessions. CP-02 adds source registry, minimal configuration (program_versions, survey_versions, assignment pin/hash — CP00-048), requests, cases, snapshots, assignments, outbox_events (written; relayed once TaskIQ is deployed). Subsequent checkpoints extend the schema compatibly. Revision 0.2.0-proposed.
+Use PostgreSQL with UUIDs, timestamptz UTC, relational columns for stable operational data and JSON documents for variable program-specific content (hybrid model, [ADR-017](../07-decisions/ADR-017-hybrid-relational-json-storage.md)): JSONB for non-sensitive schemas, configuration documents and masked projections; an encrypted JSON document for sensitive case context (ADR-018); relational keys for case, attempt, response and lifecycle. No program-specific business attribute becomes a core-table column, and no EAV tables are used. Migrations in backend via Alembic. This is logical target, not complete SQL DDL. All tables live in the `callbacksurvey` schema (ADR-016). CP-01 tables: organisations, principals, permissions/roles/role_permissions/sod_rules, role_assignments, audit_events, audit_chain_heads, audit_checkpoints, bff_sessions. CP-02 adds source registry, minimal configuration (program_versions, survey_versions, assignment pin/hash — CP00-048), requests, cases, snapshots, assignments, outbox_events (written; relayed once TaskIQ is deployed). Subsequent checkpoints extend the schema compatibly. Revision 0.3.0-proposed (CP-02 physical model added, CP-02A).
 
 | Table | Key fields and relationships | Constraints / indexes |
 |---|---|---|
@@ -39,3 +39,39 @@ Use PostgreSQL with UUIDs, timestamptz UTC, JSONB only for variable schema/conte
 | webhook_endpoints, webhook_deliveries | source_id, allowed destination/secret ref, event_id, signed attempt state/next_due | approved registered endpoint; unique endpoint/event |
 
 No FK to external customer, agent or policy master. Protect PII columns or encrypted object references, let case search use permissioned minimal fields. Foreign-key deletion restrictions and retention workflow guard history. Do not use JSONB to bypass version validation.
+
+## CP-02 physical model (final draft, CP-02A — owner approval pending)
+All tables live in schema `callbacksurvey` (tests: `callbacksurvey_test`); every scoped table carries `organisation_id` (ADR-013). Where this section and the target table above differ for a CP-02 table, this section governs.
+
+### Tables and columns
+| Table | Relational columns (operational) | JSON document columns | Constraints, indexes, triggers |
+|---|---|---|---|
+| source_systems | id, organisation_id, source_code, source_type (API/MANUAL), is_synthetic, active, identity_issuer, identity_client_id, row_version, created_at/by, updated_at/by | — | unique (organisation_id, source_code); unique (identity_issuer, identity_client_id) where not null; check API ⇔ binding present |
+| source_program_grants | source_id, program_code, market_code, granted_at, granted_by | — | PK (source_id, program_code, market_code); changes audited (`source.program_grants_changed`) |
+| programs | id, organisation_id, program_code, market_code, created_at | — | unique (organisation_id, program_code, market_code) |
+| program_versions | id, program_id, version_no, state (§7 enum), test_only, manual_intake_allowed, input_schema_hash, content_hash, created_at, activated_at, superseded_at | **input_schema** (JSONB; validated against the program-input meta-schema; carries `x-classification`), **classification_map** (JSONB; pointer → class, derived deterministically from the schema) | unique (program_id, version_no); partial unique one ACTIVE per program; trigger: content columns immutable once not DRAFT, only §7 state transitions allowed, no DELETE |
+| surveys | id, organisation_id, survey_code, market_code | — | unique (organisation_id, survey_code, market_code) |
+| survey_versions | id, survey_id, version_no, state, title, content_hash, definition_hash (null in CP-02) | **definition_document** (JSONB, null in CP-02; CP-03 defines and validates its schema) | one ACTIVE per survey; check (definition_document IS NULL) = (definition_hash IS NULL); immutability trigger. A version with a null definition is **not executable**. |
+| assignment_rule_versions | id, program_version_id, version_no, state, rule_schema_version, content_hash | **rule_document** (JSONB; validated against `assignment-rule-document.v<rule_schema_version>`) | one ACTIVE per program version; immutability trigger |
+| callback_requests | id, organisation_id, source_id, external_reference_id, payload_hash, hash_key_id, received_at, correlation_id | — | **UNIQUE (source_id, external_reference_id)**; no context values |
+| callback_cases | id, organisation_id, request_id, source_id, source_code, program_code, market_code, program_version_id, status, is_synthetic, assignment_reason, attention_reason, evaluation_error, sla_due_at, effective_outcome, cancel_requested_at, cancel_requested_by, cancel_reason_code, cancelled_at, cancelled_by, row_version, last_event_sequence, created_at, updated_at | — | unique request_id; indexes (organisation_id, created_at desc, id desc), status, (program_code, market_code), source_id, external_reference_id. **No business-context columns.** |
+| case_context_snapshots | id, case_id, program_version_id, input_schema_hash, kek_id, wrapped_dek (bytea), nonce (bytea), ciphertext (bytea), aad_version, received_at | **masked_projection** (JSONB; structure-preserving; INTERNAL leaves only, all others `{"masked": true}`) | unique case_id; append-only trigger (no UPDATE/DELETE) |
+| case_assignments | id, case_id, program_version_id, survey_version_id, assignment_rule_version_id, configuration_hash, basis, actor_type, actor_ref, effective_at, supersedes_id | — | immutable trigger; at most one non-superseded per case |
+| case_events | event_id, organisation_id, case_id, sequence, event_type, schema_version, occurred_at, actor_type, actor_ref, correlation_id | **payload** (JSONB; `cp02-case-events.schema.json`; ids and codes only) | PK event_id; unique (case_id, sequence); append-only trigger. Business timeline. |
+| outbox_events | event_id, aggregate_type, aggregate_id, aggregate_version, event_type, schema_version, created_at, available_at, published_at (null), publish_attempts (0), last_error_code | **envelope** (JSONB; full `domain-event` envelope as it will be published) | PK event_id (= case_events.event_id); index (published_at null, available_at). Publication queue only; not history. No relay in CP-02. |
+| call_attempts | id, case_id, attempt_no, status, channel, technical_disposition, conversation_disposition, started_at, ended_at, created_at | — | unique (case_id, attempt_no); partial unique (case_id) where status is live; written only by the test factory in CP-02 |
+
+### Responsibilities
+- `case_events` is the business lifecycle history and timeline. `audit_events` is security and accountability audit (CP-01 chain, unchanged). `outbox_events` is reliable future publication. All three are written in the business transaction; there is no event sourcing and no relay, TaskIQ or Redis (ADR-011).
+- A new program or schema change inserts `programs` / `program_versions` / `assignment_rule_versions` rows only. No DDL, no model change, no migration (AC-F002-021).
+- `processed_events` is deferred to the checkpoint that introduces asynchronous consumers (D-17).
+
+### Migration plan (Alembic, forward-only in development; round-trip only on `callbacksurvey_test`)
+| Migration | Content |
+|---|---|
+| 0006_source_registry | source_systems, source_program_grants |
+| 0007_configuration_minimal | programs, program_versions, surveys, survey_versions, assignment_rule_versions; immutability triggers |
+| 0008_intake_cases | callback_requests, callback_cases, case_context_snapshots, case_assignments, case_events, outbox_events; append-only triggers |
+| 0009_call_attempts | call_attempts with live-attempt partial unique index |
+
+No migration creates databases, roles or schemas, alters CP-01 tables, or touches audit triggers. Note: as in the accepted CP-01 migrations, hand-named check constraints receive the metadata naming-convention prefix twice (e.g. `ck_program_versions_ck_program_versions_state`); this is cosmetic and kept for consistency. Synthetic configuration and sources are loaded by `callbacksurvey seed synthetic` (local/test only), not by migrations.

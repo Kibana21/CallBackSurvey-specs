@@ -273,7 +273,8 @@
         "conflicting content 409"
       ],
       "tests": [
-        "TC-F002-003"
+        "TC-F002-008",
+        "TC-F002-009"
       ]
     }
   ]

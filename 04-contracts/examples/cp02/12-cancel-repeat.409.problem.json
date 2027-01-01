@@ -1,0 +1,7 @@
+{
+  "type": "https://callbacksurvey.example.invalid/problems/cancel-already-requested",
+  "title": "Cancellation has already been requested",
+  "status": 409,
+  "code": "CANCEL_ALREADY_REQUESTED",
+  "correlation_id": "corr-example-0012"
+}

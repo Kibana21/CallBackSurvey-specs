@@ -1,0 +1,107 @@
+{
+  "case_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "program_version_id": "7a1e0000-0000-4000-8000-000000000001",
+  "input_schema_hash": "3f5a9c0e1b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f41",
+  "received_at": "2026-12-31T09:00:00Z",
+  "phone_number": "+6580000001",
+  "variables": {
+    "customer": {
+      "name": "Synthetic Test Customer",
+      "preferred_language": "en"
+    },
+    "policy": {
+      "policy_reference": "SYN-POL-0001",
+      "product_type": "ILP",
+      "sales_channel": "NFTF",
+      "premium": {
+        "amount": "800.00",
+        "currency": "SGD",
+        "payment_frequency": "MONTHLY"
+      },
+      "purchase_date": "2026-12-01",
+      "policy_term_years": 20,
+      "is_replacement": false
+    },
+    "selected_client": true
+  },
+  "fields": [
+    {
+      "pointer": "/phone_number",
+      "label": "Phone number",
+      "classification": "PII",
+      "value": "+6580000001"
+    },
+    {
+      "pointer": "/customer/name",
+      "label": "Customer name",
+      "classification": "PII",
+      "value": "Synthetic Test Customer"
+    },
+    {
+      "pointer": "/customer/preferred_language",
+      "label": "Preferred language",
+      "classification": "CONFIDENTIAL",
+      "value": "en"
+    },
+    {
+      "pointer": "/policy/policy_reference",
+      "label": "Policy or application reference",
+      "classification": "CONFIDENTIAL",
+      "value": "SYN-POL-0001"
+    },
+    {
+      "pointer": "/policy/product_type",
+      "label": "Product type",
+      "classification": "CONFIDENTIAL",
+      "value": "ILP"
+    },
+    {
+      "pointer": "/policy/sales_channel",
+      "label": "Sales channel",
+      "classification": "CONFIDENTIAL",
+      "value": "NFTF"
+    },
+    {
+      "pointer": "/policy/premium/amount",
+      "label": "Premium amount",
+      "classification": "CONFIDENTIAL",
+      "value": "800.00"
+    },
+    {
+      "pointer": "/policy/premium/currency",
+      "label": "Currency",
+      "classification": "CONFIDENTIAL",
+      "value": "SGD"
+    },
+    {
+      "pointer": "/policy/premium/payment_frequency",
+      "label": "Payment frequency",
+      "classification": "CONFIDENTIAL",
+      "value": "MONTHLY"
+    },
+    {
+      "pointer": "/policy/purchase_date",
+      "label": "Purchase date",
+      "classification": "CONFIDENTIAL",
+      "value": "2026-12-01"
+    },
+    {
+      "pointer": "/policy/policy_term_years",
+      "label": "Policy term (years)",
+      "classification": "CONFIDENTIAL",
+      "value": 20
+    },
+    {
+      "pointer": "/policy/is_replacement",
+      "label": "Replacement policy",
+      "classification": "CONFIDENTIAL",
+      "value": false
+    },
+    {
+      "pointer": "/selected_client",
+      "label": "Selected client",
+      "classification": "CONFIDENTIAL",
+      "value": true
+    }
+  ]
+}

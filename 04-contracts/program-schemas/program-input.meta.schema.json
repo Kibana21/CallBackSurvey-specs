@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CallBackSurvey program input schema — supported subset (CP-02, ADR-017)",
+  "description": "Every program input schema (program_versions.input_schema) must validate against this meta-schema before a program version can be stored. It limits schemas to a closed, form-renderable subset: objects nested to at most three levels, arrays of scalars or flat objects, string/integer/boolean leaves; every leaf carries a title and an x-classification. No $ref, $id, $defs, composition keywords, number type or remote resolution are permitted. Any keyword not listed is rejected.",
+  "type": "object",
+  "properties": {
+    "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+    "title": { "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/longText" },
+    "type": { "const": "object" },
+    "properties": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 100,
+      "propertyNames": { "$ref": "#/$defs/fieldName" },
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/scalarNode" },
+          { "$ref": "#/$defs/arrayNode" },
+          { "$ref": "#/$defs/objectLevel2" }
+        ]
+      }
+    },
+    "required": { "$ref": "#/$defs/requiredList" },
+    "additionalProperties": { "const": false }
+  },
+  "required": ["$schema", "title", "type", "properties", "additionalProperties"],
+  "additionalProperties": false,
+  "$defs": {
+    "fieldName": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "longText": { "type": "string", "maxLength": 1000 },
+    "classification": { "enum": ["INTERNAL", "CONFIDENTIAL", "PII", "SENSITIVE_PII"] },
+    "requiredList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fieldName" },
+      "uniqueItems": true,
+      "maxItems": 100
+    },
+    "stringNode": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "string" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "x-classification": { "$ref": "#/$defs/classification" },
+        "enum": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "minLength": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "pattern": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "format": { "enum": ["date", "date-time"] }
+      },
+      "required": ["type", "title", "x-classification"],
+      "anyOf": [
+        { "required": ["enum"] },
+        { "required": ["maxLength"] },
+        { "required": ["format"] }
+      ],
+      "additionalProperties": false
+    },
+    "integerNode": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "integer" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "x-classification": { "$ref": "#/$defs/classification" },
+        "minimum": { "type": "integer" },
+        "maximum": { "type": "integer" },
+        "enum": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      },
+      "required": ["type", "title", "x-classification"],
+      "additionalProperties": false
+    },
+    "booleanNode": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "boolean" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "x-classification": { "$ref": "#/$defs/classification" }
+      },
+      "required": ["type", "title", "x-classification"],
+      "additionalProperties": false
+    },
+    "scalarNode": {
+      "anyOf": [
+        { "$ref": "#/$defs/stringNode" },
+        { "$ref": "#/$defs/integerNode" },
+        { "$ref": "#/$defs/booleanNode" }
+      ]
+    },
+    "flatObjectNode": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "object" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "properties": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 20,
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": { "$ref": "#/$defs/scalarNode" }
+        },
+        "required": { "$ref": "#/$defs/requiredList" },
+        "additionalProperties": { "const": false }
+      },
+      "required": ["type", "title", "properties", "additionalProperties"],
+      "additionalProperties": false
+    },
+    "arrayNode": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "array" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "items": {
+          "anyOf": [
+            { "$ref": "#/$defs/scalarNode" },
+            { "$ref": "#/$defs/flatObjectNode" }
+          ]
+        },
+        "minItems": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "uniqueItems": { "type": "boolean" }
+      },
+      "required": ["type", "title", "items", "maxItems"],
+      "additionalProperties": false
+    },
+    "objectLevel3": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "object" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "properties": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 50,
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": {
+            "anyOf": [
+              { "$ref": "#/$defs/scalarNode" },
+              { "$ref": "#/$defs/arrayNode" }
+            ]
+          }
+        },
+        "required": { "$ref": "#/$defs/requiredList" },
+        "additionalProperties": { "const": false }
+      },
+      "required": ["type", "title", "properties", "additionalProperties"],
+      "additionalProperties": false
+    },
+    "objectLevel2": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "object" },
+        "title": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/longText" },
+        "properties": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 50,
+          "propertyNames": { "$ref": "#/$defs/fieldName" },
+          "additionalProperties": {
+            "anyOf": [
+              { "$ref": "#/$defs/scalarNode" },
+              { "$ref": "#/$defs/arrayNode" },
+              { "$ref": "#/$defs/objectLevel3" }
+            ]
+          }
+        },
+        "required": { "$ref": "#/$defs/requiredList" },
+        "additionalProperties": { "const": false }
+      },
+      "required": ["type", "title", "properties", "additionalProperties"],
+      "additionalProperties": false
+    }
+  }
+}

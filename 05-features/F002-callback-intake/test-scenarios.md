@@ -1,12 +1,34 @@
 # F002 — Test scenarios
 
-Use fixtures/fake provider unless explicitly authorised. Verify persisted state, emitted events/audit and negative permissions, not only UI output.
+Revision 0.4.0-proposed (CP-02A final). **Final draft — owner approval pending.** Planned, not executed. All scenarios run locally (ADR-015) against schema `callbacksurvey_test` (ADR-016), with synthetic issuer tokens, synthetic sources, ephemeral keys and the seeded synthetic configuration described in [acceptance-criteria.md](acceptance-criteria.md). Database tests are serialised by the advisory lock. Concurrency and fault tests use the engine (separate connections) plus `committed_cleanup`. Contract checks use the existing in-house `jsonschema` conformance approach of CP-01 (route inventory plus response-schema validation); no Schemathesis. Each scenario checks persisted rows and audit, not only HTTP output.
 
-| Test ID | Acceptance | Procedure / expected result |
-
-|---|---|---|
-| TC-F002-001 | AC-F002-001 | Allowed source succeeds; unregistered/disabled/wrong program receives denial before write. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F002-002 | AC-F002-002 | Missing variable, invalid type, unsupported program and malformed phone fail without partial row. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F002-003 | AC-F002-003 | Concurrent identical POST yields one case and same ID; materially changed same key returns 409. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F002-004 | AC-F002-004 | Inject transaction fault; assert no partial rows or orphan outbox; retry safely. Capture observed outputs + DB/audit evidence where relevant. |
-| TC-F002-005 | AC-F002-005 | Check receipt status and zero dial events; source A cannot read source B; future result endpoint gated until CP-06. Capture observed outputs + DB/audit evidence where relevant. |
+| Test ID | Acceptance | Layer | Procedure | Expected result / evidence |
+|---|---|---|---|---|
+| TC-F002-001 | AC-F002-001 | API integration | POST example 01 as A; query the case and audit rows. | 201; `source_id` = A; 1 `intake.request_accepted` (`SOURCE`). |
+| TC-F002-002 | AC-F002-002 | API integration | POST example 01 plus `source_id`, then plus `source_code`. | 422 ×2 with the pointers; zero rows. |
+| TC-F002-003 | AC-F002-003 | API integration (parametrised) | Variants (a)–(g), including market `MY` against an SG-only grant. | Status/code per AC; zero rows; `access.denied` +1 for (b)–(g), +0 for (a). |
+| TC-F002-004 | AC-F002-004 | API integration (parametrised) | Envelope defect variants, including `user@example.com` as reference, a 65 KiB body, `text/plain`, truncated JSON. | Codes per AC; no submitted value appears in any problem body; zero rows. |
+| TC-F002-005 | AC-F002-005 | Unit (validator) + API | Validator table over the v1 and SERVICE_FOLLOW_UP schemas (≥ 16 rows); one API call per error code, plus an unsupported program and market. | Expected pointer/code 100%; 422; zero rows. |
+| TC-F002-006 | AC-F002-006 | API integration | Non-permitted then permitted `survey_code`. | 422; 201 with basis `REQUESTED_SURVEY`. |
+| TC-F002-007 | AC-F002-007 | API integration | POST example 01; re-POST it reordered and re-indented; count all tables. | 200 identical receipt; only `intake.request_replayed` added. |
+| TC-F002-008 | AC-F002-008 | API integration | Example 04; phone changed; survey code changed. | 409 ×3; snapshot ciphertext and nonce unchanged; 3 conflict audits. |
+| TC-F002-009 | AC-F002-009 | Concurrency integration | `asyncio.gather` of 20 POSTs on 20 connections; repeat with a 10/10 payload split. | {201: 1, 200: 19}, one id; split: one 201, winners' twins 200, losers 409; 1 request row. |
+| TC-F002-010 | AC-F002-010 | Unit + integration | Recompute the HMAC with the ephemeral key; compare; scan the request row; submit the same reference from A and B. | Equal; ≠ plain SHA-256; 0 hits; 2 cases. |
+| TC-F002-011 | AC-F002-011 | API integration + schema | Accept example 01; row deltas; validate each outbox envelope with both event schemas; compare `xmin`. | Deltas per AC; valid; one transaction id. |
+| TC-F002-012 | AC-F002-012 | API integration | POST example 06; then a program whose default survey has no ACTIVE version. | 201 PENDING_ASSIGNMENT + reason; 0 assignments; event present. |
+| TC-F002-013 | AC-F002-013 | Fault injection | The test-only hook raises at each of 6 points; count rows and read the chain head; retry; replay. Also try to enable the hook with `APP_ENV=local`. | Zero rows ×6, chain head unchanged; 201 then 200; hook refused outside test. |
+| TC-F002-014 | AC-F002-014 | API + static | Receipt keys; `call_attempts` count; outbox types; import scan of `modules/intake` and `modules/cases`. | Exact keys; 0; ⊆ catalogue; 0 forbidden imports. |
+| TC-F002-015 | AC-F002-015 | API + contract | A reads own, B's and a random case and `/result`; a token without `callbacks.read`. | 200 (exactly 7 keys); identical 404s; 404; 403. |
+| TC-F002-016 | AC-F002-016 | API integration | Manual intake as OPS (example 13); then each scope/eligibility denial. | 201 (`STAFF`); 403 / 404 / 403 per AC; zero rows each. |
+| TC-F002-017 | AC-F002-017 | API integration | As ADM: register, replace grants, disable (then intake → 403), enable; stale version; duplicates; non-synthetic; as OPS change; as REV read. | Codes and audits per AC. |
+| TC-F002-018 | AC-F002-018 | Suite-wide scan | Extend the CP-01 sentinel scan to the CP-02 tables and responses (except `/context`), plus a scan of captured logs for every fixture `external_reference_id`. | 0 hits (the run fails otherwise). |
+| TC-F002-019 | AC-F002-019 | Local performance script | `make perf-intake` (httpx async; no new dependency) on the test schema: 10 workers, 1,000 intakes + 1,000 GETs; record CPU, RAM, OS, PostgreSQL and Python versions. | Report with p50/p95/p99, errors and environment in the evidence; result compared with p95 ≤ 500 ms. |
+| TC-F002-020 | AC-F002-020 | API integration | POST examples 01 and 06; decrypt both snapshots through the service; compare with the submissions. | 201 ×2; equal documents; distinct pinned versions and hashes. |
+| TC-F002-021 | AC-F002-021 | Integration (schema invariance) | Snapshot `information_schema.columns` and `alembic_version`; insert the `APPOINTMENT_CONFIRMATION` program version and rule through the configuration service (fixture data only); POST a valid request; snapshot again; `git status` of `src/` unchanged by the test. | 201; empty diffs. |
+| TC-F002-022 | AC-F002-022 | Integration | Accept example 01 under v1; activate v2 through the configuration service; compare the case/snapshot rows byte-for-byte; validate the decrypted document with the v1 schema found by pinned hash; read the masked detail. | Identical rows; valid against v1; v1 labels; v1 version content unchanged. |
+| TC-F002-023 | AC-F002-023 | API integration | After TC-F002-022: replay example 01; POST example 05 (v1 shape, new reference); POST the v2 example. | 200 original receipt, 0 new business rows; 422 `/variables/policy/riders`; 201 pinned to v2. |
+| TC-F002-024 | AC-F002-024 | Unit (meta-schema) + integration | Load each of the 9 non-conforming schemas through the configuration loader; POST unknown keys at the top level, nested and in an array item; run validation with socket creation patched to raise. | 9 × `CONFIG_SCHEMA_INVALID`, 0 rows; 422 ×3; no socket attempted. |
+| TC-F002-025 | AC-F002-025 | Unit + API | Nested and array defect table (≥ 8 rows) across the v2 and SERVICE_FOLLOW_UP schemas. | Exact nested pointers; zero rows. |
+| TC-F002-026 | AC-F002-026 | Integration scan | For every accepted fixture, collect all non-INTERNAL leaf values and the phone number; search every text/JSONB column of every CP-02 table (excluding ciphertext/DEK); inspect `masked_projection`. | 0 hits; INTERNAL-only values in projections. |
+| TC-F002-027 | AC-F002-027 | Process boot | Start the API with each of 6 key misconfigurations plus `AUTH_MACHINE_CLIENTS` set. | Non-zero exit; port unbound; `CONFIG_INVALID` naming the variable, no value. |
+| TC-F002-028 | AC-F002-028 | API integration | Accept example 01 as A; disable A → replay; re-enable and remove the grant → replay; token without `callbacks.write` → replay; source B posts the same body. | 403 / 403 / 403 with zero rows and no receipt fields in the bodies; B 201 with a new case id. |

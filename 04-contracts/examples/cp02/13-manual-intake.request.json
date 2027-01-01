@@ -1,0 +1,26 @@
+{
+  "external_reference_id": "MAN-REQ-000001",
+  "program_code": "SERVICE_FOLLOW_UP",
+  "market_code": "SG",
+  "phone_number": "+6580000002",
+  "variables": {
+    "customer": {
+      "display_name": "Synthetic Service Customer"
+    },
+    "service_request": {
+      "ticket_reference": "SR-000123",
+      "category": "DELIVERY",
+      "channel": "APP",
+      "closed_at": "2026-12-30T16:30:00Z"
+    },
+    "follow_up": {
+      "topics": [
+        "RESOLUTION_CONFIRMATION",
+        "SATISFACTION"
+      ],
+      "previous_score": 6
+    },
+    "campaign_code": "SYN_DEC_FOLLOWUP"
+  },
+  "source_code": "SYNTH_MANUAL"
+}

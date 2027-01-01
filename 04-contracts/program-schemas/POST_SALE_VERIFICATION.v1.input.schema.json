@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Post-sale verification — synthetic input v1",
+  "description": "SYNTHETIC illustrative program context for the insurance compliance callback use case (CP-02, D-02). Not an approved real-customer field set. Insurance attributes are program-specific variables, never core case columns (ADR-017).",
+  "type": "object",
+  "properties": {
+    "customer": {
+      "type": "object",
+      "title": "Customer",
+      "properties": {
+        "name": { "type": "string", "title": "Customer name", "minLength": 1, "maxLength": 100, "x-classification": "PII" },
+        "preferred_language": { "type": "string", "title": "Preferred language", "enum": ["en", "zh", "ms", "ta"], "x-classification": "CONFIDENTIAL" }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "title": "Policy",
+      "properties": {
+        "policy_reference": { "type": "string", "title": "Policy or application reference", "pattern": "^[A-Z0-9-]{4,32}$", "maxLength": 32, "x-classification": "CONFIDENTIAL" },
+        "product_type": { "type": "string", "title": "Product type", "enum": ["ILP", "PAR", "IP", "WHOLE_LIFE"], "x-classification": "CONFIDENTIAL" },
+        "sales_channel": { "type": "string", "title": "Sales channel", "enum": ["F2F", "NFTF", "ROADSHOW", "BANCASSURANCE", "REPLACEMENT"], "x-classification": "CONFIDENTIAL" },
+        "premium": {
+          "type": "object",
+          "title": "Premium",
+          "properties": {
+            "amount": { "type": "string", "title": "Premium amount", "pattern": "^\\d{1,10}(\\.\\d{1,2})?$", "maxLength": 13, "x-classification": "CONFIDENTIAL" },
+            "currency": { "type": "string", "title": "Currency", "enum": ["SGD"], "x-classification": "CONFIDENTIAL" },
+            "payment_frequency": { "type": "string", "title": "Payment frequency", "enum": ["MONTHLY", "ANNUAL", "SINGLE"], "x-classification": "CONFIDENTIAL" }
+          },
+          "required": ["amount", "currency", "payment_frequency"],
+          "additionalProperties": false
+        },
+        "purchase_date": { "type": "string", "title": "Purchase date", "format": "date", "x-classification": "CONFIDENTIAL" },
+        "policy_term_years": { "type": "integer", "title": "Policy term (years)", "minimum": 1, "maximum": 99, "x-classification": "CONFIDENTIAL" },
+        "is_replacement": { "type": "boolean", "title": "Replacement policy", "x-classification": "CONFIDENTIAL" }
+      },
+      "required": ["policy_reference", "product_type", "sales_channel", "premium", "purchase_date", "is_replacement"],
+      "additionalProperties": false
+    },
+    "selected_client": { "type": "boolean", "title": "Selected client", "x-classification": "CONFIDENTIAL" }
+  },
+  "required": ["customer", "policy", "selected_client"],
+  "additionalProperties": false
+}

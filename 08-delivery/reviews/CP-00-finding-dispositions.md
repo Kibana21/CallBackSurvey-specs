@@ -69,3 +69,26 @@ Totals: Deferred: 23; Open — unresolved security finding: 1; Partially resolve
 | CP00-055 | High | Resolved — owner approval pending | prototype-delta.md updated with v0.2.0 dispositions and owner confirmations. | Direction 14. | CP-00 exit | 08-delivery/reviews/prototype-delta.md | Yes (confirm removals/BEH set) |
 | CP00-056 | High | Resolved | Root google-live-requirements.md and screenshots/README.md carry SUPERSEDED banners; 99-references/prototype/README.md filled; README authority section. | Direction 13; content preserved. | — | google-live-requirements.md, screenshots/README.md, 99-references/prototype/README.md, README.md | No |
 | CP00-057 | Low | Partially resolved | 08-delivery/reviews/ created. Tag v0.2.0-proposed, commit CLAUDE.md and meaningful commit messages are owner git actions (agent does not commit). | No commits without instruction. | CP-00 exit | 08-delivery/reviews/ | Owner action |
+
+## CP-02 pre-start update (CP-02A, 31 Dec 2026)
+The owner approved decisions D-01..D-18 with amendments on 31 Dec 2026 ([CP-02 plan](../plans/CP-02-implementation-plan.md) §3). This table supersedes the statuses above for the listed findings. The CP-02A specification baseline (contract 0.3.0-proposed, ADR-017/018, F002/F003 rev 0.4.0, classification register 0.2.0) awaits owner approval before implementation.
+
+| ID | New disposition | Where resolved |
+|---|---|---|
+| CP00-006 | Resolved — owner decision D-02 | program-schemas/POST_SALE_VERIFICATION.v1; data-classification.md §3 |
+| CP00-007 | Enum shape confirmed (D-03); rule table remains CP-06 (OD-015) | state-machines.md §3–5; openapi `Outcome` |
+| CP00-018 / CP00-019 | Approved (D-03); CP-02 implements C1, C2, C5, C11 | state-machines.md §1, §5; F003 spec |
+| CP00-023 | Resolved for CP-02 — D-06 (cancel + resubmit; reference stays consumed) | F003 spec; OD-011; ADR-004 |
+| CP00-024 | Resolved — D-08 / ADR-018 | ADR-018; F002 spec |
+| CP00-027 | Resolved for local development — D-07 / ADR-018; production custody OD-012/CP-09 | ADR-018; security-architecture.md |
+| CP00-036 | Resolved — 9 new CP-02 operations | openapi.yaml 0.3.0-proposed |
+| CP00-038 | Approved — D-04 | openapi `cancelCase`; F003 spec |
+| CP00-039 | Resolved — D-09 (trusted source/program markers; contact preferences → CP-08) | access-control-model.md §8; openapi |
+| CP00-041 | Resolved — tailored shared responses and 9 new codes | openapi.yaml; contracts README |
+| CP00-042 | Resolved — D-10 (`SourceCaseView` vs `CaseDetail`) | openapi.yaml |
+| CP00-044 | Resolved — register rev 0.2.0 (approval with the baseline) | data-classification.md |
+| CP00-048 | Resolved — minimal configuration model (JSONB documents, ADR-017) | logical-data-model.md "CP-02 physical model" |
+| CP00-052 / CP00-053 | Resolved — F002 (28) and F003 (16) measurable criteria with atomic FR coverage | F002/F003 acceptance-criteria.md, traceability-matrix.md |
+| ADR-004 | Accepted (D-01) | ADR-004 |
+| CP00-001 | **Unchanged — open.** The exception covers isolated synthetic development only until the end of CP-02 | CP-00 acceptance |
+

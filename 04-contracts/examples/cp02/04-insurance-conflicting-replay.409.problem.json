@@ -1,0 +1,7 @@
+{
+  "type": "https://callbacksurvey.example.invalid/problems/idempotency-conflict",
+  "title": "Request conflicts with an earlier request using the same external reference",
+  "status": 409,
+  "code": "IDEMPOTENCY_CONFLICT",
+  "correlation_id": "corr-example-0004"
+}

@@ -1,4 +1,5 @@
 {
+  "$comment": "SUPERSEDED (CP-02A, 31 Dec 2026) by 04-contracts/program-schemas/. Kept for history only; not used by CP-02.",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {

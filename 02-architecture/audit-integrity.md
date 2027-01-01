@@ -64,6 +64,18 @@ The audit log records security- and compliance-relevant actions: authentication 
 | audit.verified | Integrity verification executed, with result |
 | system.config_rejected | Boot refused due to invalid configuration (written to stderr if the DB is unavailable) |
 
+### CP-02 additions (final draft, CP-02A)
+| Action | When | Details (ids/codes only) |
+|---|---|---|
+| source.registered / source.program_grants_changed / source.status_changed | Source registry change | source_id, source_code, reason_code, grant codes, active |
+| intake.request_accepted | New case created (API or manual) | request_id, case_id, program_code, market_code, initial_status, channel (API/MANUAL) |
+| intake.request_replayed | Identical replay returned the original receipt | request_id, case_id, channel |
+| intake.request_conflict | Same reference, different fingerprint | request_id, channel |
+| case.cancelled / case.cancel_requested | C5 / C11 | case_id, reason_code, row_version |
+| case.context_viewed | Successful unmasked context read; committed **before** the response is sent | case_id, field_pointers (never values) |
+
+Denials use `access.denied` with reasons including `source_inactive` and `program_not_permitted`. Masked list/detail/timeline reads are not audited (D-12). `external_reference_id` values never appear in audit details.
+
 The BFF records sign-in and sign-out outcomes as **telemetry**, not audit, because the backend cannot verify them. Moving sign-in audit to the backend is a decision for OD-001.
 
 ## 8. Retention

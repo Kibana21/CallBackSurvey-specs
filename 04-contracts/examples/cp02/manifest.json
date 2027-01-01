@@ -1,0 +1,117 @@
+[
+  {
+    "file": "01-insurance-submit.request.json",
+    "schema": "openapi#/components/schemas/CallbackRequest",
+    "program_check": "program:POST_SALE_VERIFICATION.v1"
+  },
+  {
+    "file": "02-insurance-submit.201.response.json",
+    "schema": "openapi#/components/schemas/CallbackReceipt",
+    "program_check": null
+  },
+  {
+    "file": "03-insurance-identical-replay.200.response.json",
+    "schema": "openapi#/components/schemas/CallbackReceipt",
+    "program_check": null
+  },
+  {
+    "file": "04-insurance-conflicting-replay.request.json",
+    "schema": "openapi#/components/schemas/CallbackRequest",
+    "program_check": "program:POST_SALE_VERIFICATION.v1"
+  },
+  {
+    "file": "04-insurance-conflicting-replay.409.problem.json",
+    "schema": "openapi#/components/schemas/Problem",
+    "program_check": null
+  },
+  {
+    "file": "05-after-evolution-new-v1-shaped.request.json",
+    "schema": "openapi#/components/schemas/CallbackRequest",
+    "program_check": "program-invalid:POST_SALE_VERIFICATION.v2"
+  },
+  {
+    "file": "05-after-evolution-new-v1-shaped.422.problem.json",
+    "schema": "openapi#/components/schemas/Problem",
+    "program_check": null
+  },
+  {
+    "file": "05-after-evolution-v2.request.json",
+    "schema": "openapi#/components/schemas/CallbackRequest",
+    "program_check": "program:POST_SALE_VERIFICATION.v2"
+  },
+  {
+    "file": "05-after-evolution-v2.201.response.json",
+    "schema": "openapi#/components/schemas/CallbackReceipt",
+    "program_check": null
+  },
+  {
+    "file": "06-generic-service-follow-up.request.json",
+    "schema": "openapi#/components/schemas/CallbackRequest",
+    "program_check": "program:SERVICE_FOLLOW_UP.v1"
+  },
+  {
+    "file": "06-generic-service-follow-up.201-pending-assignment.response.json",
+    "schema": "openapi#/components/schemas/CallbackReceipt",
+    "program_check": null
+  },
+  {
+    "file": "07-source-get-case.200.response.json",
+    "schema": "openapi#/components/schemas/SourceCaseView",
+    "program_check": null
+  },
+  {
+    "file": "08-staff-get-case-masked.200.response.json",
+    "schema": "openapi#/components/schemas/CaseDetail",
+    "program_check": null
+  },
+  {
+    "file": "09-staff-get-case-pending-assignment-generic.200.response.json",
+    "schema": "openapi#/components/schemas/CaseDetail",
+    "program_check": null
+  },
+  {
+    "file": "10-staff-get-context.200.response.json",
+    "schema": "openapi#/components/schemas/CaseContext",
+    "program_check": "program-vars:POST_SALE_VERIFICATION.v1"
+  },
+  {
+    "file": "11-cancel.request.json",
+    "schema": "openapi#/components/schemas/CancelCommand",
+    "program_check": null
+  },
+  {
+    "file": "11-cancel.200.response.json",
+    "schema": "openapi#/components/schemas/CaseDetail",
+    "program_check": null
+  },
+  {
+    "file": "12-cancel-during-live-attempt.202.response.json",
+    "schema": "openapi#/components/schemas/CaseDetail",
+    "program_check": null
+  },
+  {
+    "file": "12-cancel-repeat.409.problem.json",
+    "schema": "openapi#/components/schemas/Problem",
+    "program_check": null
+  },
+  {
+    "file": "13-manual-intake.request.json",
+    "schema": "openapi#/components/schemas/ManualCallbackRequest",
+    "program_check": "program:SERVICE_FOLLOW_UP.v1"
+  },
+  {
+    "file": "14-event-request-accepted.json",
+    "schema": "event",
+    "program_check": null
+  },
+  {
+    "file": "15-event-case-assigned.json",
+    "schema": "event",
+    "program_check": null
+  },
+  {
+    "file": "16-event-status-changed-cancelled.json",
+    "schema": "event",
+    "program_check": null
+  }
+]

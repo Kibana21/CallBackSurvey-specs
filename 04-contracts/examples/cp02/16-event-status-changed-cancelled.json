@@ -1,0 +1,20 @@
+{
+  "event_id": "8e1e0000-0000-4000-8000-000000000003",
+  "event_type": "CASE_STATUS_CHANGED",
+  "schema_version": 1,
+  "occurred_at": "2026-12-31T10:00:00Z",
+  "correlation_id": "corr-example-0011",
+  "aggregate_type": "callback_case",
+  "aggregate_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "aggregate_version": 1,
+  "case_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "attempt_id": null,
+  "session_id": null,
+  "sequence": 3,
+  "payload": {
+    "from_status": "READY",
+    "to_status": "CANCELLED",
+    "transition": "C5",
+    "reason_code": "DATA_CORRECTION_RESUBMITTED"
+  }
+}

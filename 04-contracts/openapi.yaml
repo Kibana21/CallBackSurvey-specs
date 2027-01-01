@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: "CallBackSurvey \u2014 initial API contract"
-  version: 0.2.0-proposed
-  description: Revision 0.2.0-proposed adds CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
+  version: 0.3.0-proposed
+  description: Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) finalises the CP-02 intake, case-management and source-registry operations (generic envelope with program-specific JSON variables, ADR-017; tailored responses; source vs staff projections). Revision 0.2.0-proposed added CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
     planned implementation. CP-02 intake validates program schema and does not dial.
     Result endpoint is designed now but becomes available CP-06. Example auth URLs
     are non-production placeholders. Internal authoring, review, media and runtime
@@ -13,81 +13,175 @@ paths:
   /api/v1/callback-requests:
     post:
       operationId: submitCallback
-      summary: Submit callback request (201 new; 200 identical repeat; 409 conflicting
-        reference)
+      summary: Submit a callback request (201 new; 200 identical replay; 409 conflicting replay). Accepted means recorded, not called.
+      description: |
+        Generic envelope (ADR-017): operational control fields plus `variables`, a program-specific JSON document validated against the program's ACTIVE input schema. The source is derived from the machine credential and can never be supplied in the body.
+        Processing order (F002 spec §"Intake processing and replay"):
+        1. authenticate the source and authorise it (active, `callbacks.write`, current grant for the requested program + market, synthetic/test-only match);
+        2. validate the envelope (size, types, patterns; program-independent);
+        3. look up (source, external_reference_id): if found, compare the HMAC fingerprint using the original request's hash key id → 200 identical replay, or 409 `IDEMPOTENCY_CONFLICT`; replays are never re-validated against a newer program version and create no case, snapshot, assignment, case event or outbox row;
+        4. otherwise validate `variables` against the ACTIVE program version, resolve the assignment and persist everything in one transaction (concurrent duplicates resolve on the unique constraint to step 3).
+        `external_reference_id` must be an opaque integration identifier without personal data.
       x-checkpoint: CP-02
       x-permissions: []
       security:
       - SourceOAuth:
         - callbacks.write
-      responses:
-        '201':
-          description: New case
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CallbackReceipt'
-        '200':
-          description: Original case
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CallbackReceipt'
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CallbackRequest'
+      responses:
+        '201':
+          description: New case created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '200':
+          description: Identical replay; the original receipt (no new rows apart from one audit record)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/manual-callback-requests:
+    post:
+      operationId: submitManualCallback
+      summary: Staff manual synthetic intake through a MANUAL-type registered source (same validation, replay and transaction as submitCallback)
+      description: The selected source must be a MANUAL source inside the caller's source scope, granted the requested program + market, and the program version must allow manual intake. The program and market must be inside the caller's `case.create` scope. A source outside scope returns 404.
+      x-checkpoint: CP-02
+      x-permissions:
+      - case.create
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualCallbackRequest'
+      responses:
+        '201':
+          description: New case created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '200':
+          description: Identical replay; the original receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallbackReceipt'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/manual-intake/programs:
+    get:
+      operationId: listManualIntakePrograms
+      summary: Programs (ACTIVE versions) the caller may use for manual intake, with their input schemas and eligible MANUAL sources
+      description: Filtered server-side by the caller's `case.create` scope (market, program, source), by MANUAL source grants and by `manual_intake_allowed`. The input schema is returned so that the BFF can generate the form; the backend remains the validator.
+      x-checkpoint: CP-02
+      x-permissions:
+      - case.create
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeProgramList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/callback-cases:
     get:
       operationId: listCases
-      summary: List authorised cases
+      summary: List cases in the caller's scope (masked staff projection; staff only)
+      description: Scope is applied in the query (market, program, source). Order is created_at desc, case_id desc; the cursor is bound to the filters.
       x-checkpoint: CP-02
+      x-permissions:
+      - case.read
       security:
       - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CaseStatus'
+      - name: program_code
+        in: query
+        schema:
+          $ref: '#/components/schemas/ProgramCode'
+      - name: market_code
+        in: query
+        schema:
+          $ref: '#/components/schemas/MarketCode'
+      - name: source_code
+        in: query
+        schema:
+          $ref: '#/components/schemas/SourceCode'
+      - name: external_reference_id
+        in: query
+        schema:
+          $ref: '#/components/schemas/ExternalReferenceId'
       responses:
         '200':
           description: Success
@@ -96,165 +190,141 @@ paths:
               schema:
                 $ref: '#/components/schemas/CasePage'
         '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
         '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      x-permissions:
-      - case.read
-      parameters:
-      - &id003
-        name: cursor
-        in: query
-        schema:
-          type: string
-      - &id004
-        name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          maximum: 100
-          default: 25
-      - name: status
-        in: query
-        schema: &id006
-          type: string
-          enum:
-          - PENDING_ASSIGNMENT
-          - READY
-          - SCHEDULED
-          - IN_PROGRESS
-          - PENDING_EVALUATION
-          - PENDING_REVIEW
-          - IN_REVIEW
-          - CLOSED
-          - CANCELLED
-      - name: program_code
-        in: query
-        schema: &id001
-          type: string
-          minLength: 1
-          maxLength: 128
-      - name: external_reference_id
-        in: query
-        schema: *id001
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/callback-cases/{case_id}:
     parameters:
-    - &id002
-      name: case_id
-      in: path
-      required: true
-      schema: &id005
-        type: string
-        format: uuid
+    - $ref: '#/components/parameters/CaseId'
     get:
       operationId: getCase
-      summary: Retrieve own case or authorised staff case
+      summary: Retrieve a case — staff receive the masked CaseDetail; a source receives SourceCaseView for its own cases only
+      description: Staff need `case.read` with the case inside scope. A source needs `callbacks.read` and receives 404 for any case it did not submit. Out-of-scope and non-existent cases are indistinguishable (404).
       x-checkpoint: CP-02
+      x-permissions:
+      - case.read
+      x-source-scopes:
+      - callbacks.read
       security:
       - StaffOIDC: []
       - SourceOAuth:
         - callbacks.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Success (CaseDetail for staff; SourceCaseView for sources)
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/CaseDetail'
+                - $ref: '#/components/schemas/SourceCaseView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/callback-cases/{case_id}/timeline:
+    parameters:
+    - $ref: '#/components/parameters/CaseId'
+    get:
+      operationId: getCaseTimeline
+      summary: Case business timeline from case_events (staff only; no PII; ordered by sequence)
+      x-checkpoint: CP-02
+      x-permissions:
+      - case.read
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CaseDetail'
+                $ref: '#/components/schemas/CaseTimelinePage'
         '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/NotFound'
         '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
         '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/callback-cases/{case_id}/context:
+    parameters:
+    - $ref: '#/components/parameters/CaseId'
+    get:
+      operationId: getCaseContext
+      summary: Unmasked context snapshot (audited before disclosure; Cache-Control no-store)
+      description: Requires `case.read_context` for the case's scope. The snapshot is decrypted only after authorisation succeeds, and a `case.context_viewed` audit record is committed before any value is returned; if the audit write fails the response is 503 with no context.
+      x-checkpoint: CP-02
       x-permissions:
-      - case.read
+      - case.read_context
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseContext'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/callback-cases/{case_id}/attempts:
     parameters:
-    - *id002
+    - $ref: '#/components/parameters/CaseId'
     get:
       operationId: listAttempts
       summary: List attempts (including unsuccessful attempts)
       x-checkpoint: CP-05
+      x-permissions:
+      - case.read
       security:
       - StaffOIDC: []
       - SourceOAuth:
         - callbacks.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
       responses:
         '200':
           description: Success
@@ -263,63 +333,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/AttemptPage'
         '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/NotFound'
         '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
         '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      x-permissions:
-      - case.read
-      parameters:
-      - *id003
-      - *id004
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/callback-cases/{case_id}/result:
     parameters:
-    - *id002
+    - $ref: '#/components/parameters/CaseId'
     get:
       operationId: getResult
-      summary: Get approved result; 409 RESULT_NOT_READY until evaluation
+      summary: Get approved result; 409 RESULT_NOT_READY until evaluation. Not routed before CP-06 (404).
       x-checkpoint: CP-06
+      x-permissions:
+      - case.read
       security:
       - StaffOIDC: []
       - SourceOAuth:
         - callbacks.read
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
       responses:
         '200':
           description: Success
@@ -328,187 +367,308 @@ paths:
               schema:
                 $ref: '#/components/schemas/Result'
         '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Conflict'
         '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-      x-permissions:
-      - case.read
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/callback-cases/{case_id}/cancel:
     parameters:
-    - *id002
+    - $ref: '#/components/parameters/CaseId'
     post:
       operationId: cancelCase
-      summary: Request audited cancellation at valid lifecycle state
+      summary: Cancel (C5, 200) or request cancellation during a live attempt (C11, 202). Structured reason code; optimistic row version.
+      description: |
+        Checks, in order: permission and scope (404 outside scope); case already CANCELLED → 409 `ALREADY_CANCELLED`; cancellation already requested → 409 `CANCEL_ALREADY_REQUESTED`; any other state outside C5/C11 → 409 `INVALID_STATE_TRANSITION`; `expected_row_version` ≠ current → 409 `VERSION_CONFLICT`. Terminal and flag checks precede the version check, so a client retrying after a lost response learns the actual outcome. Rejected commands write no case event, outbox row or audit row. Approved by the owner (CP00-038, 31 Dec 2026).
       x-checkpoint: CP-02
-      security:
-      - StaffOIDC: []
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CaseDetail'
-        '202':
-          description: Live attempt in progress; cancellation requested and recorded (cancel_requested_at set); completes after the attempt ends and reconciles (state-machines.md C11/C14). Owner approval pending (CP00-038).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CaseDetail'
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
       x-permissions:
       - case.cancel
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CaseCommand'
-  /api/v1/callback-cases/{case_id}/reschedule:
-    parameters:
-    - *id002
-    post:
-      operationId: rescheduleCase
-      summary: Set due time under approved windows and policy
-      x-checkpoint: CP-08
-      security:
-      - StaffOIDC: []
+              $ref: '#/components/schemas/CancelCommand'
       responses:
         '200':
-          description: Success
+          description: Cancelled (no live attempt; C5)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CaseDetail'
+        '202':
+          description: Live attempt in progress; cancellation requested and recorded (cancel_requested_at set; status unchanged). Completes after the attempt ends (C14, CP-05).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
         '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Not found or not accessible
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict / state not ready
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '422':
-          description: Validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
         '429':
-          description: Rate limited
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          description: Temporarily unavailable
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/callback-cases/{case_id}/reschedule:
+    parameters:
+    - $ref: '#/components/parameters/CaseId'
+    post:
+      operationId: rescheduleCase
+      summary: Set due time under approved windows and policy
+      x-checkpoint: CP-08
       x-permissions:
       - case.schedule
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/RescheduleCommand'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDetail'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/sources:
+    get:
+      operationId: listSources
+      summary: List registered source systems in the caller's scope
+      x-checkpoint: CP-02
+      x-permissions:
+      - source.read
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - name: active
+        in: query
+        schema:
+          type: boolean
+      - name: source_type
+        in: query
+        schema:
+          $ref: '#/components/schemas/SourceType'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourcePage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: registerSource
+      summary: Register a source system (audited). No secrets or external connection details are stored. CP-02 accepts synthetic sources only.
+      x-checkpoint: CP-02
+      x-permissions:
+      - source.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceCreate'
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/sources/{source_id}:
+    parameters:
+    - $ref: '#/components/parameters/SourceId'
+    get:
+      operationId: getSource
+      summary: Retrieve one source system
+      x-checkpoint: CP-02
+      x-permissions:
+      - source.read
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/sources/{source_id}/program-grants:
+    parameters:
+    - $ref: '#/components/parameters/SourceId'
+    post:
+      operationId: replaceSourceProgramGrants
+      summary: Replace the source's (program, market) grants (audited; effective on the next request)
+      x-checkpoint: CP-02
+      x-permissions:
+      - source.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceProgramGrantsCommand'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/sources/{source_id}/status:
+    parameters:
+    - $ref: '#/components/parameters/SourceId'
+    post:
+      operationId: setSourceStatus
+      summary: Enable or disable a source (audited; a disable takes effect on the very next request, including replays)
+      x-checkpoint: CP-02
+      x-permissions:
+      - source.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceStatusCommand'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health/live:
     get:
       operationId: getLiveness
@@ -923,6 +1083,20 @@ components:
       description: Staff OIDC access token presented as bearer by the Next.js BFF (ADR-012). In local/test only, tokens may come from the synthetic issuer with the same claim contract.
       openIdConnectUrl: https://identity.example.invalid/.well-known/openid-configuration
   parameters:
+    CaseId:
+      name: case_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SourceId:
+      name: source_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     CorrelationIdHeader:
       name: X-Correlation-ID
       in: header
@@ -968,7 +1142,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: Permission denied, credential type not permitted, or self-assignment forbidden (codes PERMISSION_DENIED, CREDENTIAL_TYPE_NOT_PERMITTED, SELF_ASSIGNMENT_FORBIDDEN)
+      description: Permission denied, credential type not permitted, self-assignment forbidden, source disabled, or program/market not granted to the source (codes PERMISSION_DENIED, CREDENTIAL_TYPE_NOT_PERMITTED, SELF_ASSIGNMENT_FORBIDDEN, SOURCE_INACTIVE, PROGRAM_NOT_PERMITTED)
       content:
         application/problem+json:
           schema:
@@ -980,7 +1154,13 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Conflict:
-      description: Conflict (codes SOD_CONFLICT, DUPLICATE_ASSIGNMENT, VERSION_CONFLICT, ALREADY_REVOKED)
+      description: Conflict (codes SOD_CONFLICT, DUPLICATE_ASSIGNMENT, VERSION_CONFLICT, ALREADY_REVOKED, IDEMPOTENCY_CONFLICT, INVALID_STATE_TRANSITION, ALREADY_CANCELLED, CANCEL_ALREADY_REQUESTED, DUPLICATE_SOURCE, IDENTITY_BINDING_CONFLICT, RESULT_NOT_READY)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PayloadTooLarge:
+      description: Request body exceeds the limit (64 KiB for callback requests) (code PAYLOAD_TOO_LARGE)
       content:
         application/problem+json:
           schema:
@@ -1019,24 +1199,154 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    Uuid:
+      type: string
+      format: uuid
+    Timestamp:
+      type: string
+      format: date-time
+    Sha256Hex:
+      type: string
+      pattern: ^[a-f0-9]{64}$
+    ExternalReferenceId:
+      type: string
+      description: Opaque, bounded integration identifier chosen by the source, unique per source. It must not contain personal data (no names, emails, phone, policy or identity numbers). The pattern excludes spaces and "@". Not written to application logs.
+      pattern: ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$
+    ProgramCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9_]{0,63}$
+    SurveyCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9_]{0,63}$
+    SourceCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9_]{0,63}$
+    MarketCode:
+      type: string
+      pattern: ^[A-Z]{2}$
+    PhoneNumber:
+      type: string
+      description: E.164. PII; stored only inside the encrypted context snapshot. Synthetic numbers only in CP-02.
+      pattern: ^\+[1-9][0-9]{7,14}$
+    CaseStatus:
+      type: string
+      enum:
+      - PENDING_ASSIGNMENT
+      - READY
+      - SCHEDULED
+      - IN_PROGRESS
+      - PENDING_EVALUATION
+      - PENDING_REVIEW
+      - IN_REVIEW
+      - CLOSED
+      - CANCELLED
+    Outcome:
+      type: string
+      description: Automated/effective business outcome. INCOMPLETE is a survey run status, never an outcome (state-machines.md sections 3-5).
+      enum:
+      - PASS
+      - REVIEW
+      - ESCALATE
+      - UNVERIFIABLE
+    Classification:
+      type: string
+      description: data-classification.md section 1
+      enum:
+      - INTERNAL
+      - CONFIDENTIAL
+      - PII
+      - SENSITIVE_PII
+    ActorType:
+      type: string
+      enum:
+      - STAFF
+      - SOURCE
+      - SYSTEM
+    AssignmentReason:
+      type: string
+      description: Controlled code explaining PENDING_ASSIGNMENT.
+      enum:
+      - NO_DEFAULT_SURVEY
+      - NO_ACTIVE_SURVEY_VERSION
+    AttentionReason:
+      type: string
+      description: Controlled code for PENDING_REVIEW cases (set from CP-05/06; always null in CP-02).
+      enum:
+      - RETRIES_EXHAUSTED
+      - CONTACT_POLICY_STOP
+      - IRRECOVERABLE_ATTEMPT
+      - EVALUATION_FAILED
+    CancelReasonCode:
+      type: string
+      description: Structured cancellation reason. Free-text notes are not accepted in CP-02 (data-classification.md section 4).
+      enum:
+      - SOURCE_WITHDRAWN
+      - DUPLICATE_REQUEST
+      - DATA_CORRECTION_RESUBMITTED
+      - CUSTOMER_REQUEST
+      - OPERATIONAL_ERROR
+      - SYNTHETIC_TEST_CLEANUP
+      - OTHER
+    SourceType:
+      type: string
+      enum:
+      - API
+      - MANUAL
+    SourceReasonCode:
+      type: string
+      enum:
+      - ONBOARDING
+      - CONFIGURATION_CHANGE
+      - OFFBOARDING
+      - SECURITY_INCIDENT
+      - SYNTHETIC_TEST_SETUP
+    ProgramVariables:
+      type: object
+      description: Program-specific business context (ADR-017). A JSON document whose structure is defined entirely by the ACTIVE program version's input schema (04-contracts/program-schemas/); validated against it with no coercion, no defaults and no remote references. Unknown or unclassified fields are rejected.
+      minProperties: 1
+      maxProperties: 100
     CallbackRequest:
       type: object
+      description: Generic callback request envelope. Control fields are operational and program-independent; `variables` carries the program-specific context. The source is derived from the credential and cannot be supplied. Maximum body size 64 KiB.
       properties:
-        external_reference_id: *id001
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
         program_code:
-          type: string
-          pattern: ^[A-Z][A-Z0-9_]{0,63}$
-        market_code: &id007
-          type: string
-          pattern: ^[A-Z]{2}$
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        survey_code:
+          $ref: '#/components/schemas/SurveyCode'
         phone_number:
-          type: string
-          pattern: ^\+[1-9][0-9]{7,14}$
-        survey_code: *id001
+          $ref: '#/components/schemas/PhoneNumber'
         variables:
-          type: object
-          maxProperties: 100
+          $ref: '#/components/schemas/ProgramVariables'
       required:
+      - external_reference_id
+      - program_code
+      - market_code
+      - variables
+      additionalProperties: false
+    ManualCallbackRequest:
+      type: object
+      description: CallbackRequest plus the MANUAL source on whose behalf staff submit (must be inside the caller's source scope).
+      properties:
+        source_code:
+          $ref: '#/components/schemas/SourceCode'
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        survey_code:
+          $ref: '#/components/schemas/SurveyCode'
+        phone_number:
+          $ref: '#/components/schemas/PhoneNumber'
+        variables:
+          $ref: '#/components/schemas/ProgramVariables'
+      required:
+      - source_code
       - external_reference_id
       - program_code
       - market_code
@@ -1045,67 +1355,343 @@ components:
     CallbackReceipt:
       type: object
       properties:
-        case_id: *id005
-        external_reference_id: *id001
-        status: *id006
-        created_at: &id008
-          type: string
-          format: date-time
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
       required:
       - case_id
       - external_reference_id
       - status
       - created_at
       additionalProperties: false
-    CaseDetail:
+    IntakeProgram:
       type: object
       properties:
-        case_id: *id005
-        external_reference_id: *id001
-        program_code: *id001
-        market_code: *id007
-        status: *id006
-        created_at: *id008
-        updated_at: *id008
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        program_version_id:
+          $ref: '#/components/schemas/Uuid'
+        version_no:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          maxLength: 120
+        input_schema_hash:
+          $ref: '#/components/schemas/Sha256Hex'
+        input_schema:
+          type: object
+          description: The program input schema (validates against 04-contracts/program-schemas/program-input.meta.schema.json).
+        eligible_source_codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceCode'
+          minItems: 1
+      required:
+      - program_code
+      - market_code
+      - program_version_id
+      - version_no
+      - title
+      - input_schema_hash
+      - input_schema
+      - eligible_source_codes
+      additionalProperties: false
+    IntakeProgramList:
+      type: object
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/IntakeProgram'
+      required:
+      - items
+      additionalProperties: false
+    CaseAssignment:
+      type: object
+      description: Pinned, immutable assignment (FR-CASE-004).
+      properties:
+        assignment_id:
+          $ref: '#/components/schemas/Uuid'
+        program_version_id:
+          $ref: '#/components/schemas/Uuid'
+        survey_version_id:
+          $ref: '#/components/schemas/Uuid'
+        survey_code:
+          $ref: '#/components/schemas/SurveyCode'
+        assignment_rule_version_id:
+          $ref: '#/components/schemas/Uuid'
+        configuration_hash:
+          $ref: '#/components/schemas/Sha256Hex'
+        basis:
+          type: string
+          enum:
+          - DEFAULT_SURVEY
+          - REQUESTED_SURVEY
+        effective_at:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - assignment_id
+      - program_version_id
+      - survey_version_id
+      - survey_code
+      - assignment_rule_version_id
+      - configuration_hash
+      - basis
+      - effective_at
+      additionalProperties: false
+    Cancellation:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - REQUESTED
+          - COMPLETED
+        reason_code:
+          $ref: '#/components/schemas/CancelReasonCode'
+        requested_at:
+          $ref: '#/components/schemas/Timestamp'
+        requested_by:
+          type: string
+          description: Opaque actor reference (never a name or email)
+          maxLength: 256
+        completed_at:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Timestamp'
+      required:
+      - state
+      - reason_code
+      - requested_at
+      - requested_by
+      - completed_at
+      additionalProperties: false
+    ContextField:
+      description: One leaf of the program context, labelled from the case's own (pinned) input schema. Masked fields carry no value and no length, prefix or suffix hint.
+      oneOf:
+      - type: object
+        properties:
+          pointer:
+            type: string
+            description: JSON Pointer relative to `variables` (or `/phone_number` for the envelope contact field)
+            maxLength: 512
+          label:
+            type: string
+            maxLength: 120
+          classification:
+            $ref: '#/components/schemas/Classification'
+          masked:
+            const: true
+        required:
+        - pointer
+        - label
+        - classification
+        - masked
+        additionalProperties: false
+      - type: object
+        properties:
+          pointer:
+            type: string
+            maxLength: 512
+          label:
+            type: string
+            maxLength: 120
+          classification:
+            $ref: '#/components/schemas/Classification'
+          masked:
+            const: false
+          value:
+            type:
+            - string
+            - integer
+            - boolean
+            - array
+        required:
+        - pointer
+        - label
+        - classification
+        - masked
+        - value
+        additionalProperties: false
+    ContextSummary:
+      type: object
+      description: Masked projection for `case.read` holders, derived from case_context_snapshots.masked_projection and the case's pinned input schema. Only INTERNAL leaves carry values. Rendered generically by the UI (no program-specific code).
+      properties:
+        program_version_id:
+          $ref: '#/components/schemas/Uuid'
+        input_schema_hash:
+          $ref: '#/components/schemas/Sha256Hex'
+        fields:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/ContextField'
+      required:
+      - program_version_id
+      - input_schema_hash
+      - fields
+      additionalProperties: false
+    CaseSummary:
+      type: object
+      description: Worklist item (masked; no context values).
+      properties:
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
+        source_code:
+          $ref: '#/components/schemas/SourceCode'
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        is_synthetic:
+          type: boolean
+        assignment_state:
+          type: string
+          enum:
+          - ASSIGNED
+          - UNRESOLVED
+        cancel_requested_at:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Timestamp'
+        sla_due_at:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Timestamp'
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - case_id
+      - external_reference_id
+      - source_code
+      - program_code
+      - market_code
+      - status
+      - is_synthetic
+      - assignment_state
+      - cancel_requested_at
+      - sla_due_at
+      - created_at
+      - updated_at
+      additionalProperties: false
+    CaseDetail:
+      type: object
+      description: Staff projection (masked). Unmasked context only via getCaseContext.
+      properties:
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
+        source_code:
+          $ref: '#/components/schemas/SourceCode'
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        program_version_id:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        is_synthetic:
+          type: boolean
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
         row_version:
           type: integer
           minimum: 0
         assignment:
           oneOf:
           - type: 'null'
-          - type: object
-            properties:
-              survey_version_id: *id005
-              program_version_id: *id005
-              configuration_hash:
-                type: string
-                pattern: ^[a-f0-9]{64}$
-              reason:
-                type: string
-                maxLength: 500
-            required:
-            - survey_version_id
-            - program_version_id
-            - configuration_hash
-            - reason
-            additionalProperties: false
+          - $ref: '#/components/schemas/CaseAssignment'
+        assignment_reason:
+          description: Set when status is PENDING_ASSIGNMENT; otherwise null.
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/AssignmentReason'
+        has_live_attempt:
+          type: boolean
         cancel_requested_at:
           description: Set when cancellation was requested during a live attempt (state-machines.md C11).
           oneOf:
           - type: 'null'
-          - type: string
-            format: date-time
-        effective_outcome:
-          description: Case effective outcome projection across attempts (state-machines.md section 5); null = not determined. INCOMPLETE is a survey run status, not an outcome.
+          - $ref: '#/components/schemas/Timestamp'
+        cancellation:
           oneOf:
           - type: 'null'
-          - &id009
-            type: string
-            enum:
-            - PASS
-            - REVIEW
-            - ESCALATE
-            - UNVERIFIABLE
+          - $ref: '#/components/schemas/Cancellation'
+        sla_due_at:
+          description: Null until an SLA policy is approved (OD-007, CP-08).
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Timestamp'
+        attention_reason:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/AttentionReason'
+        effective_outcome:
+          description: Case effective outcome projection (state-machines.md section 5); null = not determined (always null before CP-06).
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/Outcome'
+        context_summary:
+          $ref: '#/components/schemas/ContextSummary'
+      required:
+      - case_id
+      - external_reference_id
+      - source_code
+      - program_code
+      - market_code
+      - program_version_id
+      - status
+      - is_synthetic
+      - created_at
+      - updated_at
+      - row_version
+      - assignment
+      - assignment_reason
+      - has_live_attempt
+      - cancel_requested_at
+      - cancellation
+      - sla_due_at
+      - attention_reason
+      - effective_outcome
+      - context_summary
+      additionalProperties: false
+    SourceCaseView:
+      type: object
+      description: Source-facing projection (OD-010 CP-02 minimum). No context, assignment, configuration, actor, cancellation detail, row version or outcome; results come from the CP-06 result API.
+      properties:
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        external_reference_id:
+          $ref: '#/components/schemas/ExternalReferenceId'
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
       required:
       - case_id
       - external_reference_id
@@ -1114,16 +1700,130 @@ components:
       - status
       - created_at
       - updated_at
-      - row_version
-      - assignment
-      - cancel_requested_at
-      - effective_outcome
+      additionalProperties: false
+    CaseContext:
+      type: object
+      description: Unmasked context (case.read_context; audited; no-store). `variables` is the original validated document exactly as accepted; `fields` labels each leaf from the pinned schema.
+      properties:
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        program_version_id:
+          $ref: '#/components/schemas/Uuid'
+        input_schema_hash:
+          $ref: '#/components/schemas/Sha256Hex'
+        received_at:
+          $ref: '#/components/schemas/Timestamp'
+        phone_number:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/PhoneNumber'
+        variables:
+          type: object
+        fields:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            properties:
+              pointer:
+                type: string
+                maxLength: 512
+              label:
+                type: string
+                maxLength: 120
+              classification:
+                $ref: '#/components/schemas/Classification'
+              value:
+                type:
+                - string
+                - integer
+                - boolean
+            required:
+            - pointer
+            - label
+            - classification
+            - value
+            additionalProperties: false
+      required:
+      - case_id
+      - program_version_id
+      - input_schema_hash
+      - received_at
+      - phone_number
+      - variables
+      - fields
+      additionalProperties: false
+    CaseTimelineEvent:
+      type: object
+      properties:
+        event_id:
+          $ref: '#/components/schemas/Uuid'
+        sequence:
+          type: integer
+          minimum: 1
+        event_type:
+          type: string
+          enum:
+          - CALLBACK_REQUEST_ACCEPTED
+          - CASE_ASSIGNED
+          - CASE_ASSIGNMENT_REQUIRED
+          - CASE_STATUS_CHANGED
+          - CASE_CANCEL_REQUESTED
+        occurred_at:
+          $ref: '#/components/schemas/Timestamp'
+        actor_type:
+          $ref: '#/components/schemas/ActorType'
+        actor_ref:
+          type: string
+          description: Opaque actor reference
+          maxLength: 256
+        from_status:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/CaseStatus'
+        to_status:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/CaseStatus'
+        code:
+          description: Controlled code relevant to the event (assignment basis/reason or cancel reason code); never free text.
+          oneOf:
+          - type: 'null'
+          - type: string
+            pattern: ^[A-Z][A-Z0-9_]{0,63}$
+      required:
+      - event_id
+      - sequence
+      - event_type
+      - occurred_at
+      - actor_type
+      - actor_ref
+      - from_status
+      - to_status
+      - code
+      additionalProperties: false
+    CaseTimelinePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseTimelineEvent'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
       additionalProperties: false
     AttemptSummary:
       type: object
       properties:
-        attempt_id: *id005
-        case_id: *id005
+        attempt_id:
+          $ref: '#/components/schemas/Uuid'
+        case_id:
+          $ref: '#/components/schemas/Uuid'
         attempt_number:
           type: integer
           minimum: 1
@@ -1168,11 +1868,11 @@ components:
         started_at:
           oneOf:
           - type: 'null'
-          - *id008
+          - $ref: '#/components/schemas/Timestamp'
         ended_at:
           oneOf:
           - type: 'null'
-          - *id008
+          - $ref: '#/components/schemas/Timestamp'
         evidence_state:
           type: string
           enum:
@@ -1195,15 +1895,19 @@ components:
     Result:
       type: object
       properties:
-        case_id: *id005
-        attempt_id: *id005
-        evaluation_id: *id005
-        status: *id006
+        case_id:
+          $ref: '#/components/schemas/Uuid'
+        attempt_id:
+          $ref: '#/components/schemas/Uuid'
+        evaluation_id:
+          $ref: '#/components/schemas/Uuid'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
         outcome:
           description: Case effective outcome (state-machines.md section 5); null when not determined.
           oneOf:
           - type: 'null'
-          - *id009
+          - $ref: '#/components/schemas/Outcome'
         survey_run_status:
           description: Status of the survey run evaluated by evaluation_id.
           type: string
@@ -1222,7 +1926,8 @@ components:
           - UNDER_REVIEW
           - CLOSED
           - NOT_REQUIRED
-        evaluated_at: *id008
+        evaluated_at:
+          $ref: '#/components/schemas/Timestamp'
         output:
           type: object
           description: Program-approved result projection, separately schema validated;
@@ -1279,24 +1984,23 @@ components:
       - code
       - correlation_id
       additionalProperties: false
-    CaseCommand:
+    CancelCommand:
       type: object
       properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 500
+        reason_code:
+          $ref: '#/components/schemas/CancelReasonCode'
         expected_row_version:
           type: integer
           minimum: 0
       required:
-      - reason
+      - reason_code
       - expected_row_version
       additionalProperties: false
     RescheduleCommand:
       type: object
       properties:
-        scheduled_at: *id008
+        scheduled_at:
+          $ref: '#/components/schemas/Timestamp'
         timezone:
           type: string
           minLength: 1
@@ -1320,7 +2024,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/CaseDetail'
+            $ref: '#/components/schemas/CaseSummary'
         next_cursor:
           type:
           - string
@@ -1343,6 +2047,154 @@ components:
       required:
       - items
       - next_cursor
+      additionalProperties: false
+    ProgramGrant:
+      type: object
+      properties:
+        program_code:
+          $ref: '#/components/schemas/ProgramCode'
+        market_code:
+          $ref: '#/components/schemas/MarketCode'
+      required:
+      - program_code
+      - market_code
+      additionalProperties: false
+    IdentityBinding:
+      type: object
+      description: The machine credential that maps to this source (token issuer + client id). Not a secret; no secret is stored.
+      properties:
+        issuer:
+          type: string
+          minLength: 1
+          maxLength: 512
+        client_id:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - issuer
+      - client_id
+      additionalProperties: false
+    Source:
+      type: object
+      properties:
+        source_id:
+          $ref: '#/components/schemas/Uuid'
+        source_code:
+          $ref: '#/components/schemas/SourceCode'
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+        is_synthetic:
+          type: boolean
+        active:
+          type: boolean
+        identity_binding:
+          description: Required for API sources; null for MANUAL sources.
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/IdentityBinding'
+        program_grants:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/ProgramGrant'
+        row_version:
+          type: integer
+          minimum: 0
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
+      required:
+      - source_id
+      - source_code
+      - source_type
+      - is_synthetic
+      - active
+      - identity_binding
+      - program_grants
+      - row_version
+      - created_at
+      - updated_at
+      additionalProperties: false
+    SourceCreate:
+      type: object
+      description: CP-02 accepts is_synthetic = true only (422 `real_traffic_not_authorised` otherwise). API ⇒ identity_binding required and must not equal a configured staff client (409 IDENTITY_BINDING_CONFLICT); MANUAL ⇒ identity_binding null.
+      properties:
+        source_code:
+          $ref: '#/components/schemas/SourceCode'
+        source_type:
+          $ref: '#/components/schemas/SourceType'
+        is_synthetic:
+          type: boolean
+        identity_binding:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/IdentityBinding'
+        program_grants:
+          type: array
+          maxItems: 200
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ProgramGrant'
+        reason_code:
+          $ref: '#/components/schemas/SourceReasonCode'
+      required:
+      - source_code
+      - source_type
+      - is_synthetic
+      - identity_binding
+      - program_grants
+      - reason_code
+      additionalProperties: false
+    SourcePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+        next_cursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    SourceProgramGrantsCommand:
+      type: object
+      properties:
+        program_grants:
+          type: array
+          maxItems: 200
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/ProgramGrant'
+        reason_code:
+          $ref: '#/components/schemas/SourceReasonCode'
+        expected_row_version:
+          type: integer
+          minimum: 0
+      required:
+      - program_grants
+      - reason_code
+      - expected_row_version
+      additionalProperties: false
+    SourceStatusCommand:
+      type: object
+      properties:
+        active:
+          type: boolean
+        reason_code:
+          $ref: '#/components/schemas/SourceReasonCode'
+        expected_row_version:
+          type: integer
+          minimum: 0
+      required:
+      - active
+      - reason_code
+      - expected_row_version
       additionalProperties: false
     CorrelationId:
       type: string

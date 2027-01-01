@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service follow-up — synthetic input v1",
+  "description": "SYNTHETIC non-insurance program (ADR-017): a customer-service follow-up callback with a completely different context structure, accepted by the same intake API and stored in the same tables. Its assignment rule has no default survey, so intake produces PENDING_ASSIGNMENT.",
+  "type": "object",
+  "properties": {
+    "customer": {
+      "type": "object",
+      "title": "Customer",
+      "properties": {
+        "display_name": { "type": "string", "title": "Display name", "minLength": 1, "maxLength": 100, "x-classification": "PII" }
+      },
+      "required": ["display_name"],
+      "additionalProperties": false
+    },
+    "service_request": {
+      "type": "object",
+      "title": "Service request",
+      "properties": {
+        "ticket_reference": { "type": "string", "title": "Ticket reference", "pattern": "^[A-Z]{2,4}-[0-9]{4,10}$", "maxLength": 15, "x-classification": "CONFIDENTIAL" },
+        "category": { "type": "string", "title": "Category", "enum": ["BILLING", "TECHNICAL", "DELIVERY", "GENERAL"], "x-classification": "CONFIDENTIAL" },
+        "channel": { "type": "string", "title": "Channel", "enum": ["PHONE", "EMAIL", "BRANCH", "APP"], "x-classification": "CONFIDENTIAL" },
+        "closed_at": { "type": "string", "title": "Closed at", "format": "date-time", "x-classification": "CONFIDENTIAL" }
+      },
+      "required": ["ticket_reference", "category", "closed_at"],
+      "additionalProperties": false
+    },
+    "follow_up": {
+      "type": "object",
+      "title": "Follow-up",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "title": "Topics",
+          "items": { "type": "string", "title": "Topic", "enum": ["RESOLUTION_CONFIRMATION", "SATISFACTION", "NEXT_STEPS"], "x-classification": "CONFIDENTIAL" },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "previous_score": { "type": "integer", "title": "Previous satisfaction score", "minimum": 0, "maximum": 10, "x-classification": "CONFIDENTIAL" }
+      },
+      "required": ["topics"],
+      "additionalProperties": false
+    },
+    "campaign_code": { "type": "string", "title": "Campaign code", "pattern": "^[A-Z0-9_]{2,32}$", "maxLength": 32, "description": "Operational campaign identifier; carries no customer information.", "x-classification": "INTERNAL" }
+  },
+  "required": ["customer", "service_request", "follow_up", "campaign_code"],
+  "additionalProperties": false
+}

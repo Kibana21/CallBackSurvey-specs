@@ -1,0 +1,22 @@
+{
+  "event_id": "8e1e0000-0000-4000-8000-000000000002",
+  "event_type": "CASE_ASSIGNED",
+  "schema_version": 1,
+  "occurred_at": "2026-12-31T09:00:00Z",
+  "correlation_id": "corr-example-0001",
+  "aggregate_type": "callback_case",
+  "aggregate_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "aggregate_version": 0,
+  "case_id": "5f0c2a8e-3d7b-4c1a-9b6e-2f4d8a1c7e01",
+  "attempt_id": null,
+  "session_id": null,
+  "sequence": 2,
+  "payload": {
+    "assignment_id": "7d1e0000-0000-4000-8000-000000000001",
+    "program_version_id": "7a1e0000-0000-4000-8000-000000000001",
+    "survey_version_id": "7b1e0000-0000-4000-8000-000000000001",
+    "assignment_rule_version_id": "7c1e0000-0000-4000-8000-000000000001",
+    "configuration_hash": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "basis": "DEFAULT_SURVEY"
+  }
+}
