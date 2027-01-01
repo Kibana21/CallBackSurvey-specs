@@ -1,4 +1,6 @@
 # Screen inventory
+
+Visual and interaction design for every screen listed here is governed by [design-system.md](design-system.md) (authoritative; §7 Governance).
 | Screen | Key contents/actions | Checkpoint |
 |---|---|---|
 | Sign-in/access denied | enterprise SSO via Next.js BFF (synthetic selector local/test only), safe errors, session expiry, sign-out | CP-01 |

@@ -39,8 +39,10 @@ This revision remediates the CP-00 specification review. See [CP-00-remediation.
 The original prototype code and credentials live outside this repository. Implementation agents must not read, copy or use prototype credential files.
 
 ## Status
-- CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains unresolved under a limited synthetic-development exception for CP-01/CP-02.
+- CP-00: Accepted with conditions (31 Dec 2026). CP00-001 remains **unresolved**; its limited synthetic-development exception covered CP-01/CP-02 only and has not been extended.
 - CP-01: **Accepted** 31 Dec 2026 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-01/CP-01-acceptance.md)); production security items remain open.
-- CP-02: not started; see the [CP-02 handover](08-delivery/handover/CP-01-completion-CP-02-handover.md).
-- SPIKE-01, CP-01 onward: Planned, not implemented or tested.
+- CP-02: **Accepted** 1 Jan 2027 for local synthetic development only ([record](08-delivery/acceptance-evidence/CP-02/CP-02-acceptance.md)).
+- UI/UX: the [Harbour design system](06-ui-ux/design-system.md) is authoritative and mandatory (§7 Governance).
+- CP-03: not started; see the [CP-03 handover](08-delivery/handover/CP-02-completion-CP-03-handover.md).
+- SPIKE-01, CP-03 onward: Planned, not implemented or tested.
 - Open decisions: [decision register](07-decisions/index.md).

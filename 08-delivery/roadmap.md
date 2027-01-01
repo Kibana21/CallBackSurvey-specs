@@ -6,7 +6,7 @@ Revision 0.2.0-proposed. Each checkpoint is a review gate and vertical slice. Th
 | [CP-00](checkpoints/CP-00.md) | Specification baseline: product boundary, requirements hierarchy, domain and lifecycle, architecture, initial contracts, checkpoint ordering, open decisions; **formal acceptance of CP-01 ADRs** | None | **Accepted with conditions** (31 Dec 2026; [record](acceptance-evidence/CP-00-acceptance.md)) |
 | [SPIKE-01](checkpoints/SPIKE-01.md) | Time-boxed Gemini Live feasibility spike (throwaway code, synthetic only) informing ADR-005/ADR-007, conversation engine and voice runtime | CP-00 approval of spike scope; approved test credentials (never the prototype credential); OD-003 test-processing approval; not covered by any CP00-001 gate exception | Planned; **execution not approved** (needs separate owner approval and credential prerequisites); not a CP-01 dependency |
 | [CP-01](checkpoints/CP-01.md) | Foundation: F001. FastAPI + PostgreSQL only (no Redis/TaskIQ), access control matrix, audit hash chain, health, errors, Next.js BFF auth shell | CP-00 | **Accepted** (31 Dec 2026; local synthetic only; [record](acceptance-evidence/CP-01/CP-01-acceptance.md)) |
-| [CP-02](checkpoints/CP-02.md) | Callback intake and case management: F002/F003 initial; source registry, API intake, minimal configuration model, list/detail, cancellation, transactional outbox records (relay/TaskIQ not yet deployed) | CP-01 | **Implemented — proposed for acceptance** (1 Jan 2027; [evidence](acceptance-evidence/CP-02/CP-02-acceptance-proposed.md)); not accepted |
+| [CP-02](checkpoints/CP-02.md) | Callback intake and case management: F002/F003 initial; source registry, API intake, minimal configuration model, list/detail, cancellation, transactional outbox records (relay/TaskIQ not yet deployed) | CP-01 | **Accepted** (1 Jan 2027; local synthetic only; [record](acceptance-evidence/CP-02/CP-02-acceptance.md); [handover](handover/CP-02-completion-CP-03-handover.md)) |
 | [CP-03](checkpoints/CP-03.md) | Survey authoring/assignment: F004/F005; program/profile management, structured Survey Studio, graph lint, approval, assignment selecting approved versions | CP-02 | Planned |
 | [CP-04](checkpoints/CP-04.md) | Conversation execution: F006; deterministic engine, tools, prompt compiler, behaviour profile and text simulator | CP-03; **SPIKE-01 report** | Planned |
 | [CP-05](checkpoints/CP-05.md) | Browser voice and evidence MVP: F007/F008; Gemini adapter browser, fake adapter, recordings/transcripts/playback, call trace; voice worker process | CP-04 | Planned |
@@ -26,6 +26,12 @@ Revision 0.2.0-proposed. Each checkpoint is a review gate and vertical slice. Th
 | CP-05 | CP00-015, CP00-017, CP00-034, CP00-047 |
 | CP-06 | CP00-007 (rule table, OD-015), CP00-010, CP00-019 (approval), CP00-040 |
 | CP-09 | CP00-014 (cloud/storage), CP00-020 (anchoring, OD-013), CP00-051 |
+
+## UI/UX rule (all checkpoints)
+Every checkpoint that adds or changes screens follows [design-system.md §7 Governance](../06-ui-ux/design-system.md#7-governance-mandatory-owner-direction-1-jan-2027):
+- reuse the approved "Harbour" shell, tokens and shared components;
+- meet the UI/UX definition of done (G-7), including real-browser screenshots inspected by eye (G-8);
+- include a UI/UX section in its implementation plan and handover (G-9).
 
 ## Incremental rule
 CP-00 scope is proposed. CP-01 acceptance is detailed (v0.2.0) and CP-02 acceptance is detailed before CP-02 starts. Future phases are initial specifications. Do not start the next checkpoint before gate approval. Elaborate just in time: API/schema, UI, acceptance, provider-specific behaviour and unresolved decisions for the next checkpoint. No commit, push or deployment is implied.

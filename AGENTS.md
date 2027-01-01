@@ -10,3 +10,12 @@ This repository is the source of truth for CallBackSurvey; read it before workin
 6. Run tests mapped to acceptance criteria. Report exact commands and results, failing tests, security gaps, assumptions, implemented/deferred items, and evidence paths. No invented test counts, certification, performance or approvals.
 7. Never mark a checkpoint accepted without owner approval. Write a proposed acceptance record in 08-delivery/acceptance-evidence. No automatic repository push or deployment.
 8. Preserve existing workflow and use the designated repos. Do not duplicate specs into code repos; read the shared specs at an explicitly configured path (e.g. ../CallBackSurvey-specs).
+9. UI/UX is governed by [06-ui-ux/design-system.md](06-ui-ux/design-system.md), the authoritative specification for the approved light crimson "Harbour" design system. Every frontend feature and every checkpoint with frontend changes must comply with its §7 Governance (G-1..G-10), which covers:
+   - reuse of the shell, tokens and shared components;
+   - no independent themes or component libraries without owner approval;
+   - extending the design system instead of page-specific styling;
+   - preserved validation tests;
+   - UI/UX compliance in the definition of done;
+   - real-browser screenshots inspected by eye;
+   - a UI/UX section in every plan and handover.
+

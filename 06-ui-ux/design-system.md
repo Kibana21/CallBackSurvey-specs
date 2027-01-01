@@ -1,6 +1,6 @@
 # UI design system — "Harbour" (light)
 
-Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: the private design canvas "CallBackSurvey — visual direction (proposal)" (sign-in, shell, worklist, case detail, source administration). This document is mandatory for every frontend feature (CallBackSurvey-frontend AGENTS.md §11).
+Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: the private design canvas "CallBackSurvey — visual direction (proposal)" (sign-in, shell, worklist, case detail, source administration). This document is the **authoritative UI/UX specification** for CallBackSurvey and is mandatory for all future development; the binding rules are in §7 (Governance), which every other instruction document references rather than restates.
 
 ## 1. Principles (unchanged intent, now specified)
 - An original enterprise interface for CallBackSurvey, visually distinct from any reference product. Prototype screenshots inform composition only: card panels, small uppercase section labels, labelled field grids and status pills. Third-party brands are never copied.
@@ -109,3 +109,52 @@ Revision 0.2.0 (1 Jan 2027). **Approved by the owner on 1 Jan 2027.** Mockups: t
 | VAC-10 | Only implemented, authorised features are visible; no fabricated data or metrics | Navigation-gating tests; review |
 
 Screenshots of every implemented screen are captured after each frontend change and inspected by eye, not only through automated assertions.
+
+## 7. Governance (mandatory; owner direction 1 Jan 2027)
+This section is the single statement of UI/UX governance. `AGENTS.md` (specs and frontend), `CLAUDE.md`, the roadmap, checkpoint files, implementation plans, handover documents and acceptance records reference it instead of repeating it.
+
+**G-1 Authority.** This document is the authoritative UI/UX specification. Where another document conflicts with it on visual or interaction matters, this document wins. Raise the conflict with the owner.
+
+**G-2 Scope.** It applies to every future frontend feature and every checkpoint that adds or changes screens, starting with CP-03: Survey Studio, program configuration, assignment rules and the assignment simulator.
+
+**G-3 Reuse, not reinvention.** New screens reuse the existing:
+- application shell and sidebar;
+- design tokens, typography scale and colour palette (§3);
+- shared UI components in `CallBackSurvey-frontend/src/components/ui/`;
+- buttons and form controls;
+- tables and cursor pagination;
+- dialogs and confirmation messages;
+- status indicators;
+- loading, empty and error states (§4).
+
+New navigation entries go through the permission-filtered navigation configuration, and only for delivered, authorised features.
+
+**G-4 No parallel visual systems.** No independent visual theme, alternative component or UI library, or inconsistent page layout without the owner's explicit approval.
+
+**G-5 Extend the system.** When a screen needs something the system lacks, the agent adds or extends a shared component or token (in `src/components/ui/` and the `@theme` tokens) and records it in §3/§4 of this document in the same change. Isolated page-specific styling is not allowed. New tokens must fit the existing palette and scale. Changing existing token values, the palette or the shell needs owner approval.
+
+**G-6 Automated validation.** The design-system tests are preserved and extended whenever the system grows:
+- `tests/unit/design-system.test.ts` (VAC-01 tokens only, VAC-04 styled controls, documented exceptions, self-test);
+- `tests/unit/cn.test.ts`;
+- the E2E console CSP assertion;
+- the navigation-gating tests.
+
+They must never be weakened to make a change pass. New exceptions need a written reason in the exceptions list.
+
+**G-7 Definition of done.** A checkpoint with frontend changes is not done until all of the following hold:
+- VAC-01..VAC-10 (§6) are met;
+- the design-system tests pass in `pnpm check`;
+- `pnpm e2e` passes with zero CSP violations and axe serious/critical = 0;
+- G-8 screenshots have been captured and inspected;
+- the acceptance record contains a "UI/UX compliance" section.
+
+**G-8 Visual verification.** Every newly implemented or changed screen is captured in a real browser (Playwright, `e2e/screens.spec.ts` or an equivalent journey), at minimum at 1280, 1440 and 1920 px desktop widths, plus 1024 px and 390 px for primary screens. The agent inspects the captures by eye, including loading, empty, error and dialog states where they exist, and fixes defects before reporting completion. Automated assertions alone are not sufficient.
+
+**G-9 Plans and handovers.** Every checkpoint implementation plan and handover document includes a "UI/UX" section that:
+- cites this document and its revision;
+- lists the screens to be built and the shared components they reuse;
+- names any proposed design-system extension (G-5);
+- states the screenshot plan (G-8).
+
+**G-10 Limits of this governance.** It does not authorise redesigning existing screens or adding infrastructure. Either requires a separate owner decision.
+

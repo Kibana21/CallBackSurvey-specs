@@ -1,5 +1,5 @@
 # Traceability matrix
-Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026, local synthetic only; evidence in `acceptance-evidence/CP-01/`). Everything else is Planned; nothing beyond CP-01 is implemented. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0); F002/F003 are detailed and measurable (rev 0.4.0, CP-02A baseline approved 31 Dec 2026; implemented and tested 1 Jan 2027, evidence in `acceptance-evidence/CP-02/`). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
+Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026, local synthetic only; evidence in `acceptance-evidence/CP-01/`). F002/F003 (CP-02) are **accepted** (1 Jan 2027, local synthetic only; record `acceptance-evidence/CP-02/CP-02-acceptance.md`). Everything else is Planned; nothing beyond CP-02 is implemented. Each mapped criterion and test must be evidenced at checkpoint review. F001 criteria are detailed and measurable (v0.2.0); F002/F003 are detailed and measurable (rev 0.4.0, CP-02A baseline approved 31 Dec 2026; implemented, tested and accepted 1 Jan 2027, evidence in `acceptance-evidence/CP-02/`). Other features keep one-line criteria until they are elaborated before their checkpoint (CP00-052/053).
 
 ## Functional requirements
 | BR | FR | Feature / CP | Acceptance | Planned test | Status |
@@ -10,18 +10,18 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 | BR-009, BR-010 | FR-SEC-004 | F001 / CP-01 | AC-F001-013, AC-F001-014 | TC-F001-013, TC-F001-014 | Accepted (CP-01, 31 Dec 2026) |
 | BR-009, BR-010 | FR-SEC-005 | F001 / CP-01 | AC-F001-015, AC-F001-016, AC-F001-017 | TC-F001-015, TC-F001-016, TC-F001-017 | Accepted (CP-01, 31 Dec 2026) |
 | BR-009, BR-010 | FR-SEC-006 | F001 / CP-01 | AC-F001-018, AC-F001-019, AC-F001-020, AC-F001-021 | TC-F001-018, TC-F001-019, TC-F001-020, TC-F001-021 | Accepted (CP-01, 31 Dec 2026) |
-| BR-001, BR-014 | FR-INT-001 | F002 / CP-02 | AC-F002-001, AC-F002-002, AC-F002-003, AC-F002-016, AC-F002-017, AC-F002-028 | TC-F002-001, TC-F002-002, TC-F002-003, TC-F002-016, TC-F002-017, TC-F002-028 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-002 | F002 / CP-02 | AC-F002-004, AC-F002-005, AC-F002-006, AC-F002-024, AC-F002-025 | TC-F002-004, TC-F002-005, TC-F002-006, TC-F002-024, TC-F002-025 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-003 | F002 / CP-02 | AC-F002-007, AC-F002-008, AC-F002-009, AC-F002-010 | TC-F002-007, TC-F002-008, TC-F002-009, TC-F002-010 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-004 | F002 / CP-02 | AC-F002-006, AC-F002-011, AC-F002-012, AC-F002-013 | TC-F002-006, TC-F002-011, TC-F002-012, TC-F002-013 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-005 | F002 / CP-02 | AC-F002-001, AC-F002-014, AC-F002-015, AC-F002-016 | TC-F002-001, TC-F002-014, TC-F002-015, TC-F002-016 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-006 | F002 / CP-02 | AC-F002-020, AC-F002-021, AC-F002-022, AC-F002-024 | TC-F002-020, TC-F002-021, TC-F002-022, TC-F002-024 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-001, BR-014 | FR-INT-007 | F002 / CP-02 | AC-F002-007, AC-F002-008, AC-F002-023, AC-F002-028 | TC-F002-007, TC-F002-008, TC-F002-023, TC-F002-028 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-002, BR-010 | FR-CASE-001 | F003 / CP-02 | AC-F003-001, AC-F003-002, AC-F003-003, AC-F003-004 | TC-F003-001, TC-F003-002, TC-F003-003, TC-F003-004 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-002, BR-010 | FR-CASE-002 | F003 / CP-02 | AC-F003-005, AC-F003-006 | TC-F003-005, TC-F003-006 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-002, BR-010 | FR-CASE-003 | F003 / CP-02 | AC-F003-007, AC-F003-008, AC-F003-009, AC-F003-012 | TC-F003-007, TC-F003-008, TC-F003-009, TC-F003-012 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-002, BR-010 | FR-CASE-004 | F003 / CP-02 | AC-F003-010, AC-F003-011 | TC-F003-010, TC-F003-011 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
-| BR-002, BR-010 | FR-CASE-005 | F003 / CP-02 | AC-F003-013, AC-F003-014, AC-F003-015, AC-F003-016 | TC-F003-013, TC-F003-014, TC-F003-015, TC-F003-016 | Implemented and tested (CP-02, 1 Jan 2027); owner acceptance pending |
+| BR-001, BR-014 | FR-INT-001 | F002 / CP-02 | AC-F002-001, AC-F002-002, AC-F002-003, AC-F002-016, AC-F002-017, AC-F002-028 | TC-F002-001, TC-F002-002, TC-F002-003, TC-F002-016, TC-F002-017, TC-F002-028 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-002 | F002 / CP-02 | AC-F002-004, AC-F002-005, AC-F002-006, AC-F002-024, AC-F002-025 | TC-F002-004, TC-F002-005, TC-F002-006, TC-F002-024, TC-F002-025 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-003 | F002 / CP-02 | AC-F002-007, AC-F002-008, AC-F002-009, AC-F002-010 | TC-F002-007, TC-F002-008, TC-F002-009, TC-F002-010 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-004 | F002 / CP-02 | AC-F002-006, AC-F002-011, AC-F002-012, AC-F002-013 | TC-F002-006, TC-F002-011, TC-F002-012, TC-F002-013 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-005 | F002 / CP-02 | AC-F002-001, AC-F002-014, AC-F002-015, AC-F002-016 | TC-F002-001, TC-F002-014, TC-F002-015, TC-F002-016 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-006 | F002 / CP-02 | AC-F002-020, AC-F002-021, AC-F002-022, AC-F002-024 | TC-F002-020, TC-F002-021, TC-F002-022, TC-F002-024 | Accepted (CP-02, 1 Jan 2027) |
+| BR-001, BR-014 | FR-INT-007 | F002 / CP-02 | AC-F002-007, AC-F002-008, AC-F002-023, AC-F002-028 | TC-F002-007, TC-F002-008, TC-F002-023, TC-F002-028 | Accepted (CP-02, 1 Jan 2027) |
+| BR-002, BR-010 | FR-CASE-001 | F003 / CP-02 | AC-F003-001, AC-F003-002, AC-F003-003, AC-F003-004 | TC-F003-001, TC-F003-002, TC-F003-003, TC-F003-004 | Accepted (CP-02, 1 Jan 2027) |
+| BR-002, BR-010 | FR-CASE-002 | F003 / CP-02 | AC-F003-005, AC-F003-006 | TC-F003-005, TC-F003-006 | Accepted (CP-02, 1 Jan 2027) |
+| BR-002, BR-010 | FR-CASE-003 | F003 / CP-02 | AC-F003-007, AC-F003-008, AC-F003-009, AC-F003-012 | TC-F003-007, TC-F003-008, TC-F003-009, TC-F003-012 | Accepted (CP-02, 1 Jan 2027) |
+| BR-002, BR-010 | FR-CASE-004 | F003 / CP-02 | AC-F003-010, AC-F003-011 | TC-F003-010, TC-F003-011 | Accepted (CP-02, 1 Jan 2027) |
+| BR-002, BR-010 | FR-CASE-005 | F003 / CP-02 | AC-F003-013, AC-F003-014, AC-F003-015, AC-F003-016 | TC-F003-013, TC-F003-014, TC-F003-015, TC-F003-016 | Accepted (CP-02, 1 Jan 2027) |
 | BR-003, BR-012 | FR-SUR-001 | F004 / CP-03 | AC-F004-001 | TC-F004-001 | Planned |
 | BR-003, BR-012 | FR-SUR-002 | F004 / CP-03 | AC-F004-002 | TC-F004-002 | Planned |
 | BR-003, BR-012 | FR-SUR-003 | F004 / CP-03 | AC-F004-003 | TC-F004-003 | Planned |
@@ -77,12 +77,12 @@ Revision 0.3.0 (CP-02A, 31 Dec 2026). F001 (CP-01) is **accepted** (31 Dec 2026,
 | NFR-AUD-001 | AC-F001-015, AC-F001-016, AC-F001-017; anchoring: CP-09 gate | TC-F001-015, TC-F001-016, TC-F001-017 | CP-01; CP-09 | CP-01 scope accepted; remainder planned |
 | NFR-DATA-001 | To be defined before CP-09 (OD-008) | — | CP-09 | Planned |
 | NFR-DATA-002 | SPIKE-01 governance record; CP-05 gate | — | SPIKE-01; CP-05 | Planned |
-| NFR-REL-001 | AC-F002-009, AC-F002-011, AC-F002-013 (concurrency, transactional case_events/outbox/audit write, fault injection; CP-02); relay/TaskIQ kill and Redis-loss tests at the checkpoint deploying them (planned CP-06) | TC-F002-009, TC-F002-011, TC-F002-013 | CP-02; CP-06 | CP-02 part implemented and tested; owner acceptance pending |
+| NFR-REL-001 | AC-F002-009, AC-F002-011, AC-F002-013 (concurrency, transactional case_events/outbox/audit write, fault injection; CP-02); relay/TaskIQ kill and Redis-loss tests at the checkpoint deploying them (planned CP-06) | TC-F002-009, TC-F002-011, TC-F002-013 | CP-02; CP-06 | CP-02 part accepted (1 Jan 2027); CP-06 part planned |
 | NFR-REL-002 | AC-F007-003, AC-F008-002, AC-F009-003 | TC-F007-003, TC-F008-002, TC-F009-003 | CP-05; CP-06 | Planned |
 | NFR-REL-003 | To be defined before CP-09 | — | CP-09 | Planned |
 | NFR-PERF-001 | AC-F007-004 | TC-F007-004 | CP-05 | Planned |
 | NFR-PERF-002 | AC-F012-003 (measured first in SPIKE-01/CP-05) | TC-F012-003 | CP-05; CP-07 | Planned |
-| NFR-PERF-003 | AC-F002-019 (10 concurrent callers, 1,000 intakes + 1,000 GETs; target p95 ≤ 500 ms; a miss goes to the owner for decision) | TC-F002-019 | CP-02 | Measured 1 Jan 2027 (p95 intake 52.2 ms, get 37.2 ms); owner acceptance pending |
+| NFR-PERF-003 | AC-F002-019 (10 concurrent callers, 1,000 intakes + 1,000 GETs; target p95 ≤ 500 ms; a miss goes to the owner for decision) | TC-F002-019 | CP-02 | Accepted (CP-02, 1 Jan 2027; p95 intake 52.2 ms, get 37.2 ms) |
 | NFR-OBS-001 | AC-F001-014 (correlation); full metrics/alerts to be defined before CP-09 | TC-F001-014 | CP-01; CP-09 | CP-01 scope accepted; remainder planned |
 | NFR-ACC-001 | AC-F001-023; AC-F003-016 (CP-02); repeated per UI checkpoint | TC-F001-023, TC-F003-016 | CP-01 onward | CP-01 scope accepted; remainder planned |
 | NFR-QUAL-001 | AC-F012-002 | TC-F012-002 | CP-07 | Planned |

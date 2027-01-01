@@ -1,5 +1,7 @@
 # Checkpoint acceptance record — CP-02 (PROPOSED)
 
+> **Accepted by the owner on 1 Jan 2027** (local synthetic development only). See [CP-02-acceptance.md](CP-02-acceptance.md) for the formal record and revision reconciliation. The evidence below is preserved as proposed.
+
 | Item | Value |
 |---|---|
 | Checkpoint | **CP-02 — Customer intake and callback case management (F002, F003)** |
@@ -100,6 +102,13 @@ Backend paths are relative to `CallBackSurvey-backend/tests`; frontend paths to 
 | AC-F003-016 | CP-02 screens keyboard-accessible, axe clean, navigation gated | `e2e/cases.spec.ts` (4 serial tests, axe on every screen), `e2e/accessibility.spec.ts` "CP-02 worklist and generated intake form keyboard reachability"; navigation gating component tests | Pass |
 
 All 44: **Pass** in the runs of §3. Contract conformance: `contract/test_openapi_conformance.py::test_route_inventory_matches_contract` (implemented routes = CP-01 + CP-02 operations; CP-05/06/08 unrouted) and `::test_cp02_responses_validate_against_contract` (all 13 CP-02 operations, success and error responses validated against contract 0.3.0). In-house approach, no Schemathesis.
+
+## 4a. UI/UX compliance ([design-system.md §7](../../../06-ui-ux/design-system.md#7-governance-mandatory-owner-direction-1-jan-2027) G-7)
+- **Screens:** every CP-01 and CP-02 screen, plus the synthetic persona selector, built on the shared shell, tokens and `src/components/ui/` components. Details in [UI-redesign-evidence.md](UI-redesign-evidence.md).
+- **Design-system extensions:** typography, tracking, radius and shadow tokens (§3). Root-level error-page behaviour documented (§2).
+- **Tests:** `pnpm check` 76 passed, including the VAC-01/VAC-04 static checks and the class-merge regression. `pnpm e2e` 25 passed, with zero CSP violations and axe serious/critical = 0 on every checked screen.
+- **Screenshots:** `CallBackSurvey-frontend/.local/screenshots/`, 62 PNGs at 1280/1440/1920 px, plus 1024/390 px for primary screens, including empty, error and dialog states. Inspected by eye.
+- **VAC-01..VAC-10:** met. Known exceptions: the built-in Next.js 500 document (§9) and the local logo, pending the official asset.
 
 ## 5. Performance (AC-F002-019; NFR-PERF-003) — actual run, 1 Jan 2027
 | Item | Value |

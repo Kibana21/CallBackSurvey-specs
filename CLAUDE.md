@@ -8,7 +8,7 @@ functional, technical and architectural specifications
 for CallBackSurvey.
 
 ## Current checkpoint
-CP-02 — Customer intake and callback case management. CP-00 and CP-01 are accepted; CP-02 is implemented and proposed for acceptance (owner acceptance pending; do not start CP-03). See 08-delivery/roadmap.md.
+CP-03 — Survey authoring and assignment: **not started** (planning only after its pre-start items are resolved; CP00-001 must be remediated or re-decided by the owner first). CP-00, CP-01 and CP-02 are accepted (CP-02 on 1 Jan 2027, local synthetic only). Start with 08-delivery/handover/CP-02-completion-CP-03-handover.md and 08-delivery/roadmap.md.
 
 ## Working instructions
 - Start with README.md.
@@ -21,3 +21,4 @@ CP-02 — Customer intake and callback case management. CP-00 and CP-01 are acce
 - Store specification review reports in
   08-delivery/reviews/.
 - Do not mark a checkpoint accepted without owner approval.
+- For any UI work, follow `06-ui-ux/design-system.md` §7 Governance (see AGENTS.md rule 9).
