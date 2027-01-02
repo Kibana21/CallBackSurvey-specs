@@ -1,0 +1,482 @@
+{
+  "note": "Synthetic. Each entry is one call and the result the backend returns. Proposed contract conversation-tools.v1.",
+  "examples": [
+    {
+      "title": "Accepted answer",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0101",
+        "turn_token": "t-0008",
+        "state_id": "s010",
+        "status": "ANSWERED",
+        "value": false,
+        "confidence": "HIGH"
+      },
+      "response": {
+        "call_id": "c-0101",
+        "result": "ACCEPTED",
+        "outcome": "ANSWER_RECORDED",
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "The same call again (retry after a timeout): reports what the first execution did, with the CURRENT directive; nothing recorded twice",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0101",
+        "turn_token": "t-0008",
+        "state_id": "s010",
+        "status": "ANSWERED",
+        "value": false,
+        "confidence": "HIGH"
+      },
+      "response": {
+        "call_id": "c-0101",
+        "result": "REPLAYED",
+        "outcome": "ANSWER_RECORDED",
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "Late call with an old turn token: rejected, nothing changes",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0102",
+        "turn_token": "t-0008",
+        "state_id": "s010",
+        "status": "ANSWERED",
+        "value": true
+      },
+      "response": {
+        "call_id": "c-0102",
+        "result": "REJECTED",
+        "error_code": "STALE_STATE",
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "Answer for a question that is not the current one",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0103",
+        "turn_token": "t-0009",
+        "state_id": "s018",
+        "status": "ANSWERED",
+        "value": "Nothing, thanks."
+      },
+      "response": {
+        "call_id": "c-0103",
+        "result": "REJECTED",
+        "error_code": "WRONG_STATE",
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "Value outside the permitted range (the value is not echoed)",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0104",
+        "turn_token": "t-0009",
+        "state_id": "s011",
+        "status": "ANSWERED",
+        "value": 14
+      },
+      "response": {
+        "call_id": "c-0104",
+        "result": "REJECTED",
+        "error_code": "INVALID_ANSWER",
+        "errors": [
+          {
+            "pointer": "/value",
+            "code": "maximum"
+          }
+        ],
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "Completion requested while a mandatory question is outstanding",
+      "tool": "request_completion",
+      "request": {
+        "call_id": "c-0105",
+        "turn_token": "t-0008"
+      },
+      "response": {
+        "call_id": "c-0105",
+        "result": "REJECTED",
+        "error_code": "COMPLETION_REQUIREMENTS_OUTSTANDING",
+        "state_version": 8,
+        "turn_token": "t-0008",
+        "directive": {
+          "state_id": "s010",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s010",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "Was your request fully resolved?"
+            }
+          ],
+          "question": {
+            "title": "Issue resolved",
+            "mandatory": true,
+            "expected_response": {
+              "type": "YES_NO",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ]
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": [
+            "s010"
+          ]
+        }
+      }
+    },
+    {
+      "title": "Opt-out: the handler message is delivered and the conversation ends",
+      "tool": "record_opt_out",
+      "request": {
+        "call_id": "c-0106",
+        "turn_token": "t-0009"
+      },
+      "response": {
+        "call_id": "c-0106",
+        "result": "ACCEPTED",
+        "outcome": "ENDED",
+        "state_version": 10,
+        "turn_token": "t-0010",
+        "directive": {
+          "state_id": "s032",
+          "state_type": "terminal",
+          "phase": "ENDED",
+          "awaiting": "NOTHING",
+          "say": [
+            {
+              "state_id": "s025",
+              "purpose": "message",
+              "mode": "PARAPHRASE",
+              "text": "I have noted that you do not wish to be called. Goodbye."
+            }
+          ],
+          "permitted_tools": [],
+          "outstanding_mandatory": [],
+          "ended": {
+            "run_status": "INCOMPLETE",
+            "conversation_disposition": "REFUSED",
+            "end_reason": "OPT_OUT"
+          }
+        }
+      }
+    },
+    {
+      "title": "The same call id reused with a different answer: rejected, nothing changes",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0101",
+        "turn_token": "t-0009",
+        "state_id": "s011",
+        "status": "ANSWERED",
+        "value": 8
+      },
+      "response": {
+        "call_id": "c-0101",
+        "result": "REJECTED",
+        "error_code": "CALL_ID_CONFLICT",
+        "state_version": 9,
+        "turn_token": "t-0009",
+        "directive": {
+          "state_id": "s011",
+          "state_type": "question",
+          "phase": "BODY",
+          "awaiting": "CUSTOMER_RESPONSE",
+          "say": [
+            {
+              "state_id": "s011",
+              "purpose": "prompt",
+              "mode": "PARAPHRASE",
+              "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          ],
+          "question": {
+            "title": "Satisfaction score",
+            "mandatory": false,
+            "expected_response": {
+              "type": "NUMBER",
+              "statuses": [
+                "ANSWERED",
+                "DECLINED",
+                "UNCLEAR"
+              ],
+              "number_kind": "INTEGER",
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "clarifications_left": 1
+          },
+          "permitted_tools": [
+            "get_conversation_state",
+            "submit_answer",
+            "request_clarification",
+            "request_callback",
+            "record_opt_out",
+            "request_human_handoff",
+            "report_conversation_event"
+          ],
+          "outstanding_mandatory": []
+        }
+      }
+    },
+    {
+      "title": "Any call after the ending",
+      "tool": "submit_answer",
+      "request": {
+        "call_id": "c-0107",
+        "turn_token": "t-0010",
+        "state_id": "s011",
+        "status": "ANSWERED",
+        "value": 9
+      },
+      "response": {
+        "call_id": "c-0107",
+        "result": "REJECTED",
+        "error_code": "RUN_ENDED",
+        "state_version": 10,
+        "turn_token": "t-0010",
+        "directive": {
+          "state_id": "s032",
+          "state_type": "terminal",
+          "phase": "ENDED",
+          "awaiting": "NOTHING",
+          "say": [],
+          "permitted_tools": [],
+          "ended": {
+            "run_status": "INCOMPLETE",
+            "conversation_disposition": "REFUSED",
+            "end_reason": "OPT_OUT"
+          }
+        }
+      }
+    }
+  ]
+}

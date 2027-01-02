@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: "CallBackSurvey \u2014 initial API contract"
-  version: 0.4.0-proposed
-  description: Revision 0.4.0-proposed (CP-03A, 1 Jan 2027; for owner approval, nothing implemented) adds the CP-03 operations (x-checkpoint CP-03) for program configuration, question modules, conversation profiles, Survey Studio, assignment rule sets and simulator, version governance, hold and withdrawal, and case assignment; CP-01 and CP-02 operations are unchanged apart from two additive response enum values. Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) finalises the CP-02 intake, case-management and source-registry operations (generic envelope with program-specific JSON variables, ADR-017; tailored responses; source vs staff projections). Revision 0.2.0-proposed added CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
+  version: 0.5.0-proposed
+  description: Revision 0.5.0-proposed (CP-04 Milestone 2, 2 Jan 2027) adds the eleven CP-04 operations (x-checkpoint CP-04) for synthetic conversation tests, the business-readable conversation flow and the advanced workflow, context and trace reads; no earlier operation is changed. Revision 0.4.0-proposed (CP-03A, 1 Jan 2027; for owner approval, nothing implemented) adds the CP-03 operations (x-checkpoint CP-03) for program configuration, question modules, conversation profiles, Survey Studio, assignment rule sets and simulator, version governance, hold and withdrawal, and case assignment; CP-01 and CP-02 operations are unchanged apart from two additive response enum values. Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) finalises the CP-02 intake, case-management and source-registry operations (generic envelope with program-specific JSON variables, ADR-017; tailored responses; source vs staff projections). Revision 0.2.0-proposed added CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
     planned implementation. CP-02 intake validates program schema and does not dial.
     Result endpoint is designed now but becomes available CP-06. Example auth URLs
     are non-production placeholders. Internal authoring, review, media and runtime
@@ -4986,6 +4986,629 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/conversation-tests:
+    get:
+      operationId: listConversationTests
+      summary: List the caller's own synthetic conversation tests
+      description: 'Newest first; cursor paging. Test tier. Synthetic text simulations only: no case, attempt or outbox row is ever involved.'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Own tests
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTestPage'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: startConversationTest
+      summary: Start a synthetic conversation test of one survey version
+      description: 'Test tier. Only `survey_version_id` and `customer` are required; every technical value has a platform default (delivery mode `STEP_BY_STEP`). The customer record is validated against the program version''s schema exactly as intake does (422, pointers and codes, no values). A draft without validation errors can be tested (owner decision D4-11); a version with validation errors, or one the program version does not fit, is 409 `SURVEY_NOT_TESTABLE`. A version on hold or withdrawn can be tested: the response carries `operational_use`. The `advanced` member needs `config.admin` as well (403 without it). A context larger than `advanced.context_budget_tokens` is never shortened: 409 `CONTEXT_BUDGET_EXCEEDED` with the measured size (an estimate) and the budget, or, only with `fallback_to_step_by_step: true`, the test starts step by step and records the fallback. `client_request_id`: the same id with the same body returns the test already created (200); with a different body 409 `IDEMPOTENCY_CONFLICT`. The request body is never logged. Audited (`conversation.run.started`).'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationTestStart'
+      responses:
+        '200':
+          description: The test this request id already created
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTurn'
+        '201':
+          description: Started
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTurn'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getConversationTest
+      summary: The test conversation as it is now
+      description: 'Test tier, own test. A test belongs to the person who started it: another person''s test is 404 unless the reader holds `config.admin`. An unfinished test idle for 60 minutes is closed as interrupted when it is next read.'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Current turn
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTurn'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/turns:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: sendCustomerTurn
+      summary: Send the simulated customer's reply
+      description: 'Test tier, own test. The reply becomes exactly the tool call an agent would make and goes through the same dispatcher; the page contains no routing, applicability or validation rule. Idempotent by `turn_token`: the same reply again returns what it did together with the CURRENT turn; a different reply to a turn that has passed is 409 `STALE_TURN` (the problem body carries `current`). A reply that cannot be an answer to the question is returned as `last_reply.accepted: false` with a plain reason and changes nothing. 409 `TEST_ENDED` after the ending. The request body is never logged.'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerTurn'
+      responses:
+        '200':
+          description: What the reply did, and the current turn
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTurn'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/end:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: endConversationTest
+      summary: End a test
+      description: Test tier, own test. Ends the test as `TEST_ENDED`. Ending a test that has already ended changes nothing.
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Empty object.
+              additionalProperties: false
+      responses:
+        '200':
+          description: The ended test
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTurn'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/summary:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getConversationTestSummary
+      summary: Business-readable summary of a test
+      description: 'Test tier, own test. Titles and labels only: no identifier, hash, state id, alias or code. Skipped is split into `not_needed` and `could_not_be_decided`. A verification answer is only ever "Checked privately" with the safe result. States no business or compliance outcome. Contains the customer''s answers: audited (`conversation.run.viewed_protected`).'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Summary
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTestSummary'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/trace:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getConversationTestTrace
+      summary: Technical trace of a test (advanced)
+      description: Advanced tier. The ordered events with canonical state ids and their aliases, transition kinds, tool names, call ids, results and codes, the hash and estimated size of each context delivered, and every revision of every response. Never a verification answer, the value on file or a match detail beyond the safe result. Audited (`conversation.run.viewed_protected`).
+      x-checkpoint: CP-04
+      x-permissions:
+      - config.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      responses:
+        '200':
+          description: Trace
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationTestTrace'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/context:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getConversationTestContext
+      summary: The provider-safe context of a test, now (advanced)
+      description: 'Advanced tier. The context the backend would build NOW for the given delivery mode, as `conversation-context.v1` JSON or as the readable prompt: exactly what a model would receive (opaque aliases, staged release, no value on file). Read only: asking for a HYBRID context of a STEP_BY_STEP test changes nothing about the test. `budget_tokens` smaller than the context is 409 `CONTEXT_BUDGET_EXCEEDED`; nothing is shortened. Token counts are estimates (characters / 4). Audited (`conversation.context.viewed`).'
+      x-checkpoint: CP-04
+      x-permissions:
+      - config.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - name: mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - STEP_BY_STEP
+          - FULL_WORKFLOW
+          - HYBRID
+        description: 'Default: the test''s own delivery mode.'
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - SESSION_START
+          - UPDATE
+          default: SESSION_START
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - json
+          - prompt
+          default: json
+      - name: budget_tokens
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10000000
+      responses:
+        '200':
+          description: Context
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationContextView'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/conversation-tests/{test_id}/tool-calls:
+    parameters:
+    - name: test_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: sendTestToolCall
+      summary: Send one raw tool call to a test (advanced)
+      description: 'Advanced tier. One tool call exactly as an agent would send it (`conversation-tools.v1`), including deliberately wrong ones. It goes through the same dispatcher; there is no bypass. A rejected call is a 200 with `result: REJECTED` and an error code.'
+      x-checkpoint: CP-04
+      x-permissions:
+      - config.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestToolCall'
+      responses:
+        '200':
+          description: Tool result
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationToolResult'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/survey-versions/{version_id}/conversation-flow:
+    parameters:
+    - $ref: '#/components/parameters/ConfigVersionId'
+    get:
+      operationId: getSurveyConversationFlow
+      summary: Business-readable conversation flow of a survey version
+      description: 'Flow tier (`survey.read`): makers and checkers need no administrator access. Titles, sentences and counts only; no state id, alias, hash, expression, snapshot JSON, prompt text or customer value; the same for every customer. 409 `SURVEY_NOT_TESTABLE` when the version cannot be compiled.'
+      x-checkpoint: CP-04
+      x-permissions:
+      - survey.read
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - name: program_version_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: 'Default: the live version of the survey''s program when the survey fits it, otherwise the version the survey was written against.'
+      responses:
+        '200':
+          description: Flow
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationFlow'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/survey-versions/{version_id}/workflow-snapshot:
+    parameters:
+    - $ref: '#/components/parameters/ConfigVersionId'
+    get:
+      operationId: getSurveyWorkflowSnapshot
+      summary: The complete workflow of a survey version (advanced)
+      description: 'Advanced tier. `view=CANONICAL` (JSON only): the internal compiled workflow (`workflow-snapshot.v1`). Configuration only: it holds no customer value and no verification reference answer, and it is never given to a model. `view=PROVIDER`: the provider-safe context (`conversation-context.v1`) of the chosen delivery mode for no particular customer, before verification or as it stands once verification has passed, as JSON or as the readable prompt. `format=prompt` always gives the provider-safe form. Token counts are estimates. Audited (`conversation.snapshot.exported`).'
+      x-checkpoint: CP-04
+      x-permissions:
+      - config.admin
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - name: program_version_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: 'Default: the live version of the survey''s program when the survey fits it, otherwise the version the survey was written against.'
+      - name: view
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - CANONICAL
+          - PROVIDER
+          default: CANONICAL
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - json
+          - prompt
+          default: json
+      - name: mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - STEP_BY_STEP
+          - FULL_WORKFLOW
+          - HYBRID
+          default: FULL_WORKFLOW
+      - name: release
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - BEFORE_VERIFICATION
+          - VERIFIED
+          default: BEFORE_VERIFICATION
+      responses:
+        '200':
+          description: Workflow
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowSnapshotView'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     SourceOAuth:
@@ -5175,6 +5798,12 @@ components:
             oneOf:
             - $ref: '#/components/schemas/ValidationBlockedProblem'
             - $ref: '#/components/schemas/Problem'
+    ConversationTestConflict:
+      description: Conflict (codes SURVEY_NOT_TESTABLE, STALE_TURN, TEST_ENDED, CONTEXT_BUDGET_EXCEEDED, DELIVERY_MODE_NOT_SUPPORTED, IDEMPOTENCY_CONFLICT, VALIDATION_BLOCKED)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ConversationTestProblem'
   schemas:
     Uuid:
       type: string
@@ -9962,4 +10591,939 @@ components:
       - still_pending
       - items
       - more_remaining
+      additionalProperties: false
+    ConversationDeliveryMode:
+      type: string
+      enum:
+      - STEP_BY_STEP
+      - FULL_WORKFLOW
+      - HYBRID
+      description: How a model is told about the conversation. A technical run setting, never a survey field. One engine executes all three.
+    ConversationTestStart:
+      type: object
+      properties:
+        survey_version_id:
+          type: string
+          format: uuid
+        customer:
+          type: object
+          description: Exactly one of `variables` and `saved_example_id`.
+          properties:
+            variables:
+              type: object
+              description: Synthetic customer record; validated against the program version's schema.
+            saved_example_id:
+              type: string
+              minLength: 1
+              maxLength: 64
+              description: A synthetic customer saved as a test example of the program's live survey selection.
+          additionalProperties: false
+        client_request_id:
+          oneOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        program_version_id:
+          oneOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        advanced:
+          oneOf:
+          - type: object
+            description: Needs `config.admin`.
+            properties:
+              delivery_mode:
+                $ref: '#/components/schemas/ConversationDeliveryMode'
+              context_budget_tokens:
+                oneOf:
+                - type: integer
+                  minimum: 1
+                  maximum: 10000000
+                - type: 'null'
+              fallback_to_step_by_step:
+                type: boolean
+            additionalProperties: false
+          - type: 'null'
+      required:
+      - survey_version_id
+      - customer
+      additionalProperties: false
+    ConversationReply:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - ANSWER
+          - TEXT
+          - DECLINE
+          - UNCLEAR
+          - EVENT
+          - CONFIRM
+          - CORRECTION
+        value:
+          description: 'ANSWER, CORRECTION: a value of the question''s type.'
+          oneOf:
+          - type: boolean
+          - type: number
+          - type: string
+            maxLength: 4000
+          - type: array
+            items:
+              type: string
+              maxLength: 64
+            maxItems: 20
+        text:
+          type: string
+          maxLength: 4000
+          description: 'TEXT: typed words. Matched deterministically (yes/no words, an option''s value, label or alias, a number); anything else is treated as unclear.'
+        event:
+          type: string
+          enum:
+          - WRONG_NUMBER
+          - NOT_AVAILABLE
+          - CALLBACK_REQUEST
+          - OPT_OUT
+          - HUMAN_HANDOFF
+          - REFUSAL
+          - UNSUPPORTED_LANGUAGE
+          - SILENCE
+          - TIME_LIMIT
+          - DISCONNECT
+        preferred_time_text:
+          type: string
+          maxLength: 200
+        ref:
+          type: string
+          pattern: ^s[0-9]{3}$
+          description: 'CORRECTION: the `ref` of an entry of `answered`. Opaque to the page.'
+      required:
+      - kind
+      additionalProperties: false
+    CustomerTurn:
+      type: object
+      properties:
+        turn_token:
+          type: string
+          pattern: ^t-[0-9]{4,9}$
+        reply:
+          $ref: '#/components/schemas/ConversationReply'
+      required:
+      - turn_token
+      - reply
+      additionalProperties: false
+    TestToolCall:
+      type: object
+      properties:
+        tool:
+          type: string
+          maxLength: 64
+        call_id:
+          type: string
+          maxLength: 200
+        turn_token:
+          oneOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+        args:
+          type: object
+      required:
+      - tool
+      - call_id
+      additionalProperties: false
+    ConversationTurn:
+      type: object
+      description: The conversation as it is now, in plain labels. No state id or status code for display.
+      properties:
+        test_id:
+          type: string
+          format: uuid
+        survey:
+          type: object
+          properties:
+            title:
+              type: string
+            version_no:
+              type: integer
+            status_label:
+              type: string
+            test_only:
+              type: boolean
+            operational_use:
+              type: string
+              enum:
+              - AVAILABLE
+              - ON_HOLD
+              - WITHDRAWN
+              - NOT_PUBLISHED
+          required:
+          - title
+          - version_no
+          - status_label
+          - test_only
+          - operational_use
+          additionalProperties: false
+        simulation:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+              - TEXT_SIMULATION
+            notice:
+              type: string
+          required:
+          - kind
+          - notice
+          additionalProperties: false
+        progress:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+              - IN_PROGRESS
+              - ENDED
+            phase:
+              type: string
+              enum:
+              - OPENING
+              - VERIFICATION
+              - BODY
+              - CLOSING
+              - ENDED
+            awaiting:
+              type: string
+              enum:
+              - CUSTOMER_RESPONSE
+              - CONFIRMATION
+              - CLARIFICATION
+              - DELIVERY
+              - NOTHING
+          required:
+          - status
+          - phase
+          - awaiting
+          additionalProperties: false
+        assistant_turns:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+                maxLength: 4000
+              exact:
+                type: boolean
+            required:
+            - text
+            additionalProperties: false
+        current_question:
+          type: object
+          properties:
+            title:
+              type: string
+            mandatory:
+              type: boolean
+            clarifications_left:
+              type: integer
+            verification_attempt:
+              type: object
+              properties:
+                number:
+                  type: integer
+                of:
+                  type: integer
+              required:
+              - number
+              - of
+              additionalProperties: false
+          required:
+          - title
+          - mandatory
+          - clarifications_left
+          additionalProperties: false
+        reply_options:
+          type: object
+          properties:
+            kind:
+              type: string
+              enum:
+              - YES_NO
+              - CHOICE
+              - MULTI_CHOICE
+              - NUMBER
+              - TEXT
+            choices:
+              type: array
+              items:
+                type: object
+                properties:
+                  value:
+                    type: string
+                  label:
+                    type: string
+                required:
+                - value
+                - label
+                additionalProperties: false
+            minimum:
+              oneOf:
+              - type: number
+              - type: 'null'
+            maximum:
+              oneOf:
+              - type: number
+              - type: 'null'
+            whole_number:
+              type: boolean
+            max_length:
+              oneOf:
+              - type: integer
+              - type: 'null'
+            can_decline:
+              type: boolean
+            checked_privately:
+              type: boolean
+            other_replies:
+              type: array
+              items:
+                type: string
+          required:
+          - kind
+          - can_decline
+          - checked_privately
+          - other_replies
+          additionalProperties: false
+        answered:
+          type: array
+          items:
+            type: object
+            properties:
+              ref:
+                type: string
+                pattern: ^s[0-9]{3}$
+              question:
+                type: string
+              answer_label:
+                type: string
+            required:
+            - ref
+            - question
+            - answer_label
+            additionalProperties: false
+          description: Earlier answers the tester may correct. Verification answers are never listed.
+        how_it_ended:
+          type: object
+          properties:
+            label:
+              type: string
+            completed:
+              type: boolean
+            detail_label:
+              type: string
+          required:
+          - label
+          - completed
+          - detail_label
+          additionalProperties: false
+        last_reply:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+            label:
+              type: string
+            reason:
+              type: string
+            repeated:
+              type: boolean
+          required:
+          - accepted
+          additionalProperties: false
+        turn_token:
+          type: string
+          pattern: ^t-[0-9]{4,9}$
+        flow_path:
+          type: object
+          description: Question titles this test has passed, so the conversation flow can mark the path taken.
+          properties:
+            asked:
+              type: array
+              items:
+                type: string
+            not_asked:
+              type: array
+              items:
+                type: string
+            current:
+              oneOf:
+              - type: string
+              - type: 'null'
+          required:
+          - asked
+          - not_asked
+          - current
+          additionalProperties: false
+        version_unavailable_during_run:
+          type: boolean
+        advanced:
+          type: object
+          description: Only when the request carried `advanced`.
+          properties:
+            requested_delivery_mode:
+              $ref: '#/components/schemas/ConversationDeliveryMode'
+            delivery_mode:
+              $ref: '#/components/schemas/ConversationDeliveryMode'
+            fell_back:
+              type: boolean
+          required:
+          - requested_delivery_mode
+          - delivery_mode
+          - fell_back
+          additionalProperties: false
+      required:
+      - test_id
+      - survey
+      - simulation
+      - progress
+      - assistant_turns
+      - answered
+      - turn_token
+      - flow_path
+      - version_unavailable_during_run
+      additionalProperties: false
+    ConversationTestPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              test_id:
+                type: string
+                format: uuid
+              survey:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  version_no:
+                    type: integer
+                required:
+                - title
+                - version_no
+                additionalProperties: false
+              started_at:
+                type: string
+                format: date-time
+              ended:
+                type: boolean
+              how_it_ended_label:
+                oneOf:
+                - type: string
+                - type: 'null'
+            required:
+            - test_id
+            - survey
+            - started_at
+            - ended
+            - how_it_ended_label
+            additionalProperties: false
+        next_cursor:
+          oneOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - next_cursor
+      additionalProperties: false
+    ConversationTestSummary:
+      type: object
+      properties:
+        survey:
+          type: object
+          properties:
+            title:
+              type: string
+            version_no:
+              type: integer
+          required:
+          - title
+          - version_no
+          additionalProperties: false
+        simulation:
+          type: boolean
+        ended:
+          type: boolean
+        how_it_ended:
+          oneOf:
+          - type: object
+            properties:
+              label:
+                type: string
+              completed:
+                type: boolean
+              detail_label:
+                type: string
+            required:
+            - label
+            - completed
+            - detail_label
+            additionalProperties: false
+          - type: 'null'
+        verification:
+          type: object
+          properties:
+            label:
+              type: string
+            attempts_used:
+              type: integer
+            attempts_allowed:
+              type: integer
+          required:
+          - label
+          - attempts_used
+          - attempts_allowed
+          additionalProperties: false
+        questions_asked:
+          type: array
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                oneOf:
+                - type: string
+                - type: 'null'
+              mandatory:
+                type: boolean
+              answer_label:
+                type: string
+              status_label:
+                type: string
+              changed_label:
+                type: string
+            required:
+            - section
+            - question
+            - mandatory
+            - status_label
+            additionalProperties: false
+        not_needed:
+          type: array
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                oneOf:
+                - type: string
+                - type: 'null'
+              mandatory:
+                type: boolean
+              reason_label:
+                type: string
+            required:
+            - section
+            - question
+            - reason_label
+            additionalProperties: false
+        could_not_be_decided:
+          type: array
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                oneOf:
+                - type: string
+                - type: 'null'
+              mandatory:
+                type: boolean
+              reason_label:
+                type: string
+            required:
+            - section
+            - question
+            - reason_label
+            additionalProperties: false
+        mandatory_outstanding:
+          type: array
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                oneOf:
+                - type: string
+                - type: 'null'
+              mandatory:
+                type: boolean
+            required:
+            - section
+            - question
+            - mandatory
+            additionalProperties: false
+        mandatory_declined:
+          type: array
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                oneOf:
+                - type: string
+                - type: 'null'
+              mandatory:
+                type: boolean
+            required:
+            - section
+            - question
+            - mandatory
+            additionalProperties: false
+        evidence:
+          type: object
+          properties:
+            label:
+              type: string
+            questions_requiring_evidence:
+              type: integer
+          required:
+          - label
+          - questions_requiring_evidence
+          additionalProperties: false
+        requests:
+          type: array
+          items:
+            type: string
+      required:
+      - survey
+      - simulation
+      - ended
+      - how_it_ended
+      - verification
+      - questions_asked
+      - not_needed
+      - could_not_be_decided
+      - mandatory_outstanding
+      - mandatory_declined
+      - evidence
+      - requests
+      additionalProperties: false
+    ConversationFlow:
+      type: object
+      properties:
+        survey:
+          type: object
+          properties:
+            title:
+              type: string
+            version_no:
+              type: integer
+          required:
+          - title
+          - version_no
+          additionalProperties: false
+        test_only:
+          type: boolean
+        steps:
+          type: array
+          items:
+            type: object
+            description: kind SAID, CHECK or SECTION. A SECTION lists its questions and statements by title with "when to ask" as a sentence, the answer expected and any answer branches.
+            properties:
+              kind:
+                type: string
+                enum:
+                - SAID
+                - CHECK
+                - SECTION
+              title:
+                type: string
+            required:
+            - kind
+            - title
+            additionalProperties: true
+        can_happen_at_any_point:
+          type: array
+          items:
+            type: string
+        endings:
+          type: array
+          items:
+            type: string
+      required:
+      - survey
+      - test_only
+      - steps
+      - can_happen_at_any_point
+      - endings
+      additionalProperties: false
+    WorkflowSnapshotView:
+      type: object
+      properties:
+        view:
+          type: string
+          enum:
+          - CANONICAL
+          - PROVIDER
+        snapshot_hash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        size:
+          type: object
+          properties:
+            characters:
+              type: integer
+            approx_tokens:
+              type: integer
+              description: 'ESTIMATE: characters / 4. No model tokenizer is used.'
+          required:
+          - characters
+          - approx_tokens
+          additionalProperties: false
+        token_count_is_estimate:
+          type: boolean
+          enum:
+          - true
+        snapshot:
+          type: object
+          description: 'CANONICAL: `workflow-snapshot.v1` (conversation-schemas/workflow-snapshot.v1.schema.json). Internal; never given to a model.'
+        delivery_mode:
+          $ref: '#/components/schemas/ConversationDeliveryMode'
+        kind:
+          type: string
+          enum:
+          - SESSION_START
+          - UPDATE
+        release:
+          type: string
+          enum:
+          - BEFORE_VERIFICATION
+          - VERIFIED
+        context_hash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        context:
+          type: object
+          description: 'PROVIDER, format=json: `conversation-context.v1`.'
+        prompt:
+          type: string
+          description: 'PROVIDER, format=prompt: the readable prompt.'
+      required:
+      - view
+      - snapshot_hash
+      - size
+      - token_count_is_estimate
+      additionalProperties: false
+    ConversationContextView:
+      type: object
+      properties:
+        view:
+          type: string
+          enum:
+          - PROVIDER
+        delivery_mode:
+          $ref: '#/components/schemas/ConversationDeliveryMode'
+        kind:
+          type: string
+          enum:
+          - SESSION_START
+          - UPDATE
+        snapshot_hash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        context_hash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        size:
+          type: object
+          properties:
+            characters:
+              type: integer
+            approx_tokens:
+              type: integer
+              description: 'ESTIMATE: characters / 4. No model tokenizer is used.'
+          required:
+          - characters
+          - approx_tokens
+          additionalProperties: false
+        token_count_is_estimate:
+          type: boolean
+          enum:
+          - true
+        context:
+          type: object
+          description: 'format=json: `conversation-context.v1`.'
+        prompt:
+          type: string
+          description: format=prompt.
+      required:
+      - view
+      - delivery_mode
+      - kind
+      - snapshot_hash
+      - context_hash
+      - size
+      - token_count_is_estimate
+      additionalProperties: false
+    ConversationTestTrace:
+      type: object
+      properties:
+        test_id:
+          type: string
+          format: uuid
+        snapshot_hash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        requested_delivery_mode:
+          $ref: '#/components/schemas/ConversationDeliveryMode'
+        delivery_mode:
+          $ref: '#/components/schemas/ConversationDeliveryMode'
+        status:
+          type: string
+        conversation_disposition:
+          type: string
+        end_reason:
+          oneOf:
+          - type: string
+          - type: 'null'
+        verification_status:
+          type: string
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              seq:
+                type: integer
+              event_type:
+                type: string
+              occurred_at:
+                type: string
+                format: date-time
+            required:
+            - seq
+            - event_type
+            - occurred_at
+            additionalProperties: true
+        responses:
+          type: array
+          items:
+            type: object
+            properties:
+              question_key:
+                type: string
+              revision_no:
+                type: integer
+              answer_status:
+                type: string
+              checked_privately:
+                type: boolean
+            required:
+            - question_key
+            - revision_no
+            - answer_status
+            - checked_privately
+            additionalProperties: true
+      required:
+      - test_id
+      - snapshot_hash
+      - requested_delivery_mode
+      - delivery_mode
+      - status
+      - conversation_disposition
+      - end_reason
+      - verification_status
+      - events
+      - responses
+      additionalProperties: false
+    ConversationToolResult:
+      type: object
+      description: '`conversation-tools.v1` result. The same object in every delivery mode.'
+      properties:
+        call_id:
+          type: string
+        result:
+          type: string
+          enum:
+          - ACCEPTED
+          - REJECTED
+          - REPLAYED
+        outcome:
+          type: string
+        error_code:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              pointer:
+                type: string
+              code:
+                type: string
+            required:
+            - pointer
+            - code
+            additionalProperties: false
+        state_version:
+          type: integer
+        turn_token:
+          type: string
+        directive:
+          type: object
+          description: '`conversation-context.v1` `$defs/directive`: the authoritative next turn, by opaque alias.'
+      required:
+      - call_id
+      - result
+      - state_version
+      - turn_token
+      - directive
+      additionalProperties: false
+    ConversationTestProblem:
+      type: object
+      description: Problem for a conversation test conflict. `STALE_TURN` carries `current`; `CONTEXT_BUDGET_EXCEEDED` carries the measured size and the budget.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{1,63}$
+        correlation_id:
+          type: string
+        detail:
+          type: string
+        current:
+          $ref: '#/components/schemas/ConversationTurn'
+        delivery_mode:
+          $ref: '#/components/schemas/ConversationDeliveryMode'
+        characters:
+          type: integer
+        approx_tokens:
+          type: integer
+          description: ESTIMATE.
+        budget_tokens:
+          type: integer
+        token_count_is_estimate:
+          type: boolean
+      required:
+      - type
+      - title
+      - status
+      - code
+      - correlation_id
       additionalProperties: false

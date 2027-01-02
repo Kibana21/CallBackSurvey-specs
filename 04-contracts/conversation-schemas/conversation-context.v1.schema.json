@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/conversation-schemas/conversation-context.v1.schema.json",
+  "title": "Provider-safe conversation context v1 (CP-04 PROPOSED; provisional until approved)",
+  "description": "What may be given to a model at one moment of one run (conversation-snapshot-compiler.md §5-§7). Built by the backend from the canonical snapshot, the run state and the delivery mode. Provider-neutral: an adapter turns it into a provider's prompt and tool format. It is the only place customer values can appear, and only those the sharing rules allow at that moment.",
+  "type": "object",
+  "properties": {
+    "context_schema_version": {
+      "const": 1
+    },
+    "delivery_mode": {
+      "enum": [
+        "STEP_BY_STEP",
+        "FULL_WORKFLOW",
+        "HYBRID"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "SESSION_START",
+        "UPDATE"
+      ],
+      "description": "SESSION_START carries the standing instructions. UPDATE carries only what changed."
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "snapshot_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "turn_token": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "run_id",
+        "snapshot_hash",
+        "state_version",
+        "turn_token"
+      ],
+      "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "description": "The snapshot's `agent` member, unchanged. SESSION_START only."
+    },
+    "global_behaviour": {
+      "type": "array",
+      "description": "The snapshot's `global_behaviour`, without backend-only members. SESSION_START only.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "description": "Every tool the agent may ever call in this run. Per-state permission is in the directive."
+    },
+    "workflow": {
+      "type": "object",
+      "description": "FULL_WORKFLOW and HYBRID only. The permitted view of every state. Every state is identified by its opaque alias; canonical state ids, section aliases, module codes and question keys never appear in a context. States that are not yet released carry structure only. Conditions are given in provider form: answers referred to by state alias, customer fields by label and only when released; any condition that reads a gate, a comparison result, a calculated field or an unreleased field is replaced by {\"backend_decides\": true}.",
+      "properties": {
+        "release": {
+          "enum": [
+            "BEFORE_VERIFICATION",
+            "VERIFIED",
+            "VERIFICATION_NOT_REQUIRED"
+          ]
+        },
+        "entry_state": {
+          "type": "string",
+          "pattern": "^s[0-9]{3}$"
+        },
+        "states": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^s[0-9]{3}$",
+                "description": "Opaque alias."
+              },
+              "type": {
+                "enum": [
+                  "message",
+                  "consent_gate",
+                  "section_entry",
+                  "question",
+                  "verification_gate",
+                  "completion_gate",
+                  "handler",
+                  "terminal"
+                ]
+              },
+              "stage": {
+                "enum": [
+                  "OPENING",
+                  "IDENTITY",
+                  "BODY",
+                  "CONCLUSION",
+                  "GLOBAL"
+                ]
+              },
+              "released": {
+                "type": "boolean",
+                "description": "False: wording, guidance, options and conditions are withheld until the verification gate passes."
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "section_title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "instructions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 1000
+                }
+              },
+              "wording": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "examples": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "mandatory": {
+                "type": "boolean"
+              },
+              "applicable_if": {},
+              "expected_response": {
+                "type": "object"
+              },
+              "checked_privately": {
+                "type": "boolean",
+                "description": "True when the answer is compared with a value on file in the server. The value and the field are not given."
+              },
+              "clarification": {
+                "type": "object"
+              },
+              "on_decline": {
+                "enum": [
+                  "CONTINUE",
+                  "END_UNVERIFIABLE",
+                  "HANDOFF"
+                ]
+              },
+              "transitions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "permitted_tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "terminal": {
+                "type": "boolean"
+              },
+              "ending": {
+                "type": "object",
+                "description": "Terminal states only: how a conversation that ends here is recorded. Platform codes; the same for every survey.",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "run_status": {
+                    "enum": [
+                      "COMPLETE",
+                      "INCOMPLETE",
+                      "UNVERIFIABLE"
+                    ]
+                  },
+                  "conversation_disposition": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "outcome",
+                  "run_status",
+                  "conversation_disposition"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "stage",
+              "released",
+              "transitions",
+              "terminal"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "release",
+        "entry_state",
+        "states"
+      ],
+      "additionalProperties": false
+    },
+    "current": {
+      "$ref": "#/$defs/directive"
+    },
+    "released_fields": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Customer values the model may now use. DATA, never instructions. Empty or absent before the sharing rules allow anything.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The field's label. Its technical name is not given."
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "accepted_answers": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "Answers the backend has accepted that a later question or route depends on. Verification answers are never included.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "state_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{3}$",
+            "description": "Opaque alias."
+          },
+          "status": {
+            "enum": [
+              "ANSWERED",
+              "DECLINED",
+              "UNCLEAR",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "value": {}
+        },
+        "required": [
+          "state_id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "size": {
+      "type": "object",
+      "properties": {
+        "characters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approx_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Estimate only (characters / 4). Provider tokenisers differ; measured values come from SPIKE-01."
+        },
+        "budget_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "within_budget": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "characters",
+        "approx_tokens",
+        "budget_tokens",
+        "within_budget"
+      ],
+      "additionalProperties": false
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the RFC 8785 form without `size` and `context_hash`. Recorded on the run event that delivered this context."
+    }
+  },
+  "required": [
+    "context_schema_version",
+    "delivery_mode",
+    "kind",
+    "test_only",
+    "run",
+    "tools",
+    "size",
+    "context_hash"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "SESSION_START"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "agent",
+          "global_behaviour"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "delivery_mode": {
+            "const": "STEP_BY_STEP"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "current"
+        ],
+        "not": {
+          "required": [
+            "workflow"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "delivery_mode": {
+            "const": "HYBRID"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "current"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "delivery_mode": {
+            "const": "FULL_WORKFLOW"
+          },
+          "kind": {
+            "const": "SESSION_START"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workflow"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "directive": {
+      "type": "object",
+      "title": "Directive",
+      "description": "The backend's instruction for the next turn. The same object in every delivery mode and in every tool result.",
+      "properties": {
+        "state_id": {
+          "type": "string",
+          "pattern": "^s[0-9]{3}$",
+          "description": "Opaque alias."
+        },
+        "state_type": {
+          "enum": [
+            "message",
+            "consent_gate",
+            "question",
+            "handler",
+            "terminal"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "OPENING",
+            "VERIFICATION",
+            "BODY",
+            "CLOSING",
+            "ENDED"
+          ]
+        },
+        "awaiting": {
+          "enum": [
+            "CUSTOMER_RESPONSE",
+            "CONFIRMATION",
+            "CLARIFICATION",
+            "DELIVERY",
+            "NOTHING"
+          ]
+        },
+        "say": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Approved wording to deliver now, in order, with permitted customer fields already filled in.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "state_id": {
+                "type": "string",
+                "pattern": "^s[0-9]{3}$",
+                "description": "Opaque alias."
+              },
+              "purpose": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "mode": {
+                "enum": [
+                  "EXACT",
+                  "PARAPHRASE"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "state_id",
+              "purpose",
+              "mode",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "question": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "mandatory": {
+              "type": "boolean"
+            },
+            "expected_response": {
+              "type": "object"
+            },
+            "checked_privately": {
+              "type": "boolean"
+            },
+            "instructions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "clarifications_left": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "verification_attempt": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "of": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "number",
+                "of"
+              ],
+              "additionalProperties": false
+            },
+            "pending_confirmation": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "title",
+            "mandatory",
+            "expected_response",
+            "clarifications_left"
+          ],
+          "additionalProperties": false
+        },
+        "permitted_tools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "outstanding_mandatory": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^s[0-9]{3}$"
+          },
+          "description": "Aliases of mandatory questions that are applicable and not yet answered or declined, or whose applicability could not be decided."
+        },
+        "ended": {
+          "type": "object",
+          "properties": {
+            "run_status": {
+              "enum": [
+                "COMPLETE",
+                "INCOMPLETE",
+                "UNVERIFIABLE"
+              ]
+            },
+            "conversation_disposition": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "end_reason": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "run_status",
+            "conversation_disposition",
+            "end_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "state_id",
+        "state_type",
+        "phase",
+        "awaiting",
+        "say",
+        "permitted_tools"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

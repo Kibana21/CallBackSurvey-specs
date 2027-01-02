@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://callbacksurvey.example.invalid/schemas/conversation-schemas/workflow-snapshot.v1.schema.json",
+  "title": "Canonical conversation workflow snapshot v1 (CP-04 PROPOSED; provisional until approved)",
+  "description": "The complete, immutable structural definition of one conversation, compiled by the server from one frozen survey version and one program version (conversation-snapshot-compiler.md). It is a canonical directed graph: states with the ids of the survey's compiled graph, and transitions whose conditions are condition.v1 documents. It contains configuration only: no customer value, no answer on file, no credential. Nobody writes this document by hand. The integrity hash is the SHA-256 of the RFC 8785 form of this document with the `integrity` member removed. This is NOT what a model receives: the provider-safe context (conversation-context.v1) is derived from it.",
+  "type": "object",
+  "properties": {
+    "snapshot_schema_version": { "const": 1 },
+    "compiler_version": { "type": "string", "pattern": "^cp[0-9]{2}-snapshot-[0-9]+$" },
+    "graph_compiler_version": { "type": "string", "maxLength": 40, "description": "compiler_version of the survey's frozen graph that was read." },
+    "test_only": { "type": "boolean", "description": "True when any source artefact is test-only. No production-approved configuration exists (configuration-authoring.md §7.5)." },
+    "integrity": {
+      "type": "object",
+      "properties": {
+        "algorithm": { "const": "sha256-rfc8785" },
+        "snapshot_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      },
+      "required": ["algorithm", "snapshot_hash"], "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "description": "Exactly what was compiled. Identifiers and content hashes only; no lifecycle state, because state changes and the snapshot must not.",
+      "properties": {
+        "survey": {
+          "type": "object",
+          "properties": {
+            "code": { "$ref": "#/$defs/code" }, "market_code": { "type": "string", "maxLength": 8 },
+            "version_no": { "type": "integer", "minimum": 1 }, "version_id": { "$ref": "#/$defs/uuid" },
+            "definition_hash": { "$ref": "#/$defs/hash" }, "title": { "type": "string", "maxLength": 200 },
+            "focus": { "type": "string", "maxLength": 2000 }
+          },
+          "required": ["code", "version_no", "version_id", "definition_hash", "title"], "additionalProperties": false
+        },
+        "program": {
+          "type": "object",
+          "properties": {
+            "code": { "$ref": "#/$defs/code" }, "market_code": { "type": "string", "maxLength": 8 },
+            "version_no": { "type": "integer", "minimum": 1 }, "version_id": { "$ref": "#/$defs/uuid" },
+            "input_schema_hash": { "$ref": "#/$defs/hash" }
+          },
+          "required": ["code", "version_no", "version_id", "input_schema_hash"], "additionalProperties": false
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "code": { "$ref": "#/$defs/code" }, "version_no": { "type": "integer", "minimum": 1 },
+            "content_hash": { "$ref": "#/$defs/hash" }
+          },
+          "required": ["code", "version_no", "content_hash"], "additionalProperties": false
+        },
+        "sections": {
+          "type": "array", "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "alias": { "$ref": "#/$defs/key" }, "kind": { "enum": ["OPENING", "IDENTITY", "STANDARD", "CONCLUSION"] },
+              "title": { "type": "string", "maxLength": 200 }, "inline": { "type": "boolean" },
+              "module_code": { "$ref": "#/$defs/code" }, "version_no": { "type": "integer", "minimum": 1 },
+              "content_hash": { "$ref": "#/$defs/hash" }
+            },
+            "required": ["alias", "kind", "title", "inline"], "additionalProperties": false
+          }
+        }
+      },
+      "required": ["survey", "program", "profile", "sections"], "additionalProperties": false
+    },
+    "agent": {
+      "type": "object",
+      "description": "Instructions for the whole conversation, taken from the pinned conversation style, the platform rules and the survey's permitted overrides.",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 1000 },
+        "organisation_spoken": { "$ref": "#/$defs/text" },
+        "unit_spoken": { "$ref": "#/$defs/text" },
+        "tone": { "type": "string", "maxLength": 1000 },
+        "language": {
+          "type": "object",
+          "properties": {
+            "default": { "$ref": "#/$defs/lang" },
+            "supported": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/lang" } }
+          },
+          "required": ["default", "supported"], "additionalProperties": false
+        },
+        "instructions": { "$ref": "#/$defs/lines", "description": "The style's own instructions, in order." },
+        "platform_rules": { "$ref": "#/$defs/rules", "description": "Fixed by the platform; not editable by authors." },
+        "boundaries": { "$ref": "#/$defs/rules" },
+        "privacy_rules": { "$ref": "#/$defs/rules" },
+        "response_handling": {
+          "type": "object",
+          "properties": {
+            "acknowledgement_style": { "type": "string", "maxLength": 500 },
+            "default_max_clarifications": { "type": "integer", "minimum": 0, "maximum": 3 },
+            "confirm_low_confidence": { "type": "boolean" },
+            "filler_response": { "$ref": "#/$defs/text" },
+            "unclear_response": { "$ref": "#/$defs/text" },
+            "interruptions": { "type": "string", "maxLength": 500 },
+            "off_topic": { "type": "string", "maxLength": 500 }
+          },
+          "required": ["default_max_clarifications", "confirm_low_confidence"], "additionalProperties": false
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "required": { "type": "boolean" },
+            "state_ids": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/state_id" } },
+            "max_attempts": { "type": "integer", "minimum": 1, "maximum": 3 }
+          },
+          "required": ["required"], "additionalProperties": false
+        },
+        "disclosure": {
+          "type": "object",
+          "properties": { "required": { "const": true }, "state_ids": { "type": "array", "items": { "$ref": "#/$defs/state_id" } } },
+          "required": ["required", "state_ids"], "additionalProperties": false
+        }
+      },
+      "required": ["name", "role", "language", "instructions", "platform_rules", "boundaries", "privacy_rules", "response_handling", "verification", "disclosure"],
+      "additionalProperties": false
+    },
+    "fields": {
+      "type": "array", "maxItems": 500,
+      "description": "Every customer field or calculated field the conversation reads, with the most open sharing the survey and program allow. Names and labels only; never a value.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact": { "type": "string", "maxLength": 300 },
+          "label": { "type": "string", "maxLength": 200 },
+          "classification": { "enum": ["INTERNAL", "CONFIDENTIAL", "PII", "SENSITIVE_PII"] },
+          "exposure": { "enum": ["IMMEDIATE", "POST_VERIFICATION", "BACKEND_ONLY"] },
+          "used_for": { "type": "array", "uniqueItems": true, "items": { "enum": ["WORDING", "CONDITION", "COMPARISON"] } }
+        },
+        "required": ["fact", "label", "classification", "exposure", "used_for"], "additionalProperties": false
+      }
+    },
+    "entry_state": { "$ref": "#/$defs/state_id" },
+    "states": { "type": "array", "minItems": 1, "maxItems": 2000, "items": { "$ref": "#/$defs/state" } },
+    "global_behaviour": {
+      "type": "array", "maxItems": 40,
+      "description": "What can happen at any point, outside the ordinary flow, and where it leads.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": { "enum": ["WRONG_NUMBER", "NOT_AVAILABLE", "CONSENT_REFUSED", "CALLBACK_REQUESTED", "CUSTOMER_REFUSED", "OPT_OUT", "HUMAN_HANDOFF", "UNSUPPORTED_LANGUAGE", "IDENTITY_FAILED", "INACTIVITY", "REPEATED_UNCLEAR", "MAX_DURATION", "INTERRUPTED", "TECHNICAL_FAILURE", "COMPLETED"] },
+          "description": { "type": "string", "maxLength": 500 },
+          "raised_by": { "enum": ["AGENT_TOOL", "ENGINE", "CHANNEL", "OPERATOR"] },
+          "tool": { "type": "string", "maxLength": 64 },
+          "available": { "enum": ["ANY_STATE", "OPENING_ONLY", "PER_STATE"] },
+          "handler_state": { "$ref": "#/$defs/state_id" },
+          "ends_at": { "$ref": "#/$defs/state_id" },
+          "behaviour": { "type": "string", "maxLength": 500 }
+        },
+        "required": ["event", "description", "raised_by", "available"], "additionalProperties": false
+      }
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "contract": { "const": "conversation-tools.v1" },
+        "names": { "type": "array", "uniqueItems": true, "items": { "type": "string", "maxLength": 64 } }
+      },
+      "required": ["contract", "names"], "additionalProperties": false
+    },
+    "evaluation_context": {
+      "type": "object",
+      "description": "References for later post-call evaluation (CP-06). Nothing here produces an outcome.",
+      "properties": {
+        "authority": { "const": "POST_CALL_EVALUATION" },
+        "outcome_candidates": { "type": "array", "items": { "enum": ["PASS", "REVIEW", "ESCALATE", "UNVERIFIABLE"] }, "uniqueItems": true },
+        "required_responses": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/state_id" }, "description": "Mandatory questions. Whether each applies is decided during the run." },
+        "completion_condition": { "type": "string", "maxLength": 500 },
+        "indicator_tags": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 64 } },
+        "configuration_ref": {
+          "type": "object",
+          "properties": { "survey_version_id": { "$ref": "#/$defs/uuid" }, "pointer": { "const": "/evaluation" } },
+          "required": ["survey_version_id", "pointer"], "additionalProperties": false
+        }
+      },
+      "required": ["authority", "outcome_candidates", "required_responses", "completion_condition", "configuration_ref"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["snapshot_schema_version", "compiler_version", "graph_compiler_version", "test_only", "integrity", "source", "agent", "fields", "entry_state", "states", "global_behaviour", "tools", "evaluation_context"],
+  "additionalProperties": false,
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" },
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "lang": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "state_id": {
+      "type": "string", "maxLength": 200,
+      "pattern": "^(frame:(opening|disclosure|closing)|gate:(disclosure|identity|completion)|section:[a-z][a-z0-9_]{0,63}|step:[a-z][a-z0-9_]{0,63}\\.[a-z][a-z0-9_]{0,63}|handler:[a-z][a-z0-9_]{0,63}|end:[A-Z][A-Z0-9_]{1,40})$",
+      "description": "Stable: the node id of the survey's compiled graph. It depends only on the section alias and the question key, so it does not change when wording, order or other sections change."
+    },
+    "text": {
+      "type": "object", "minProperties": 1, "maxProperties": 10,
+      "propertyNames": { "pattern": "^[a-z]{2}$" },
+      "additionalProperties": { "type": "string", "maxLength": 4000 },
+      "description": "Language -> approved wording. May contain {{input:...}} tokens; their sharing rules are in `slots`."
+    },
+    "lines": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 1000 } },
+    "rules": {
+      "type": "array", "maxItems": 50,
+      "items": {
+        "type": "object",
+        "properties": { "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,40}$" }, "text": { "type": "string", "maxLength": 500 } },
+        "required": ["code", "text"], "additionalProperties": false
+      }
+    },
+    "condition": { "$ref": "https://callbacksurvey.example.invalid/schemas/survey-schemas/condition.v1.schema.json" },
+    "wording": {
+      "type": "object",
+      "properties": {
+        "purpose": { "type": "string", "maxLength": 40, "description": "Which piece of wording this is, e.g. greeting, ai_disclosure, prompt." },
+        "mode": { "enum": ["EXACT", "PARAPHRASE"] },
+        "text": { "$ref": "#/$defs/text" },
+        "slots": {
+          "type": "array", "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "token": { "type": "string", "maxLength": 340 },
+              "fact": { "type": "string", "maxLength": 300 },
+              "label": { "type": "string", "maxLength": 200 },
+              "exposure": { "enum": ["IMMEDIATE", "POST_VERIFICATION", "BACKEND_ONLY"] },
+              "has_fallback": { "type": "boolean" },
+              "fallback": { "$ref": "#/$defs/text", "description": "Authored wording used when the optional value is absent (survey token_fallbacks)." }
+            },
+            "required": ["token", "fact", "label", "exposure", "has_fallback"], "additionalProperties": false
+          }
+        }
+      },
+      "required": ["purpose", "mode", "text"], "additionalProperties": false
+    },
+    "expected_response": {
+      "type": "object",
+      "description": "The shape of an acceptable answer: type, permitted values and limits. It never says which answer is favourable.",
+      "properties": {
+        "type": { "enum": ["YES_NO", "SINGLE_CHOICE", "MULTI_SELECT", "NUMBER", "FREE_TEXT", "CONSENT"] },
+        "options": {
+          "type": "array", "minItems": 2, "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "string", "maxLength": 64 }, "label": { "$ref": "#/$defs/text" },
+              "aliases": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 100 } }
+            },
+            "required": ["value", "label"], "additionalProperties": false
+          }
+        },
+        "min_selected": { "type": "integer", "minimum": 0 }, "max_selected": { "type": "integer", "minimum": 1 },
+        "number_kind": { "enum": ["INTEGER", "DECIMAL"] },
+        "minimum": { "type": "string", "maxLength": 40 }, "maximum": { "type": "string", "maxLength": 40 },
+        "max_length": { "type": "integer", "minimum": 1, "maximum": 4000 },
+        "statuses": { "type": "array", "items": { "enum": ["ANSWERED", "DECLINED", "UNCLEAR"] }, "uniqueItems": true }
+      },
+      "required": ["type", "statuses"], "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["DEFAULT", "ROUTE", "APPLICABILITY_SKIP", "DECLINE", "CLARIFICATION_LIMIT", "GATE_PASS", "GATE_FAIL", "HANDLER"] },
+        "order": { "type": "integer", "minimum": 0 },
+        "when": { "$ref": "#/$defs/condition", "description": "ROUTE and GATE_PASS only. Taken when TRUE; UNKNOWN is not taken." },
+        "to": { "$ref": "#/$defs/state_id" },
+        "label": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["kind", "to"], "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/state_id" },
+        "alias": { "type": "string", "pattern": "^s[0-9]{3}$", "description": "Opaque identifier used in EVERYTHING a model sees or sends (contexts, directives, tool calls). Assigned in state order, unique in the snapshot, part of the hashed content. It carries no meaning: a canonical id such as step:replacement.downsides_explained would disclose the customer's matter before verification, so canonical ids never leave the backend except to authorised staff." },
+        "type": { "enum": ["message", "consent_gate", "section_entry", "question", "verification_gate", "completion_gate", "handler", "terminal"] },
+        "stage": { "enum": ["OPENING", "IDENTITY", "BODY", "CONCLUSION", "GLOBAL"] },
+        "visibility": { "enum": ["ALWAYS", "AFTER_VERIFICATION"], "description": "When the state's content may be given to a model. Before release only the opaque alias, type, stage, mandatory flag and transition kinds and alias targets are permitted: no title, section, wording, option, condition, instruction or example." },
+        "section": { "$ref": "#/$defs/key" },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "instructions": { "$ref": "#/$defs/lines" },
+        "wording": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/wording" } },
+        "examples": {
+          "type": "array", "maxItems": 10,
+          "items": {
+            "type": "object",
+            "properties": { "customer": { "type": "string", "maxLength": 500 }, "agent": { "type": "string", "maxLength": 500 }, "note": { "type": "string", "maxLength": 500 } },
+            "additionalProperties": false
+          }
+        },
+        "mandatory": { "type": "boolean" },
+        "applicable_if": { "$ref": "#/$defs/condition" },
+        "expected_response": { "$ref": "#/$defs/expected_response" },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "comparison": {
+              "type": "object",
+              "description": "Answer on file. Compared in the server only. `reference_fact` names the field; its value is never in any snapshot or context.",
+              "properties": {
+                "mode": { "const": "SERVER_SIDE" },
+                "match": { "enum": ["EXACT", "CASE_INSENSITIVE", "NUMERIC_TOLERANCE", "DATE"] },
+                "tolerance": { "type": "string", "maxLength": 40 },
+                "reference_fact": { "type": "string", "maxLength": 300 }
+              },
+              "required": ["mode", "match", "reference_fact"], "additionalProperties": false
+            },
+            "evidence_required": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "clarification": {
+          "type": "object",
+          "properties": { "max": { "type": "integer", "minimum": 0, "maximum": 3 }, "wording": { "$ref": "#/$defs/text" } },
+          "required": ["max"], "additionalProperties": false
+        },
+        "confirmation": {
+          "type": "object",
+          "properties": { "low_confidence": { "type": "boolean" } },
+          "required": ["low_confidence"], "additionalProperties": false
+        },
+        "on_decline": { "enum": ["CONTINUE", "END_UNVERIFIABLE", "HANDOFF"] },
+        "remedial": {
+          "type": "object",
+          "properties": { "when": { "$ref": "#/$defs/condition" }, "text": { "$ref": "#/$defs/text" } },
+          "required": ["when", "text"], "additionalProperties": false
+        },
+        "candidate_flags": {
+          "type": "object",
+          "description": "Authored per answer value. Candidates only (ADR-009). Never given to a model.",
+          "additionalProperties": { "enum": ["OK", "CONCERN", "RED_FLAG"] }
+        },
+        "gate": {
+          "type": "object",
+          "properties": {
+            "name": { "enum": ["disclosure", "identity", "completion"] },
+            "max_attempts": { "type": "integer", "minimum": 1, "maximum": 3 },
+            "retry_states": { "type": "array", "items": { "$ref": "#/$defs/state_id" } }
+          },
+          "required": ["name"], "additionalProperties": false
+        },
+        "handler": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "maxLength": 40 },
+            "capture": { "enum": ["PREFERRED_TIME_TEXT"] }
+          },
+          "required": ["name"], "additionalProperties": false
+        },
+        "ending": {
+          "type": "object",
+          "description": "terminal states only. Default run status and conversation disposition; the engine refines them from how the ending was reached (cp04-data-model.md §5).",
+          "properties": {
+            "outcome": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,40}$" },
+            "run_status": { "enum": ["COMPLETE", "INCOMPLETE", "UNVERIFIABLE"] },
+            "conversation_disposition": { "enum": ["COMPLETED", "WRONG_PERSON", "REFUSED", "CALLBACK_REQUESTED", "UNRESPONSIVE", "IDENTITY_UNVERIFIED", "UNSUPPORTED_LANGUAGE", "INCOMPLETE"] }
+          },
+          "required": ["outcome", "run_status", "conversation_disposition"], "additionalProperties": false
+        },
+        "transitions": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/transition" } },
+        "permitted_tools": { "type": "array", "uniqueItems": true, "maxItems": 12, "items": { "type": "string", "maxLength": 64 } },
+        "terminal": { "type": "boolean" }
+      },
+      "required": ["id", "alias", "type", "stage", "visibility", "title", "transitions", "permitted_tools", "terminal"],
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "question" } } }, "then": { "required": ["section", "wording", "mandatory", "expected_response", "clarification", "on_decline"] } },
+        { "if": { "properties": { "type": { "const": "terminal" } } }, "then": { "required": ["ending"], "properties": { "terminal": { "const": true }, "transitions": { "maxItems": 0 }, "permitted_tools": { "maxItems": 0 } } }, "else": { "properties": { "terminal": { "const": false } } } },
+        { "if": { "properties": { "type": { "enum": ["verification_gate", "completion_gate", "consent_gate"] } } }, "then": { "required": ["gate"] } },
+        { "if": { "properties": { "type": { "const": "handler" } } }, "then": { "required": ["handler"] } }
+      ]
+    }
+  }
+}

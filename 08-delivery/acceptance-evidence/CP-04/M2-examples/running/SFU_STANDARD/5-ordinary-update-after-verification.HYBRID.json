@@ -1,0 +1,125 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "HYBRID",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 6,
+    "turn_token": "t-0006"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s013",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s013",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "Would you like someone to contact you again about this?"
+      }
+    ],
+    "question": {
+      "title": "Preferred follow-up",
+      "mandatory": false,
+      "expected_response": {
+        "type": "SINGLE_CHOICE",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ],
+        "options": [
+          {
+            "value": "YES_PHONE",
+            "label": {
+              "en": "Yes, by phone"
+            }
+          },
+          {
+            "value": "YES_EMAIL",
+            "label": {
+              "en": "Yes, by email"
+            }
+          },
+          {
+            "value": "NO",
+            "label": {
+              "en": "No, thank you"
+            }
+          }
+        ]
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": []
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    },
+    {
+      "state_id": "s010",
+      "status": "ANSWERED",
+      "value": false
+    },
+    {
+      "state_id": "s011",
+      "status": "ANSWERED",
+      "value": 4
+    },
+    {
+      "state_id": "s012",
+      "status": "ANSWERED",
+      "value": "The refund took three weeks."
+    }
+  ],
+  "released_fields": [
+    {
+      "label": "Topics",
+      "value": [
+        "RESOLUTION_CONFIRMATION",
+        "NEXT_STEPS"
+      ]
+    },
+    {
+      "label": "Closed at",
+      "value": "2026-12-18T09:30:00+08:00"
+    },
+    {
+      "label": "Ticket reference",
+      "value": "SR-204518"
+    }
+  ],
+  "context_hash": "556edae30abd1926d53c45115efde372c54e3f3a4075934ba9f03d608c0c4bff",
+  "size": {
+    "characters": 1672,
+    "approx_tokens": 418,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

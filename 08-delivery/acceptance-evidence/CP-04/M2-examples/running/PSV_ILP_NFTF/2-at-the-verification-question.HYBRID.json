@@ -1,0 +1,90 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "HYBRID",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "97f421d6c733f3aebf9ad0f6095f24c15c202ad82037cde33b8681806fdea6f4",
+    "state_version": 2,
+    "turn_token": "t-0002"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s007",
+    "state_type": "question",
+    "phase": "VERIFICATION",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s007",
+        "purpose": "prompt",
+        "mode": "EXACT",
+        "text": "[Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?"
+      }
+    ],
+    "question": {
+      "title": "Full name as on the application",
+      "mandatory": true,
+      "expected_response": {
+        "type": "FREE_TEXT",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ],
+        "max_length": 100
+      },
+      "clarifications_left": 1,
+      "instructions": [
+        "Never say or hint at the name on file."
+      ],
+      "checked_privately": true,
+      "verification_attempt": {
+        "number": 1,
+        "of": 2
+      }
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s007",
+      "s010",
+      "s014",
+      "s018",
+      "s022",
+      "s029"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    }
+  ],
+  "released_fields": [],
+  "context_hash": "7df63fcff1a618ebda91f2e6a9b6cba911d388723cdbe1afcee452d6d983d694",
+  "size": {
+    "characters": 1413,
+    "approx_tokens": 354,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

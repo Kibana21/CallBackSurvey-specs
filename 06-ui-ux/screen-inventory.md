@@ -15,7 +15,7 @@ Visual and interaction design for every screen listed here is governed by [desig
 | Version history and differences | Per artefact; status summary for authors, full lifecycle for governance users | CP-03 |
 | Program setup | Program list; customer fields (types, required, constraints, data protection label), calculated fields, read-only technical view; kept apart from everyday authoring | CP-03 |
 | Case detail (extended) | Why this survey (summary; protected condition detail), assign and reassign dialogs, hold/withdrawal banner | CP-03 |
-| Text simulator | state, candidate answer, backend validation, next action and trace | CP-04 |
+| Conversation Playground (replaces "Text simulator"; design approved 2 Jan 2027, not delivered) | Test setup (survey, synthetic customer, Start); conversation with reply controls that fit each question and stay in reach; plain summary (asked, answered, not needed, could not be decided, verification, mandatory outstanding or declined, how it ended); Conversation flow (outline and diagram) for anyone who may read the survey; Advanced testing for the advanced permission only (generated prompt and raw workflow JSON, delivery mode, technical responses, technical trace, raw tool calls). Mockups: [mockups/cp-04/](mockups/cp-04/) | CP-04 |
 | Browser test console | schema form, stage version, start/end, timer, interruption, live transcript/checklist | CP-05 |
 | Call history | attempts incl no-answer, duration, dispositions, evidence status, outcome, search/filter | CP-05 |
 | Call detail | secure playback, timestamped transcript, question response revisions, flags/evidence seek, trace | CP-05 |

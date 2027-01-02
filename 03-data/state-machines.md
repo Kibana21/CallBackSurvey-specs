@@ -71,6 +71,8 @@ NOT_STARTED → IN_PROGRESS → COMPLETE | INCOMPLETE | UNVERIFIABLE (all three 
 - INCOMPLETE: the run ended before COMPLETE for any other reason (disconnect, timeout, missing mandatory response or evidence).
 - Run status is not a business outcome. A voice "finish" never sets an outcome.
 
+**CP-04 (owner decisions of 2 Jan 2027; implemented in Milestone 1).** The run statuses above and the conversation dispositions of §2 are unchanged. A run also records an **end reason**, a controlled code that says why it ended, and each end reason gives exactly one run status and conversation disposition ([cp04-data-model.md](cp04-data-model.md) §5). Decided: a request for a person and the time limit end with conversation disposition `INCOMPLETE` (end reasons `HUMAN_HANDOFF`, `MAX_DURATION`), and a handover never indicates failed verification; an opt-out ends `REFUSED` with end reason `OPT_OUT` and a recorded request; a failed completion check (a mandatory question unclear, or its applicability could not be decided) ends `INCOMPLETE`; a verified customer who declines an essential question ends `UNVERIFIABLE` with disposition `INCOMPLETE` and stays recorded as verified. Verification status is recorded separately from run status, disposition and end reason. A CP-04 run is a text simulation: `COMPLETE` on it means the simulated conversation completed, and evidence that cannot exist in a simulation is recorded as not available.
+
 ## 4. Automated business outcome (per evaluation run)
 Values: PASS, REVIEW, ESCALATE, UNVERIFIABLE, or **null** (not determined). INCOMPLETE is **not** an outcome value. The derivation rules are in [compliance-policy-baseline.md](../01-requirements/compliance-policy-baseline.md) and need owner approval (OD-015).
 

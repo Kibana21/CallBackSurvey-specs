@@ -1,0 +1,623 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "HYBRID",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 3,
+    "turn_token": "t-0003"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "workflow": {
+    "release": "VERIFIED",
+    "entry_state": "s001",
+    "states": [
+      {
+        "id": "s009",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Service satisfaction (synthetic)",
+        "section_title": "Service satisfaction (synthetic)",
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s010"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s010",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Issue resolved",
+        "section_title": "Service satisfaction (synthetic)",
+        "mandatory": true,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "HANDOFF",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Was your request fully resolved?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s011"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s033"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s011"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s011",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Satisfaction score",
+        "section_title": "Service satisfaction (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "NUMBER",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "number_kind": "INTEGER",
+          "minimum": "0",
+          "maximum": "10"
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s012"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s012"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s012"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s012",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "What could be better",
+        "section_title": "Service satisfaction (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "any": [
+            {
+              "fact": "answer:s010",
+              "op": "is_false"
+            },
+            {
+              "fact": "answer:s011",
+              "op": "lte",
+              "value": 6
+            }
+          ]
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "What could we have done better?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s013"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s013"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s013"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s013"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s013",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Preferred follow-up",
+        "section_title": "Service satisfaction (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "YES_PHONE",
+              "label": {
+                "en": "Yes, by phone"
+              }
+            },
+            {
+              "value": "YES_EMAIL",
+              "label": {
+                "en": "Yes, by email"
+              }
+            },
+            {
+              "value": "NO",
+              "label": {
+                "en": "No, thank you"
+              }
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Would you like someone to contact you again about this?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "ROUTE",
+            "order": 0,
+            "when": {
+              "fact": "answer:s013",
+              "op": "eq",
+              "value": "NO"
+            },
+            "label": "No further contact",
+            "to": "s017"
+          },
+          {
+            "kind": "DEFAULT",
+            "to": "s014"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s014"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s014"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s014",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Next steps",
+        "section_title": "Next steps",
+        "applicable_if": {
+          "fact": "field:Topics",
+          "op": "contains",
+          "value": "NEXT_STEPS"
+        },
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s015"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s017"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s015",
+        "type": "message",
+        "stage": "BODY",
+        "released": true,
+        "title": "Request summary",
+        "section_title": "Next steps",
+        "wording": [
+          {
+            "purpose": "statement",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Your request ‹Ticket reference› was closed on ‹Closed at›."
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s016"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s016",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Next steps understood",
+        "section_title": "Next steps",
+        "mandatory": false,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Are the next steps clear to you?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s017"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s017"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s017"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s017",
+        "type": "section_entry",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Closing question (synthetic)",
+        "section_title": "Closing question (synthetic)",
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s018"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s018",
+        "type": "question",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Remaining concerns",
+        "section_title": "Closing question (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Is there anything else you would like to raise before we finish?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s019"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s019"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s019"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s019",
+        "type": "completion_gate",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Required questions covered",
+        "description": "Evaluated by the server: every applicable mandatory question is answered or explicitly declined.",
+        "transitions": [
+          {
+            "kind": "GATE_PASS",
+            "when": {
+              "backend_decides": true
+            },
+            "to": "s020"
+          },
+          {
+            "kind": "GATE_FAIL",
+            "to": "s031"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s020",
+        "type": "message",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Closing",
+        "instructions": [
+          "Do not promise an outcome, a refund or a call from a named person."
+        ],
+        "wording": [
+          {
+            "purpose": "closing",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Thank you for your time. Goodbye."
+            }
+          },
+          {
+            "purpose": "closing_with_concerns",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Thank you. A colleague may follow up with you. Goodbye."
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s030"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "request_completion"
+        ],
+        "terminal": false
+      }
+    ]
+  },
+  "current": {
+    "state_id": "s010",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s010",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "Was your request fully resolved?"
+      }
+    ],
+    "question": {
+      "title": "Issue resolved",
+      "mandatory": true,
+      "expected_response": {
+        "type": "YES_NO",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ]
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s010"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    }
+  ],
+  "released_fields": [
+    {
+      "label": "Topics",
+      "value": [
+        "RESOLUTION_CONFIRMATION",
+        "NEXT_STEPS"
+      ]
+    },
+    {
+      "label": "Closed at",
+      "value": "2026-12-18T09:30:00+08:00"
+    },
+    {
+      "label": "Ticket reference",
+      "value": "SR-204518"
+    }
+  ],
+  "context_hash": "2f6c41988356362dbefd886f5cb67a5275a3bf7bce10f8411f8c71fb47d82313",
+  "size": {
+    "characters": 8386,
+    "approx_tokens": 2097,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

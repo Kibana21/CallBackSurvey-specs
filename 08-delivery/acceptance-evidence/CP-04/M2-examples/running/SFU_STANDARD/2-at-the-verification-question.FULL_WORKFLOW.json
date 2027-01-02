@@ -1,0 +1,30 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "FULL_WORKFLOW",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 2,
+    "turn_token": "t-0002"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "released_fields": [],
+  "context_hash": "babd0dfa77a17e92f1fb2c103d1e7fc8865889cf1c60ef139d41174e9361a808",
+  "size": {
+    "characters": 477,
+    "approx_tokens": 120,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

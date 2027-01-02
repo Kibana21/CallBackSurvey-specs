@@ -1,0 +1,47 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "FULL_WORKFLOW",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "97f421d6c733f3aebf9ad0f6095f24c15c202ad82037cde33b8681806fdea6f4",
+    "state_version": 6,
+    "turn_token": "t-0006"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "released_fields": [
+    {
+      "label": "Replacement policy",
+      "value": true
+    },
+    {
+      "label": "Product type",
+      "value": "ILP"
+    },
+    {
+      "label": "Purchase date",
+      "value": "2026-12-12"
+    },
+    {
+      "label": "Sales channel",
+      "value": "NFTF"
+    }
+  ],
+  "context_hash": "13572c9aedca93faeb78cd29918d823c65a4274a22d8d693f118e6d4acb53d37",
+  "size": {
+    "characters": 647,
+    "approx_tokens": 162,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

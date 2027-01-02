@@ -1,0 +1,39 @@
+[
+  {
+    "file": "workflow-snapshot.SFU_STANDARD.example.json",
+    "schema": "conversation-schemas/workflow-snapshot.v1.schema.json"
+  },
+  {
+    "file": "context.step-by-step.session-start.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.step-by-step.update.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.full-workflow.session-start.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.full-workflow.release-after-verification.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.hybrid.session-start.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.hybrid.update-after-verification.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "context.hybrid.update.example.json",
+    "schema": "conversation-schemas/conversation-context.v1.schema.json"
+  },
+  {
+    "file": "tool-calls.example.json",
+    "schema": "conversation-schemas/conversation-tools.v1.json",
+    "check": "each request against its tool's input_schema; each response against result_schema; each directive against conversation-context.v1 #/$defs/directive"
+  }
+]

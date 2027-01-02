@@ -1,5 +1,7 @@
 # Conversation Engine
 
+> **Elaborated by [conversation-execution.md](conversation-execution.md) (CP-04 baseline, approved by the owner on 2 Jan 2027; Milestone 1 implemented 2 Jan 2027).** Where the two differ, conversation-execution.md governs. In particular the tool list in "Initial domain tools" below is replaced by the eight provisional tools of [cp04-api-and-tool-contracts.md](../04-contracts/cp04-api-and-tool-contracts.md) §3 (owner decision Q4-8): there is no `verify_identity`, `get_next_question`, `raise_concern`, `end_call` or `wait_for_customer` tool. This document is kept as the CP-00 statement of intent.
+
 **Design status (v0.2.0):** Provisional. The runtime and prompt-compiler sections are finalised only after the SPIKE-01 Gemini Live feasibility spike (`08-delivery/checkpoints/SPIKE-01.md`) reports on mid-session instruction/tool updates, tool-call reliability, latency and session limits. Conversational behaviour requirements carried from the prototype are in `01-requirements/conversation-behaviour-requirements.md` (BEH-*).
 
 ## Ownership

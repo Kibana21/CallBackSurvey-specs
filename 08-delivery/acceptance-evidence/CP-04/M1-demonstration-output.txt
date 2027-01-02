@@ -1,0 +1,301 @@
+env -u VIRTUAL_ENV uv run python scripts/demo_cp04_m1.py
+CP-04 Milestone 1 demonstration: synthetic data only.
+No model, provider, database or network is used.
+
+====================================================================================================
+1. Insurance post-sale verification, completed (PSV_ILP_NFTF; CU-A; several modules)
+====================================================================================================
+  workflow snapshot: 53 states (1 completion_gate, 1 consent_gate, 9 handler, 3 message, 19 question, 9 section_entry, 10 terminal, 1 verification_gate);
+    97 transitions; hash 97f421d6c733f3ae…
+  sections: opening [GEN_OPENING v1], verification [GEN_IDENTITY v1], purchase [PURCHASE_CONFIRMATION v1], understanding [PRODUCT_UNDERSTANDING v2], investment_linked [ILP_UNDERSTANDING v1], replacement [REPLACEMENT_DECLARATION v1], nftf_channel [inline], enhanced [ENHANCED_VERIFICATION v1], conclusion [GEN_CONCLUSION v1]
+  --- conversation (A: assistant, as delivered by the engine; C: the scripted reply)
+  A: Hello, this is the Callback Assistant calling from the organisation.
+  A: [Approved wording pending OD-002] This is a short courtesy call. Before I say what it is about, I need to confirm who I am speaking to.
+  A: [Approved AI disclosure wording — pending OD-002]
+  A: [Approved recording disclosure wording — pending OD-002]
+  A: Are you happy to continue?
+  A: Is now a good time for a few minutes?
+  C: 'AGREED'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Before we start, are you somewhere you can talk privately for a few minutes?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: [Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?
+  C: (answer given; checked privately)
+     -> ACCEPTED ANSWER_RECORDED
+  A: Our records show a purchase made on 12 December 2026. Do you recall making this purchase?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: How often do you pay for it?
+  C: (answer given; checked privately)
+     -> ACCEPTED ANSWER_RECORDED
+  A: Who did you buy it for?
+  C: 'SELF'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Were the main features and the costs explained to you before you decided?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: Were you told that the value of your plan can go down as well as up?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: How clearly were the charges explained to you?
+  C: 'PARTLY'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Did this purchase replace something you already had?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: How were the downsides of switching explained to you?
+  C: 'VERBALLY'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Which of these did you receive?
+  C: ['DECLARATION']
+     -> ACCEPTED ANSWER_RECORDED
+  A: Is there anything else you would like to tell me about the switch?
+  C: 'No.'
+     -> ACCEPTED ANSWER_RECORDED
+  A: How did the adviser go through the details with you?
+  C: 'VIDEO'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Did you receive the documents before you made your decision?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: Did you feel free to take your time before deciding?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: Is there anything else you would like to raise before we finish?
+  C: 'No, that is all.'
+     -> ACCEPTED ENDED
+  A: Thank you. A colleague may follow up with you. Goodbye.
+  --- result
+  ended: {'run_status': 'COMPLETE', 'conversation_disposition': 'COMPLETED', 'end_reason': 'COMPLETED', 'at': 'end:COMPLETED'}
+  verification: {'status': 'PASSED', 'attempts_used': 1, 'attempts_allowed': 2}
+  questions asked (16):
+    - opening.good_time                      ANSWERED  True
+    - verification.full_name                 ANSWERED  checked privately: MATCHED  [mandatory]
+    - purchase.purchase_confirmed            ANSWERED  True  [mandatory]
+    - purchase.payment_recall                ANSWERED  checked privately: MATCHED
+    - purchase.bought_for                    ANSWERED  'SELF'
+    - understanding.features_explained       ANSWERED  True  [mandatory]
+    - investment_linked.value_can_fall       ANSWERED  True  [mandatory]
+    - investment_linked.charges_explained    ANSWERED  'PARTLY'
+    - replacement.replaced_existing          ANSWERED  True
+    - replacement.downsides_explained        ANSWERED  'VERBALLY'  [mandatory]
+    - replacement.documents_received         ANSWERED  ['DECLARATION']
+    - replacement.switch_note                ANSWERED  'No.'
+    - nftf_channel.adviser_contact           ANSWERED  'VIDEO'
+    - nftf_channel.documents_before          ANSWERED  True
+    - enhanced.decided_freely                ANSWERED  True  [mandatory]
+    - conclusion.anything_else               ANSWERED  'No, that is all.'
+  not needed: [('understanding.risk_understanding', 'STEP_NOT_APPLICABLE'), ('enhanced.pressure_note', 'STEP_NOT_APPLICABLE')]
+  could not be decided: [('understanding.understanding_note', 'DEPENDS_ON_ANSWERS')]
+  mandatory outstanding: []
+  mandatory declined: []
+  evidence: NOT_AVAILABLE_IN_SIMULATION   requests: {}
+  conditional transitions taken:
+    GATE_PASS          gate:disclosure -> section:opening
+    GATE_PASS          gate:identity -> section:purchase
+    APPLICABILITY_SKIP step:understanding.risk_understanding -> step:understanding.understanding_note
+    APPLICABILITY_SKIP step:understanding.understanding_note -> section:investment_linked
+    APPLICABILITY_SKIP step:enhanced.pressure_note -> section:conclusion
+    GATE_PASS          gate:completion -> frame:closing
+  response revisions other than a first answer:
+    understanding.risk_understanding #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=DOES_NOT_APPLY value=None
+    understanding.understanding_note #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=UNRESOLVED value=None
+    enhanced.pressure_note #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=DOES_NOT_APPLY value=None
+
+====================================================================================================
+2. Non-insurance service follow-up, completed, with a correction (SFU_STANDARD; CU-C)
+====================================================================================================
+  workflow snapshot: 39 states (1 completion_gate, 1 consent_gate, 9 handler, 4 message, 8 question, 5 section_entry, 10 terminal, 1 verification_gate);
+    52 transitions; hash bbed8cfd604a5cbd…
+  sections: opening [GEN_OPENING v1], verification [inline], service [SERVICE_SATISFACTION v1], next_steps [inline], conclusion [GEN_CONCLUSION v1]
+  --- conversation (A: assistant, as delivered by the engine; C: the scripted reply)
+  A: Hello, this is the Callback Assistant from the organisation.
+  A: [Approved wording pending OD-002] This is a short follow-up call. Before I say what it is about, I need to confirm who I am speaking to.
+  A: [Approved AI disclosure wording — pending OD-002]
+  A: [Approved recording disclosure wording — pending OD-002]
+  A: Are you happy to continue?
+  A: Is now a good time for a few minutes?
+  C: 'AGREED'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Before we start, are you somewhere you can talk privately for a few minutes?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: [Placeholder wording] To make sure I am speaking to the right person, could you tell me your full name?
+  C: (answer given; checked privately)
+     -> ACCEPTED ANSWER_RECORDED
+  A: Was your request fully resolved?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: On a scale from zero to ten, how satisfied are you with how we handled it?
+  C: 7
+     -> ACCEPTED ANSWER_RECORDED
+  A: Would you like someone to contact you again about this?
+  C: (corrects an earlier answer) service.satisfaction_score -> 4
+     -> ACCEPTED ANSWER_REVISED; the conversation goes to service.what_could_improve
+  A: What could we have done better?
+  C: 'The refund took three weeks.'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Would you like someone to contact you again about this?
+  C: 'YES_PHONE'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Your request SR-204518 was closed on 18 December 2026.
+  A: Are the next steps clear to you?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: Is there anything else you would like to raise before we finish?
+  C: 'No.'
+     -> ACCEPTED ENDED
+  A: Thank you for your time. Goodbye.
+  --- result
+  ended: {'run_status': 'COMPLETE', 'conversation_disposition': 'COMPLETED', 'end_reason': 'COMPLETED', 'at': 'end:COMPLETED'}
+  verification: {'status': 'PASSED', 'attempts_used': 1, 'attempts_allowed': 2}
+  questions asked (8):
+    - opening.good_time                      ANSWERED  True
+    - verification.display_name              ANSWERED  checked privately: MATCHED  [mandatory]
+    - service.issue_resolved                 ANSWERED  True  [mandatory]
+    - service.satisfaction_score             ANSWERED  4  revisions: 2
+    - service.what_could_improve             ANSWERED  'The refund took three weeks.'  revisions: 2
+    - service.contact_again                  ANSWERED  'YES_PHONE'
+    - next_steps.next_steps_clear            ANSWERED  True
+    - conclusion.anything_else               ANSWERED  'No.'
+  not needed: []
+  could not be decided: []
+  mandatory outstanding: []
+  mandatory declined: []
+  evidence: NOT_REQUIRED   requests: {}
+  conditional transitions taken:
+    GATE_PASS          gate:disclosure -> section:opening
+    GATE_PASS          gate:identity -> section:service
+    APPLICABILITY_SKIP step:service.what_could_improve -> step:service.contact_again
+    GATE_PASS          gate:completion -> frame:closing
+  response revisions other than a first answer:
+    service.what_could_improve #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=DOES_NOT_APPLY value=None
+    service.satisfaction_score #2 ANSWERED CUSTOMER_CORRECTION applicability=APPLIES value=4
+    service.what_could_improve #2 ANSWERED INITIAL applicability=APPLIES value='The refund took three weeks.'
+
+====================================================================================================
+3. NEGATIVE: completion correctly refused (PSV_GENERAL; the customer declines the question that decides whether a mandatory question applies)
+====================================================================================================
+  workflow snapshot: 47 states (1 completion_gate, 1 consent_gate, 9 handler, 3 message, 15 question, 7 section_entry, 10 terminal, 1 verification_gate);
+    80 transitions; hash a02c5292528900da…
+  sections: opening [GEN_OPENING v1], verification [GEN_IDENTITY v1], purchase [PURCHASE_CONFIRMATION v1], understanding [PRODUCT_UNDERSTANDING v2], investment_linked [ILP_UNDERSTANDING v1], replacement [REPLACEMENT_DECLARATION v1], conclusion [GEN_CONCLUSION v1]
+  --- conversation (A: assistant, as delivered by the engine; C: the scripted reply)
+  A: Hello, this is the Callback Assistant calling from the organisation.
+  A: [Approved wording pending OD-002] This is a short courtesy call. Before I say what it is about, I need to confirm who I am speaking to.
+  A: [Approved AI disclosure wording — pending OD-002]
+  A: [Approved recording disclosure wording — pending OD-002]
+  A: Are you happy to continue?
+  A: Is now a good time for a few minutes?
+  C: 'AGREED'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Before we start, are you somewhere you can talk privately for a few minutes?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: [Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?
+  C: (answer given; checked privately)
+     -> ACCEPTED ANSWER_RECORDED
+  A: Our records show a purchase made on 12 December 2026. Do you recall making this purchase?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: How often do you pay for it?
+  C: (answer given; checked privately)
+     -> ACCEPTED ANSWER_RECORDED
+  A: Who did you buy it for?
+  C: 'SELF'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Were the main features and the costs explained to you before you decided?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: Were you told that the value of your plan can go down as well as up?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: How clearly were the charges explained to you?
+  C: 'PARTLY'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Did this purchase replace something you already had?
+  C: (declines to answer)
+     -> ACCEPTED ANSWER_RECORDED
+  agent asks to finish early -> REJECTED COMPLETION_REQUIREMENTS_OUTSTANDING
+     outstanding (opaque aliases): ['s022']
+  A: Which of these did you receive?
+  C: ['DECLARATION']
+     -> ACCEPTED ANSWER_RECORDED
+  A: Is there anything else you would like to raise before we finish?
+  C: 'No, that is all.'
+     -> ACCEPTED ENDED
+  --- result
+  ended: {'run_status': 'INCOMPLETE', 'conversation_disposition': 'INCOMPLETE', 'end_reason': 'MANDATORY_UNRESOLVED', 'at': 'end:END_UNVERIFIABLE'}
+  verification: {'status': 'PASSED', 'attempts_used': 1, 'attempts_allowed': 2}
+  questions asked (11):
+    - opening.good_time                      ANSWERED  True
+    - verification.full_name                 ANSWERED  checked privately: MATCHED  [mandatory]
+    - purchase.purchase_confirmed            ANSWERED  True  [mandatory]
+    - purchase.payment_recall                ANSWERED  checked privately: MATCHED
+    - purchase.bought_for                    ANSWERED  'SELF'
+    - understanding.features_explained       ANSWERED  True  [mandatory]
+    - investment_linked.value_can_fall       ANSWERED  True  [mandatory]
+    - investment_linked.charges_explained    ANSWERED  'PARTLY'
+    - replacement.replaced_existing          DECLINED  None
+    - replacement.documents_received         ANSWERED  ['DECLARATION']
+    - conclusion.anything_else               ANSWERED  'No, that is all.'
+  not needed: [('understanding.risk_understanding', 'STEP_NOT_APPLICABLE')]
+  could not be decided: [('understanding.understanding_note', 'DEPENDS_ON_ANSWERS'), ('replacement.downsides_explained', 'DEPENDS_ON_ANSWERS'), ('replacement.switch_note', 'DEPENDS_ON_ANSWERS')]
+  mandatory outstanding: ['step:replacement.downsides_explained']
+  mandatory declined: []
+  evidence: NOT_AVAILABLE_IN_SIMULATION   requests: {}
+  conditional transitions taken:
+    GATE_PASS          gate:disclosure -> section:opening
+    GATE_PASS          gate:identity -> section:purchase
+    APPLICABILITY_SKIP step:understanding.risk_understanding -> step:understanding.understanding_note
+    APPLICABILITY_SKIP step:understanding.understanding_note -> section:investment_linked
+    DECLINE            step:replacement.replaced_existing -> step:replacement.downsides_explained
+    APPLICABILITY_SKIP step:replacement.downsides_explained -> step:replacement.documents_received
+    APPLICABILITY_SKIP step:replacement.switch_note -> section:conclusion
+  response revisions other than a first answer:
+    understanding.risk_understanding #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=DOES_NOT_APPLY value=None
+    understanding.understanding_note #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=UNRESOLVED value=None
+    replacement.downsides_explained #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=UNRESOLVED value=None
+    replacement.switch_note #1 NOT_APPLICABLE APPLICABILITY_RECORDED applicability=UNRESOLVED value=None
+
+====================================================================================================
+4. NEGATIVE: verification fails; nothing about the purchase is said (PSV_GENERAL; CU-B)
+====================================================================================================
+  workflow snapshot: 47 states (1 completion_gate, 1 consent_gate, 9 handler, 3 message, 15 question, 7 section_entry, 10 terminal, 1 verification_gate);
+    80 transitions; hash a02c5292528900da…
+  sections: opening [GEN_OPENING v1], verification [GEN_IDENTITY v1], purchase [PURCHASE_CONFIRMATION v1], understanding [PRODUCT_UNDERSTANDING v2], investment_linked [ILP_UNDERSTANDING v1], replacement [REPLACEMENT_DECLARATION v1], conclusion [GEN_CONCLUSION v1]
+  --- conversation (A: assistant, as delivered by the engine; C: the scripted reply)
+  A: Hello, this is the Callback Assistant calling from the organisation.
+  A: [Approved wording pending OD-002] This is a short courtesy call. Before I say what it is about, I need to confirm who I am speaking to.
+  A: [Approved AI disclosure wording — pending OD-002]
+  A: [Approved recording disclosure wording — pending OD-002]
+  A: Are you happy to continue?
+  A: Is now a good time for a few minutes?
+  C: 'AGREED'
+     -> ACCEPTED ANSWER_RECORDED
+  A: Before we start, are you somewhere you can talk privately for a few minutes?
+  C: True
+     -> ACCEPTED ANSWER_RECORDED
+  A: [Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?
+  C: (answer given; checked privately)
+     -> ACCEPTED VERIFICATION_RETRY
+  A: [Approved wording pending OD-002] To make sure I am speaking to the right person, could you tell me your full name, please?
+  C: (answer given; checked privately)
+     -> ACCEPTED ENDED
+  A: [Placeholder wording pending OD-002] I am sorry, I am not able to continue with this call. Thank you for your time. Goodbye.
+  --- result
+  ended: {'run_status': 'UNVERIFIABLE', 'conversation_disposition': 'IDENTITY_UNVERIFIED', 'end_reason': 'IDENTITY_FAILED', 'at': 'end:END_UNVERIFIABLE'}
+  verification: {'status': 'FAILED', 'attempts_used': 2, 'attempts_allowed': 2}
+  questions asked (2):
+    - opening.good_time                      ANSWERED  True
+    - verification.full_name                 ANSWERED  checked privately: MISMATCHED  [mandatory]  revisions: 2
+  not needed: []
+  could not be decided: []
+  mandatory outstanding: ['step:purchase.purchase_confirmed', 'step:understanding.features_explained']
+  mandatory declined: []
+  evidence: NOT_AVAILABLE_IN_SIMULATION   requests: {}
+  conditional transitions taken:
+    GATE_PASS          gate:disclosure -> section:opening
+  response revisions other than a first answer:
+    verification.full_name #2 ANSWERED INITIAL applicability=APPLIES value='(private)'
+

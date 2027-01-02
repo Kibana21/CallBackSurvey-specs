@@ -1,0 +1,77 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "STEP_BY_STEP",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4",
+    "state_version": 9,
+    "turn_token": "t-0009"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s011",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s011",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "On a scale from zero to ten, how satisfied are you with how we handled it?"
+      }
+    ],
+    "question": {
+      "title": "Satisfaction score",
+      "mandatory": false,
+      "expected_response": {
+        "type": "NUMBER",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ],
+        "number_kind": "INTEGER",
+        "minimum": "0",
+        "maximum": "10"
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": []
+  },
+  "released_fields": [],
+  "accepted_answers": [
+    {
+      "state_id": "s010",
+      "status": "ANSWERED",
+      "value": false
+    }
+  ],
+  "size": {
+    "characters": 1222,
+    "approx_tokens": 306,
+    "budget_tokens": null,
+    "within_budget": null
+  },
+  "context_hash": "f588be1c1e6c04c5c1ad182b72b4df9055afe9fb5c5e952467afe906758e924b"
+}

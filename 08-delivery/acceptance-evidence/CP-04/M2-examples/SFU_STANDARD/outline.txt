@@ -1,0 +1,32 @@
+Service follow-up — standard (synthetic) (version 1)
+
+[Said] Greeting and purpose — Said once
+[Said] Assistant and recording disclosure — Said once
+[Check] Agrees to continue? — Checked by the platform
+    otherwise: Ends: customer declined. Not a good time: ends politely
+[Section] Opening check (synthetic) — Always (1 questions, 0 mandatory)
+    ? Good time to talk [optional] — answer: Yes / No
+        if Not a good time: goes to Ended: not a good time
+[Section] Customer verification — Always (1 questions, 1 mandatory)
+    ? Name on the request [mandatory, checked privately] — answer: In the customer's own words
+        if declined: Ends: could not be verified
+[Check] Customer verified? — Checked by the platform. Up to 2 tries
+    otherwise: Ends: could not be verified. The matter is not mentioned
+[Section] Service satisfaction (synthetic) — Always (4 questions, 1 mandatory)
+    ? Issue resolved [mandatory] — answer: Yes / No
+        if declined: Human assistance requested
+    ? Satisfaction score [optional] — answer: A number from 0 to 10
+    ? What could be better [optional] — answer: In the customer's own words — Only when the answer to "Issue resolved" is No or the answer to "Satisfaction score" is at most 6
+    ? Preferred follow-up [optional] — answer: Yes, by phone / Yes, by email / No, thank you
+        if No further contact: goes to Closing question (synthetic)
+[Section] Next steps — Only when Topics includes Next steps (1 questions, 0 mandatory)
+    (said) Request summary — Always
+    ? Next steps understood [optional] — answer: Yes / No
+[Section] Closing question (synthetic) — Always (1 questions, 0 mandatory)
+    ? Remaining concerns [optional] — answer: In the customer's own words
+[Check] Every mandatory question that applies is answered? — Checked by the platform
+    otherwise: Ends as not completed
+[Said] Closing — Said once
+
+Can happen at any point: Wrong number; Not a good time (at the opening); Refusal; Callback request; Opt-out from future calls; Request for a person; Unsupported language; No response; Maximum duration reached
+Ways the conversation can end: Conversation completed; Ended: could not be verified; Ended: customer declined; Ended: human assistance requested; Ended: wrong number; Ended: callback requested; Ended: language not supported; Ended: no response; Ended: time limit; Ended: not a good time

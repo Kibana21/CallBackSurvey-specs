@@ -1,0 +1,41 @@
+Post-sale verification — general (synthetic) (version 1)
+
+[Said] Greeting and purpose — Said once
+[Said] Assistant and recording disclosure — Said once
+[Check] Agrees to continue? — Checked by the platform
+    otherwise: Ends: customer declined. Not a good time: ends politely
+[Section] Opening check (synthetic) — Always (1 questions, 0 mandatory)
+    ? Good time to talk [optional] — answer: Yes / No
+        if Not a good time: goes to Ended: not a good time
+[Section] Customer identity verification (synthetic) — Always (1 questions, 1 mandatory)
+    ? Full name as on the application [mandatory, checked privately] — answer: In the customer's own words
+        if declined: Ends: could not be verified
+[Check] Customer verified? — Checked by the platform. Up to 2 tries
+    otherwise: Ends: could not be verified. The matter is not mentioned
+[Section] Purchase confirmation (synthetic) — Always (3 questions, 1 mandatory)
+    ? Purchase confirmed [mandatory] — answer: Yes / No
+        if declined: Ends: could not be verified
+    ? How often payments are made [optional, checked privately] — answer: Every month / Once a year / One single payment — Only when the answer to "Purchase confirmed" is Yes
+    ? Who the purchase is for [optional] — answer: Myself / A family member / Someone else — Only when the answer to "Purchase confirmed" is Yes
+[Section] Product understanding (synthetic) — Always (3 questions, 1 mandatory)
+    ? Main features explained [mandatory] — answer: Yes / No
+    ? Understanding of the risks [optional] — answer: I understand it / I partly understand it / It was not explained — Only when Product type is Par
+    ? What was unclear [optional] — answer: In the customer's own words — Only when the answer to "Understanding of the risks" is one of I partly understand it, It was not explained
+[Section] Investment-linked plan questions (synthetic) — Only when Product type is Ilp (2 questions, 1 mandatory)
+    ? Told the value can fall [mandatory] — answer: Yes / No
+    ? Charges explained [optional] — answer: Clearly / Partly / Not explained
+[Section] Replacement declaration (synthetic) — Only when Replacement policy is Yes (4 questions, 1 mandatory)
+    ? Replaced an existing arrangement [optional] — answer: Yes / No
+        if No replacement recalled: goes to Closing question (synthetic)
+    ? Downsides of switching explained [mandatory] — answer: In writing / Verbally only / Not explained — Only when the answer to "Replaced an existing arrangement" is Yes
+        if declined: Human assistance requested
+    ? Documents received [optional] — answer: A written comparison / A replacement declaration form
+    ? Anything else about the switch [optional] — answer: In the customer's own words — Only when the answer to "Downsides of switching explained" is one of Verbally only, Not explained
+[Section] Closing question (synthetic) — Always (1 questions, 0 mandatory)
+    ? Remaining concerns [optional] — answer: In the customer's own words
+[Check] Every mandatory question that applies is answered? — Checked by the platform
+    otherwise: Ends as not completed
+[Said] Closing — Said once
+
+Can happen at any point: Wrong number; Not a good time (at the opening); Refusal; Callback request; Opt-out from future calls; Request for a person; Unsupported language; No response; Maximum duration reached
+Ways the conversation can end: Conversation completed; Ended: could not be verified; Ended: customer declined; Ended: human assistance requested; Ended: wrong number; Ended: callback requested; Ended: language not supported; Ended: no response; Ended: time limit; Ended: not a good time

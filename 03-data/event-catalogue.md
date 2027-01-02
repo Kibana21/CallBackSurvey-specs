@@ -25,3 +25,6 @@ Envelope: event_id UUID, event_type, schema_version, occurred_at UTC, correlatio
 | AUDIT_EVENT_RECORDED | not used: audit records are written directly in the business transaction (audit-integrity.md), not via outbox |
 
 External webhooks limited to approved case status, evaluation completion and closure; no conversation/audio/PII payload by default. Event schema in 04-contracts/event-schemas/domain-event.schema.json; explicit external contract separately.
+
+## CP-04 run events (2 Jan 2027)
+`TOOL_EXECUTED`, `TOOL_REJECTED`, `ANSWER_RECORDED`, `ANSWER_REVISED` and `STATE_TRANSITIONED` are written from CP-04 Milestone 1 as **run events** in `survey_run_events`, together with the other controlled run event types of [cp04-data-model.md](cp04-data-model.md) §4 and §12. They are not case events and not outbox events: a CP-04 run writes nothing to `case_events` or `outbox_events`. Which run events become domain events for an operational run is decided with CP-05. Details carry identifiers and controlled codes; proposed values and tool arguments are encrypted.

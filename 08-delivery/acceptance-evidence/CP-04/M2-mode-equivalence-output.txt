@@ -1,0 +1,20 @@
+$ uv run pytest tests/integration/conversation/test_modes.py -v   (2 Jan 2027; test schema; no model)
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-01 insurance, several modules, completed] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-02 service follow-up, completed] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-03 conditional modules do not apply] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-04 verification fails] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-05 callback requested] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-06 opt-out] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-07 not a good time at the opening] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-08 a corrected answer] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-09 a mandatory question stays unclear] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-10 an essential question is declined] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-11 stale, replayed and misdirected tool calls] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-12 applicability cannot be decided (calculated field)] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-13 completion refused: mandatory unresolved] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[S-15 a correction makes a mandatory question apply] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[silence reported by the channel] PASSED
+tests/integration/conversation/test_modes.py::test_the_three_modes_give_the_same_backend_result[a person is asked for] PASSED
+tests/integration/conversation/test_modes.py::test_the_delivered_context_is_what_the_mode_defines_and_reads_change_nothing PASSED
+tests/integration/conversation/test_modes.py::test_budget_exceeded_is_refused_or_falls_back_only_when_permitted PASSED
+============================= 18 passed in 26.35s ==============================

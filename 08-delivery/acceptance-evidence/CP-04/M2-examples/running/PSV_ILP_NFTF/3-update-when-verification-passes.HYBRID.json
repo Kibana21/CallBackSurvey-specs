@@ -1,0 +1,1470 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "HYBRID",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "97f421d6c733f3aebf9ad0f6095f24c15c202ad82037cde33b8681806fdea6f4",
+    "state_version": 3,
+    "turn_token": "t-0003"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "workflow": {
+    "release": "VERIFIED",
+    "entry_state": "s001",
+    "states": [
+      {
+        "id": "s009",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Purchase confirmation (synthetic)",
+        "section_title": "Purchase confirmation (synthetic)",
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s010"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s010",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Purchase confirmed",
+        "section_title": "Purchase confirmation (synthetic)",
+        "mandatory": true,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "END_UNVERIFIABLE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Our records show a purchase made on ‹Purchase date›. Do you recall making this purchase?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s011"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s045"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s011"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s011",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "How often payments are made",
+        "section_title": "Purchase confirmation (synthetic)",
+        "instructions": [
+          "Do not say or hint at the payment frequency on file."
+        ],
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "MONTHLY",
+              "label": {
+                "en": "Every month"
+              }
+            },
+            {
+              "value": "ANNUAL",
+              "label": {
+                "en": "Once a year"
+              }
+            },
+            {
+              "value": "SINGLE",
+              "label": {
+                "en": "One single payment"
+              }
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "answer:s010",
+          "op": "is_true"
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "How often do you pay for it?"
+            }
+          }
+        ],
+        "checked_privately": true,
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s012"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s012"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s012"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s012"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s012",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Who the purchase is for",
+        "section_title": "Purchase confirmation (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "SELF",
+              "label": {
+                "en": "Myself"
+              }
+            },
+            {
+              "value": "FAMILY",
+              "label": {
+                "en": "A family member"
+              }
+            },
+            {
+              "value": "OTHER",
+              "label": {
+                "en": "Someone else"
+              }
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "answer:s010",
+          "op": "is_true"
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Who did you buy it for?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s013"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s013"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s013"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s013"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s013",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Product understanding (synthetic)",
+        "section_title": "Product understanding (synthetic)",
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s014"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s014",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Main features explained",
+        "section_title": "Product understanding (synthetic)",
+        "mandatory": true,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Were the main features and the costs explained to you before you decided?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s015"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s015"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s015"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s015",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Understanding of the risks",
+        "section_title": "Product understanding (synthetic)",
+        "examples": [
+          {
+            "customer": "He said it could only go up.",
+            "agent": "Thank you for telling me. I have noted that.",
+            "note": "Stay neutral; do not comment on the seller."
+          }
+        ],
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "UNDERSTOOD",
+              "label": {
+                "en": "I understand it"
+              }
+            },
+            {
+              "value": "PARTLY",
+              "label": {
+                "en": "I partly understand it"
+              },
+              "aliases": [
+                "more or less",
+                "sort of"
+              ]
+            },
+            {
+              "value": "NOT_EXPLAINED",
+              "label": {
+                "en": "It was not explained"
+              },
+              "aliases": [
+                "nobody told me"
+              ]
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "field:Product type",
+          "op": "eq",
+          "value": "PAR"
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "How well do you feel you understand that the value can go down as well as up?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s016"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s016"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s016"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s016"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s016",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "What was unclear",
+        "section_title": "Product understanding (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "answer:s015",
+          "op": "in",
+          "value": [
+            "PARTLY",
+            "NOT_EXPLAINED"
+          ]
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "What would you have liked to be explained better?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s017"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s017"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s017"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s017"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s017",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Investment-linked plan questions (synthetic)",
+        "section_title": "Investment-linked plan questions (synthetic)",
+        "applicable_if": {
+          "fact": "field:Product type",
+          "op": "eq",
+          "value": "ILP"
+        },
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s018"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s020"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s018",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Told the value can fall",
+        "section_title": "Investment-linked plan questions (synthetic)",
+        "mandatory": true,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Were you told that the value of your plan can go down as well as up?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s019"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s019"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s019"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s019",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Charges explained",
+        "section_title": "Investment-linked plan questions (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "CLEARLY",
+              "label": {
+                "en": "Clearly"
+              }
+            },
+            {
+              "value": "PARTLY",
+              "label": {
+                "en": "Partly"
+              }
+            },
+            {
+              "value": "NOT_EXPLAINED",
+              "label": {
+                "en": "Not explained"
+              }
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "How clearly were the charges explained to you?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s020"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s020"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s020"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s020",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Replacement declaration (synthetic)",
+        "section_title": "Replacement declaration (synthetic)",
+        "applicable_if": {
+          "fact": "field:Replacement policy",
+          "op": "is_true"
+        },
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s021"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s025"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s021",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Replaced an existing arrangement",
+        "section_title": "Replacement declaration (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Did this purchase replace something you already had?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "ROUTE",
+            "order": 0,
+            "when": {
+              "fact": "answer:s021",
+              "op": "is_false"
+            },
+            "label": "No replacement recalled",
+            "to": "s025"
+          },
+          {
+            "kind": "DEFAULT",
+            "to": "s022"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s022"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s022"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s022",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Downsides of switching explained",
+        "section_title": "Replacement declaration (synthetic)",
+        "examples": [
+          {
+            "customer": "He said there was nothing to lose.",
+            "agent": "Thank you for telling me. I have noted that.",
+            "note": "Stay neutral; do not comment on the seller."
+          }
+        ],
+        "mandatory": true,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "IN_WRITING",
+              "label": {
+                "en": "In writing"
+              }
+            },
+            {
+              "value": "VERBALLY",
+              "label": {
+                "en": "Verbally only"
+              }
+            },
+            {
+              "value": "NOT_EXPLAINED",
+              "label": {
+                "en": "Not explained"
+              },
+              "aliases": [
+                "nobody told me",
+                "no"
+              ]
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "HANDOFF",
+        "applicable_if": {
+          "fact": "answer:s021",
+          "op": "is_true"
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "How were the downsides of switching explained to you?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s023"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s023"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s047"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s023"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s023",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Documents received",
+        "section_title": "Replacement declaration (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "MULTI_SELECT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "COMPARISON",
+              "label": {
+                "en": "A written comparison"
+              }
+            },
+            {
+              "value": "DECLARATION",
+              "label": {
+                "en": "A replacement declaration form"
+              }
+            }
+          ],
+          "min_selected": 0,
+          "max_selected": 2
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Which of these did you receive?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s024"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s024"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s024"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s024",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Anything else about the switch",
+        "section_title": "Replacement declaration (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "answer:s022",
+          "op": "in",
+          "value": [
+            "VERBALLY",
+            "NOT_EXPLAINED"
+          ]
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Is there anything else you would like to tell me about the switch?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s025"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s025"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s025"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s025"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s025",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Remote sale follow-up",
+        "section_title": "Remote sale follow-up",
+        "applicable_if": {
+          "fact": "field:Sales channel",
+          "op": "eq",
+          "value": "NFTF"
+        },
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s026"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s028"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s026",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "How the adviser was in touch",
+        "section_title": "Remote sale follow-up",
+        "mandatory": false,
+        "expected_response": {
+          "type": "SINGLE_CHOICE",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "options": [
+            {
+              "value": "VIDEO",
+              "label": {
+                "en": "On a video call"
+              }
+            },
+            {
+              "value": "PHONE",
+              "label": {
+                "en": "On the phone"
+              }
+            },
+            {
+              "value": "MESSAGES",
+              "label": {
+                "en": "By messages only"
+              }
+            }
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "How did the adviser go through the details with you?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s027"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s027"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s027"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s027",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Documents before deciding",
+        "section_title": "Remote sale follow-up",
+        "mandatory": false,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Did you receive the documents before you made your decision?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s028"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s028"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s028"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s028",
+        "type": "section_entry",
+        "stage": "BODY",
+        "released": true,
+        "title": "Enhanced verification questions (synthetic)",
+        "section_title": "Enhanced verification questions (synthetic)",
+        "applicable_if": {
+          "backend_decides": true
+        },
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s029"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s031"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s029",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "Decided in their own time",
+        "section_title": "Enhanced verification questions (synthetic)",
+        "mandatory": true,
+        "expected_response": {
+          "type": "YES_NO",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ]
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Did you feel free to take your time before deciding?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s030"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s030"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s030"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s030",
+        "type": "question",
+        "stage": "BODY",
+        "released": true,
+        "title": "What made it feel rushed",
+        "section_title": "Enhanced verification questions (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "applicable_if": {
+          "fact": "answer:s029",
+          "op": "is_false"
+        },
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Could you tell me what made it feel rushed?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s031"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s031"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s031"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s031"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s031",
+        "type": "section_entry",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Closing question (synthetic)",
+        "section_title": "Closing question (synthetic)",
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s032"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s032",
+        "type": "question",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Remaining concerns",
+        "section_title": "Closing question (synthetic)",
+        "mandatory": false,
+        "expected_response": {
+          "type": "FREE_TEXT",
+          "statuses": [
+            "ANSWERED",
+            "DECLINED",
+            "UNCLEAR"
+          ],
+          "max_length": 500
+        },
+        "clarification": {
+          "max": 1
+        },
+        "on_decline": "CONTINUE",
+        "wording": [
+          {
+            "purpose": "prompt",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Is there anything else you would like to raise before we finish?"
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s033"
+          },
+          {
+            "kind": "DECLINE",
+            "to": "s033"
+          },
+          {
+            "kind": "CLARIFICATION_LIMIT",
+            "to": "s033"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "submit_answer",
+          "request_clarification",
+          "request_callback",
+          "record_opt_out",
+          "request_human_handoff",
+          "report_conversation_event"
+        ],
+        "terminal": false
+      },
+      {
+        "id": "s033",
+        "type": "completion_gate",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Required questions covered",
+        "description": "Evaluated by the server: every applicable mandatory question is answered or explicitly declined.",
+        "transitions": [
+          {
+            "kind": "GATE_PASS",
+            "when": {
+              "backend_decides": true
+            },
+            "to": "s034"
+          },
+          {
+            "kind": "GATE_FAIL",
+            "to": "s045"
+          }
+        ],
+        "permitted_tools": [],
+        "terminal": false
+      },
+      {
+        "id": "s034",
+        "type": "message",
+        "stage": "CONCLUSION",
+        "released": true,
+        "title": "Closing",
+        "instructions": [
+          "Do not promise an outcome, a refund or a call from a named person."
+        ],
+        "wording": [
+          {
+            "purpose": "closing",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Thank you for your time. Goodbye."
+            }
+          },
+          {
+            "purpose": "closing_with_concerns",
+            "mode": "PARAPHRASE",
+            "text": {
+              "en": "Thank you. A colleague may follow up with you. Goodbye."
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "kind": "DEFAULT",
+            "to": "s044"
+          }
+        ],
+        "permitted_tools": [
+          "get_conversation_state",
+          "request_completion"
+        ],
+        "terminal": false
+      }
+    ]
+  },
+  "current": {
+    "state_id": "s010",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s010",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "Our records show a purchase made on 12 December 2026. Do you recall making this purchase?"
+      }
+    ],
+    "question": {
+      "title": "Purchase confirmed",
+      "mandatory": true,
+      "expected_response": {
+        "type": "YES_NO",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ]
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s010",
+      "s014",
+      "s018",
+      "s022",
+      "s029"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    }
+  ],
+  "released_fields": [
+    {
+      "label": "Replacement policy",
+      "value": true
+    },
+    {
+      "label": "Product type",
+      "value": "ILP"
+    },
+    {
+      "label": "Purchase date",
+      "value": "2026-12-12"
+    },
+    {
+      "label": "Sales channel",
+      "value": "NFTF"
+    }
+  ],
+  "context_hash": "6151f524cb74c5d012a9e1156b63788af6422484ed6f5a763fa34c6d889223a3",
+  "size": {
+    "characters": 19795,
+    "approx_tokens": 4949,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

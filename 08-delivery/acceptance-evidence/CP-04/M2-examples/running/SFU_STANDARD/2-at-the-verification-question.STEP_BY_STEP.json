@@ -1,0 +1,83 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "STEP_BY_STEP",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 2,
+    "turn_token": "t-0002"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s007",
+    "state_type": "question",
+    "phase": "VERIFICATION",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s007",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "[Placeholder wording] To make sure I am speaking to the right person, could you tell me your full name?"
+      }
+    ],
+    "question": {
+      "title": "Name on the request",
+      "mandatory": true,
+      "expected_response": {
+        "type": "FREE_TEXT",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ],
+        "max_length": 100
+      },
+      "clarifications_left": 1,
+      "checked_privately": true,
+      "verification_attempt": {
+        "number": 1,
+        "of": 2
+      }
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s007",
+      "s010"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    }
+  ],
+  "released_fields": [],
+  "context_hash": "c366bf8001639ca6fb5d8bb34246418b8bd03c208ca7fc209bf50a789e231558",
+  "size": {
+    "characters": 1306,
+    "approx_tokens": 327,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

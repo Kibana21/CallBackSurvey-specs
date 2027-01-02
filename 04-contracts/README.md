@@ -232,3 +232,26 @@ Additive changes to `openapi.yaml` (no operation added, removed or renamed; no f
 Behaviour that changed without a contract change: a test example that expects a survey is judged on the survey the rules select, whatever its operational state (previously a survey that was not live made such an example fail); publishing a rule set is refused when a selectable survey stopped being live after the review (`PUBLISH_BLOCKED`, `ASN-015`).
 
 Examples added (synthetic, Singapore): `module.PRODUCT_UNDERSTANDING.v2.json`, `survey.PSV_GENERAL.selection.json`, `survey.PSV_ILP_NFTF.selection.json`. No existing example file was changed.
+
+## CP-04 (0.5.0-proposed, Milestone 2, 2 Jan 2027)
+Eleven operations with `x-checkpoint: CP-04`, all staff (`StaffOIDC`), described in [cp04-api-and-tool-contracts.md](cp04-api-and-tool-contracts.md) §2 and §7. No earlier operation is changed.
+
+| Operation | Method and path | Permission |
+|---|---|---|
+| `listConversationTests` | `GET /api/v1/conversation-tests` | `call.test` |
+| `startConversationTest` | `POST /api/v1/conversation-tests` | `call.test` (`advanced` member: also `config.admin`) |
+| `getConversationTest` | `GET /api/v1/conversation-tests/{test_id}` | `call.test`, own test |
+| `sendCustomerTurn` | `POST /api/v1/conversation-tests/{test_id}/turns` | `call.test`, own test |
+| `endConversationTest` | `POST /api/v1/conversation-tests/{test_id}/end` | `call.test`, own test |
+| `getConversationTestSummary` | `GET /api/v1/conversation-tests/{test_id}/summary` | `call.test`, own test |
+| `getSurveyConversationFlow` | `GET /api/v1/survey-versions/{version_id}/conversation-flow` | `survey.read` |
+| `getSurveyWorkflowSnapshot` | `GET /api/v1/survey-versions/{version_id}/workflow-snapshot` | `config.admin` |
+| `getConversationTestTrace` | `GET /api/v1/conversation-tests/{test_id}/trace` | `config.admin` |
+| `getConversationTestContext` | `GET /api/v1/conversation-tests/{test_id}/context` | `config.admin` |
+| `sendTestToolCall` | `POST /api/v1/conversation-tests/{test_id}/tool-calls` | `config.admin` |
+
+Problem codes added to the catalogue: `SURVEY_NOT_TESTABLE`, `STALE_TURN`, `TEST_ENDED`, `CONTEXT_BUDGET_EXCEEDED`, `DELIVERY_MODE_NOT_SUPPORTED` (declared, not yet returned), and `SURVEY_VERSION_UNAVAILABLE` (the operational start gate; never returned for a test). Conflicts of these operations use `ConversationTestProblem`, which adds `current` and the budget figures to the problem members.
+
+Schemas beside the contract: `conversation-schemas/workflow-snapshot.v1.schema.json` (canonical, internal), `conversation-schemas/conversation-context.v1.schema.json` (provider-safe; terminal states now carry `ending`), `conversation-schemas/conversation-tools.v1.json`. Generated examples of real output are in `08-delivery/acceptance-evidence/CP-04/M2-examples/` and example requests and responses in `M2-api-examples.md` beside it; the hand-written examples in `examples/cp04/` predate the compiler and the builder.
+
+Token figures anywhere in these documents and responses are estimates (characters ÷ 4).

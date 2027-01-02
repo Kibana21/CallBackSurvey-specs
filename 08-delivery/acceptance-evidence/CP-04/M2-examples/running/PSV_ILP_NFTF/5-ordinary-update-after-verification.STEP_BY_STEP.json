@@ -1,0 +1,106 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "STEP_BY_STEP",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "97f421d6c733f3aebf9ad0f6095f24c15c202ad82037cde33b8681806fdea6f4",
+    "state_version": 6,
+    "turn_token": "t-0006"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s014",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s014",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "Were the main features and the costs explained to you before you decided?"
+      }
+    ],
+    "question": {
+      "title": "Main features explained",
+      "mandatory": true,
+      "expected_response": {
+        "type": "YES_NO",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ]
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s014",
+      "s018",
+      "s022",
+      "s029"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    },
+    {
+      "state_id": "s010",
+      "status": "ANSWERED",
+      "value": true
+    },
+    {
+      "state_id": "s012",
+      "status": "ANSWERED",
+      "value": "SELF"
+    }
+  ],
+  "released_fields": [
+    {
+      "label": "Replacement policy",
+      "value": true
+    },
+    {
+      "label": "Product type",
+      "value": "ILP"
+    },
+    {
+      "label": "Purchase date",
+      "value": "2026-12-12"
+    },
+    {
+      "label": "Sales channel",
+      "value": "NFTF"
+    }
+  ],
+  "context_hash": "ee14600bdeb129dfe6e15f85b4876c3d38548165a7c7c7032658fc9b2951bee6",
+  "size": {
+    "characters": 1476,
+    "approx_tokens": 369,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

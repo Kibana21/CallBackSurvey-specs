@@ -1,0 +1,395 @@
+{
+  "contract": "conversation-tools.v1",
+  "status": "CP-04 PROVISIONAL. The eight tools were approved provisionally by the owner on 2 Jan 2027 (Q4-8); they remain subject to SPIKE-01 findings and are final only at Milestone 4. Provider-neutral: an adapter translates these definitions into a provider's function-calling format. Behaviour, errors, idempotency and audit are specified in cp04-api-and-tool-contracts.md §3.",
+  "common_input": {
+    "description": "Members every tool call carries. `run_id` is bound by the backend session and never taken on trust from a model: a model-supplied run id that differs is rejected.",
+    "type": "object",
+    "properties": {
+      "call_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9._:-]+$",
+        "description": "The caller's identifier for this call (a provider tool-call id or a UUID). The same call_id with the same arguments returns REPLAYED; the same call_id with different arguments is rejected CALL_ID_CONFLICT."
+      },
+      "turn_token": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "From the latest directive. A call carrying an older token is stale."
+      }
+    },
+    "required": [
+      "call_id",
+      "turn_token"
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_conversation_state",
+      "purpose": "Read the authoritative current directive. Changes nothing.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "call_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_answer",
+      "purpose": "Propose what the customer answered to the current question, or that the customer declined it. The backend validates and decides.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "state_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{3}$",
+            "description": "Opaque alias of the state, as given in the directive. Must be the current state, or an already answered question when `correction` is true."
+          },
+          "status": {
+            "enum": [
+              "ANSWERED",
+              "DECLINED"
+            ]
+          },
+          "value": {
+            "description": "Required when status is ANSWERED. Boolean for YES_NO; option value for SINGLE_CHOICE; array of option values for MULTI_SELECT; integer or decimal string for NUMBER; text for FREE_TEXT; AGREED, REFUSED or NOT_AVAILABLE for CONSENT.",
+            "type": [
+              "boolean",
+              "string",
+              "integer",
+              "array"
+            ],
+            "maxLength": 4000,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "LOW"
+            ],
+            "default": "HIGH"
+          },
+          "customer_confirmed": {
+            "type": "boolean",
+            "default": false,
+            "description": "True only when the customer has just confirmed this value after being asked."
+          },
+          "correction": {
+            "type": "boolean",
+            "default": false,
+            "description": "True when the customer corrects an earlier answer."
+          },
+          "evidence_refs": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "Transcript segment ids (from CP-05). Empty in text simulation."
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token",
+          "state_id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_clarification",
+      "purpose": "Say that no usable answer was obtained for the current question. Uses one of the question's bounded clarifications.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "state_id": {
+            "type": "string",
+            "pattern": "^s[0-9]{3}$",
+            "description": "Opaque alias of the state, as given in the directive. Must be the current state."
+          },
+          "reason": {
+            "enum": [
+              "UNCLEAR",
+              "FILLER",
+              "OFF_TOPIC",
+              "NO_RESPONSE"
+            ]
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token",
+          "state_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_callback",
+      "purpose": "The customer asks to be called another time.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "preferred_time_text": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What the customer said about when, as text. Not a booking."
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "record_opt_out",
+      "purpose": "The customer asks not to be called again.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_human_handoff",
+      "purpose": "The customer asks for a person, or the agent cannot continue within its rules.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "reason": {
+            "enum": [
+              "CUSTOMER_REQUEST",
+              "CANNOT_ASSIST",
+              "DISTRESS_OR_COMPLAINT"
+            ]
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "report_conversation_event",
+      "purpose": "Report that the conversation cannot continue for a standard reason.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "event": {
+            "enum": [
+              "WRONG_NUMBER",
+              "NOT_AVAILABLE",
+              "CUSTOMER_REFUSED",
+              "UNSUPPORTED_LANGUAGE"
+            ]
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token",
+          "event"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_completion",
+      "purpose": "Ask the backend to finish the conversation as completed. Succeeds only when nothing required is outstanding.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "turn_token": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "call_id",
+          "turn_token"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "result_schema": {
+    "description": "Every tool returns this envelope. `directive` is conversation-context.v1 #/$defs/directive and is ALWAYS the current authoritative directive, also for a replayed call: a replay reports what the first execution did (`outcome`) but never re-issues an old directive, so it cannot move the conversation backwards or show wording that is no longer current.",
+    "type": "object",
+    "properties": {
+      "call_id": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "result": {
+        "enum": [
+          "ACCEPTED",
+          "REJECTED",
+          "REPLAYED"
+        ]
+      },
+      "outcome": {
+        "enum": [
+          "STATE",
+          "ANSWER_RECORDED",
+          "ANSWER_REVISED",
+          "CONFIRMATION_REQUIRED",
+          "CLARIFY",
+          "CLARIFICATION_LIMIT_REACHED",
+          "VERIFICATION_RETRY",
+          "ENDED",
+          "COMPLETED"
+        ]
+      },
+      "error_code": {
+        "enum": [
+          "STALE_STATE",
+          "WRONG_STATE",
+          "TOOL_NOT_PERMITTED",
+          "INVALID_ANSWER",
+          "COMPLETION_REQUIREMENTS_OUTSTANDING",
+          "CORRECTION_NOT_PERMITTED",
+          "CALL_ID_CONFLICT",
+          "RUN_ENDED",
+          "RUN_NOT_FOUND",
+          "RUN_MISMATCH",
+          "TOO_MANY_REJECTED_CALLS",
+          "VALIDATION_FAILED",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "errors": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "properties": {
+            "pointer": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "code": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "pointer",
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Codes only. A rejected value is never echoed."
+      },
+      "state_version": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "turn_token": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "directive": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "call_id",
+      "result",
+      "state_version",
+      "turn_token",
+      "directive"
+    ],
+    "additionalProperties": false
+  }
+}

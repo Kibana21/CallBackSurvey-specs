@@ -1,0 +1,92 @@
+{
+  "context_schema_version": 1,
+  "delivery_mode": "STEP_BY_STEP",
+  "kind": "UPDATE",
+  "test_only": true,
+  "run": {
+    "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 3,
+    "turn_token": "t-0003"
+  },
+  "tools": [
+    "get_conversation_state",
+    "submit_answer",
+    "request_clarification",
+    "request_callback",
+    "record_opt_out",
+    "request_human_handoff",
+    "report_conversation_event",
+    "request_completion"
+  ],
+  "current": {
+    "state_id": "s010",
+    "state_type": "question",
+    "phase": "BODY",
+    "awaiting": "CUSTOMER_RESPONSE",
+    "say": [
+      {
+        "state_id": "s010",
+        "purpose": "prompt",
+        "mode": "PARAPHRASE",
+        "text": "Was your request fully resolved?"
+      }
+    ],
+    "question": {
+      "title": "Issue resolved",
+      "mandatory": true,
+      "expected_response": {
+        "type": "YES_NO",
+        "statuses": [
+          "ANSWERED",
+          "DECLINED",
+          "UNCLEAR"
+        ]
+      },
+      "clarifications_left": 1
+    },
+    "permitted_tools": [
+      "get_conversation_state",
+      "submit_answer",
+      "request_clarification",
+      "request_callback",
+      "record_opt_out",
+      "request_human_handoff",
+      "report_conversation_event"
+    ],
+    "outstanding_mandatory": [
+      "s010"
+    ]
+  },
+  "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    }
+  ],
+  "released_fields": [
+    {
+      "label": "Topics",
+      "value": [
+        "RESOLUTION_CONFIRMATION",
+        "NEXT_STEPS"
+      ]
+    },
+    {
+      "label": "Closed at",
+      "value": "2026-12-18T09:30:00+08:00"
+    },
+    {
+      "label": "Ticket reference",
+      "value": "SR-204518"
+    }
+  ],
+  "context_hash": "70ba2471a04b4113d8e01eaadcea7f2143a5725691146f15f5b829bde9e3c532",
+  "size": {
+    "characters": 1301,
+    "approx_tokens": 326,
+    "budget_tokens": null,
+    "within_budget": null
+  }
+}

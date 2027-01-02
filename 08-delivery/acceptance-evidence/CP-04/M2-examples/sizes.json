@@ -1,0 +1,438 @@
+{
+  "token_count_is_estimate": true,
+  "method": "characters / 4",
+  "surveys": [
+    {
+      "survey": "PSV_ILP_NFTF",
+      "states": 53,
+      "questions": 19,
+      "canonical_characters": 46551,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 22711,
+          "approx_tokens": 5678
+        },
+        "prompt": {
+          "characters": 13935,
+          "approx_tokens": 3484
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 35571,
+          "approx_tokens": 8893
+        },
+        "prompt": {
+          "characters": 18775,
+          "approx_tokens": 4694
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 23654,
+          "approx_tokens": 5914
+        },
+        "prompt": {
+          "characters": 14632,
+          "approx_tokens": 3658
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 36514,
+          "approx_tokens": 9129
+        },
+        "prompt": {
+          "characters": 19472,
+          "approx_tokens": 4868
+        },
+        "token_count_is_estimate": true
+      }
+    },
+    {
+      "survey": "PSV_DETAILED",
+      "states": 50,
+      "questions": 17,
+      "canonical_characters": 43728,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 22096,
+          "approx_tokens": 5524
+        },
+        "prompt": {
+          "characters": 13443,
+          "approx_tokens": 3361
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 33602,
+          "approx_tokens": 8401
+        },
+        "prompt": {
+          "characters": 17858,
+          "approx_tokens": 4465
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 23039,
+          "approx_tokens": 5760
+        },
+        "prompt": {
+          "characters": 14140,
+          "approx_tokens": 3535
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 34545,
+          "approx_tokens": 8637
+        },
+        "prompt": {
+          "characters": 18555,
+          "approx_tokens": 4639
+        },
+        "token_count_is_estimate": true
+      }
+    },
+    {
+      "survey": "PSV_GENERAL",
+      "states": 47,
+      "questions": 15,
+      "canonical_characters": 41064,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 21440,
+          "approx_tokens": 5360
+        },
+        "prompt": {
+          "characters": 12910,
+          "approx_tokens": 3228
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 31654,
+          "approx_tokens": 7914
+        },
+        "prompt": {
+          "characters": 16840,
+          "approx_tokens": 4210
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 22383,
+          "approx_tokens": 5596
+        },
+        "prompt": {
+          "characters": 13607,
+          "approx_tokens": 3402
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 32597,
+          "approx_tokens": 8150
+        },
+        "prompt": {
+          "characters": 17537,
+          "approx_tokens": 4385
+        },
+        "token_count_is_estimate": true
+      }
+    },
+    {
+      "survey": "PSV_ENHANCED",
+      "states": 47,
+      "questions": 15,
+      "canonical_characters": 40995,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7578,
+          "approx_tokens": 1895
+        },
+        "prompt": {
+          "characters": 4955,
+          "approx_tokens": 1239
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 21440,
+          "approx_tokens": 5360
+        },
+        "prompt": {
+          "characters": 12910,
+          "approx_tokens": 3228
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 31654,
+          "approx_tokens": 7914
+        },
+        "prompt": {
+          "characters": 16840,
+          "approx_tokens": 4210
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 22383,
+          "approx_tokens": 5596
+        },
+        "prompt": {
+          "characters": 13607,
+          "approx_tokens": 3402
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 32597,
+          "approx_tokens": 8150
+        },
+        "prompt": {
+          "characters": 17537,
+          "approx_tokens": 4385
+        },
+        "token_count_is_estimate": true
+      }
+    },
+    {
+      "survey": "SFU_STANDARD",
+      "states": 39,
+      "questions": 8,
+      "canonical_characters": 30692,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7502,
+          "approx_tokens": 1876
+        },
+        "prompt": {
+          "characters": 4890,
+          "approx_tokens": 1223
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7502,
+          "approx_tokens": 1876
+        },
+        "prompt": {
+          "characters": 4890,
+          "approx_tokens": 1223
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 19302,
+          "approx_tokens": 4826
+        },
+        "prompt": {
+          "characters": 11188,
+          "approx_tokens": 2797
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 24037,
+          "approx_tokens": 6010
+        },
+        "prompt": {
+          "characters": 12650,
+          "approx_tokens": 3163
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 20224,
+          "approx_tokens": 5056
+        },
+        "prompt": {
+          "characters": 11867,
+          "approx_tokens": 2967
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 24959,
+          "approx_tokens": 6240
+        },
+        "prompt": {
+          "characters": 13329,
+          "approx_tokens": 3333
+        },
+        "token_count_is_estimate": true
+      }
+    },
+    {
+      "survey": "SFU_PRIORITY",
+      "states": 38,
+      "questions": 8,
+      "canonical_characters": 29915,
+      "STEP_BY_STEP.before_verification": {
+        "json": {
+          "characters": 7502,
+          "approx_tokens": 1876
+        },
+        "prompt": {
+          "characters": 4890,
+          "approx_tokens": 1223
+        },
+        "token_count_is_estimate": true
+      },
+      "STEP_BY_STEP.verified": {
+        "json": {
+          "characters": 7502,
+          "approx_tokens": 1876
+        },
+        "prompt": {
+          "characters": 4890,
+          "approx_tokens": 1223
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.before_verification": {
+        "json": {
+          "characters": 19287,
+          "approx_tokens": 4822
+        },
+        "prompt": {
+          "characters": 11176,
+          "approx_tokens": 2794
+        },
+        "token_count_is_estimate": true
+      },
+      "FULL_WORKFLOW.verified": {
+        "json": {
+          "characters": 23780,
+          "approx_tokens": 5945
+        },
+        "prompt": {
+          "characters": 12672,
+          "approx_tokens": 3168
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.before_verification": {
+        "json": {
+          "characters": 20209,
+          "approx_tokens": 5053
+        },
+        "prompt": {
+          "characters": 11855,
+          "approx_tokens": 2964
+        },
+        "token_count_is_estimate": true
+      },
+      "HYBRID.verified": {
+        "json": {
+          "characters": 24702,
+          "approx_tokens": 6176
+        },
+        "prompt": {
+          "characters": 13351,
+          "approx_tokens": 3338
+        },
+        "token_count_is_estimate": true
+      }
+    }
+  ]
+}

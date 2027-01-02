@@ -11,6 +11,7 @@ Revision 0.3.0 (CP-03A, 1 Jan 2027; for owner approval). Groups follow responsib
 | Authoring | Survey Studio (surveys; conversation styles as a tab) | `survey.read` | CP-03 |
 | Authoring | Module library | `survey.read` | CP-03 |
 | Authoring | Survey selection (rules per program; simulator inside) | `program.read` (simulator: `assignment.simulate`) | CP-03 |
+| Authoring | Conversation Playground (test a survey as a conversation; plain summary; business-readable conversation flow) | `call.test` to run a test; the conversation flow of a survey needs only `survey.read`; advanced inspection (raw workflow JSON, generated prompts, delivery modes, raw tool calls, technical trace) needs `config.admin` | CP-04 (approved design, 2 Jan 2027; **not delivered**) |
 | Review | Approvals | `survey.read` (actions need `survey.approve` / `survey.activate`) | CP-03 |
 | Program setup | Programs (customer fields, calculated fields) | `program.read` | CP-03 |
 | Administration | Source systems; Roles & permissions; Role assignments; Audit search; Audit integrity | as CP-01/CP-02 | CP-01/CP-02 |

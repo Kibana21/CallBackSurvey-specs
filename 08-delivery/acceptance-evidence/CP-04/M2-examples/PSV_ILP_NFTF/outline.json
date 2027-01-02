@@ -1,0 +1,296 @@
+{
+  "survey": {
+    "title": "Post-sale verification — investment-linked, remote sale (synthetic)",
+    "version_no": 1
+  },
+  "test_only": true,
+  "steps": [
+    {
+      "kind": "SAID",
+      "title": "Greeting and purpose",
+      "note": "Said once"
+    },
+    {
+      "kind": "SAID",
+      "title": "Assistant and recording disclosure",
+      "note": "Said once"
+    },
+    {
+      "kind": "CHECK",
+      "title": "Agrees to continue?",
+      "note": "Checked by the platform",
+      "otherwise": "Ends: customer declined. Not a good time: ends politely"
+    },
+    {
+      "kind": "SECTION",
+      "title": "Opening check (synthetic)",
+      "when": "Always",
+      "questions": 1,
+      "mandatory_questions": 0,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Good time to talk",
+          "mandatory": false,
+          "answer": "Yes / No",
+          "when": "Always",
+          "branches": [
+            {
+              "when": "Not a good time",
+              "goes_to": "Ended: not a good time"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Customer identity verification (synthetic)",
+      "when": "Always",
+      "questions": 1,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Full name as on the application",
+          "mandatory": true,
+          "answer": "In the customer's own words",
+          "when": "Always",
+          "checked_privately": true,
+          "if_declined": "Ends: could not be verified"
+        }
+      ]
+    },
+    {
+      "kind": "CHECK",
+      "title": "Customer verified?",
+      "note": "Checked by the platform. Up to 2 tries",
+      "otherwise": "Ends: could not be verified. The matter is not mentioned"
+    },
+    {
+      "kind": "SECTION",
+      "title": "Purchase confirmation (synthetic)",
+      "when": "Always",
+      "questions": 3,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Purchase confirmed",
+          "mandatory": true,
+          "answer": "Yes / No",
+          "when": "Always",
+          "if_declined": "Ends: could not be verified"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "How often payments are made",
+          "mandatory": false,
+          "answer": "Every month / Once a year / One single payment",
+          "when": "Only when the answer to \"Purchase confirmed\" is Yes",
+          "checked_privately": true
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Who the purchase is for",
+          "mandatory": false,
+          "answer": "Myself / A family member / Someone else",
+          "when": "Only when the answer to \"Purchase confirmed\" is Yes"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Product understanding (synthetic)",
+      "when": "Always",
+      "questions": 3,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Main features explained",
+          "mandatory": true,
+          "answer": "Yes / No",
+          "when": "Always"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Understanding of the risks",
+          "mandatory": false,
+          "answer": "I understand it / I partly understand it / It was not explained",
+          "when": "Only when Product type is Par"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "What was unclear",
+          "mandatory": false,
+          "answer": "In the customer's own words",
+          "when": "Only when the answer to \"Understanding of the risks\" is one of I partly understand it, It was not explained"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Investment-linked plan questions (synthetic)",
+      "when": "Only when Product type is Ilp",
+      "questions": 2,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Told the value can fall",
+          "mandatory": true,
+          "answer": "Yes / No",
+          "when": "Always"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Charges explained",
+          "mandatory": false,
+          "answer": "Clearly / Partly / Not explained",
+          "when": "Always"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Replacement declaration (synthetic)",
+      "when": "Only when Replacement policy is Yes",
+      "questions": 4,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Replaced an existing arrangement",
+          "mandatory": false,
+          "answer": "Yes / No",
+          "when": "Always",
+          "branches": [
+            {
+              "when": "No replacement recalled",
+              "goes_to": "Remote sale follow-up"
+            }
+          ]
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Downsides of switching explained",
+          "mandatory": true,
+          "answer": "In writing / Verbally only / Not explained",
+          "when": "Only when the answer to \"Replaced an existing arrangement\" is Yes",
+          "if_declined": "Human assistance requested"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Documents received",
+          "mandatory": false,
+          "answer": "A written comparison / A replacement declaration form",
+          "when": "Always"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Anything else about the switch",
+          "mandatory": false,
+          "answer": "In the customer's own words",
+          "when": "Only when the answer to \"Downsides of switching explained\" is one of Verbally only, Not explained"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Remote sale follow-up",
+      "when": "Only when Sales channel is Nftf",
+      "questions": 2,
+      "mandatory_questions": 0,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "How the adviser was in touch",
+          "mandatory": false,
+          "answer": "On a video call / On the phone / By messages only",
+          "when": "Always"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "Documents before deciding",
+          "mandatory": false,
+          "answer": "Yes / No",
+          "when": "Always"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Enhanced verification questions (synthetic)",
+      "when": "Only when a calculated customer detail has the required value",
+      "questions": 2,
+      "mandatory_questions": 1,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Decided in their own time",
+          "mandatory": true,
+          "answer": "Yes / No",
+          "when": "Always"
+        },
+        {
+          "kind": "QUESTION",
+          "title": "What made it feel rushed",
+          "mandatory": false,
+          "answer": "In the customer's own words",
+          "when": "Only when the answer to \"Decided in their own time\" is No"
+        }
+      ]
+    },
+    {
+      "kind": "SECTION",
+      "title": "Closing question (synthetic)",
+      "when": "Always",
+      "questions": 1,
+      "mandatory_questions": 0,
+      "steps": [
+        {
+          "kind": "QUESTION",
+          "title": "Remaining concerns",
+          "mandatory": false,
+          "answer": "In the customer's own words",
+          "when": "Always"
+        }
+      ]
+    },
+    {
+      "kind": "CHECK",
+      "title": "Every mandatory question that applies is answered?",
+      "note": "Checked by the platform",
+      "otherwise": "Ends as not completed"
+    },
+    {
+      "kind": "SAID",
+      "title": "Closing",
+      "note": "Said once"
+    }
+  ],
+  "can_happen_at_any_point": [
+    "Wrong number",
+    "Not a good time (at the opening)",
+    "Refusal",
+    "Callback request",
+    "Opt-out from future calls",
+    "Request for a person",
+    "Unsupported language",
+    "No response",
+    "Maximum duration reached"
+  ],
+  "endings": [
+    "Conversation completed",
+    "Ended: could not be verified",
+    "Ended: customer declined",
+    "Ended: human assistance requested",
+    "Ended: wrong number",
+    "Ended: callback requested",
+    "Ended: language not supported",
+    "Ended: no response",
+    "Ended: time limit",
+    "Ended: not a good time"
+  ]
+}
