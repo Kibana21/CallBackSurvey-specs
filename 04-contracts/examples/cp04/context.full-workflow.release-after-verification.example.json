@@ -5,9 +5,9 @@
   "test_only": true,
   "run": {
     "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
-    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4",
-    "state_version": 7,
-    "turn_token": "t-0007"
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 3,
+    "turn_token": "t-0003"
   },
   "tools": [
     "get_conversation_state",
@@ -195,11 +195,11 @@
         ],
         "transitions": [
           {
-            "kind": "APPLICABILITY_SKIP",
+            "kind": "DEFAULT",
             "to": "s013"
           },
           {
-            "kind": "DEFAULT",
+            "kind": "APPLICABILITY_SKIP",
             "to": "s013"
           },
           {
@@ -321,12 +321,12 @@
         },
         "transitions": [
           {
-            "kind": "APPLICABILITY_SKIP",
-            "to": "s017"
-          },
-          {
             "kind": "DEFAULT",
             "to": "s015"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s017"
           }
         ],
         "permitted_tools": [],
@@ -552,19 +552,26 @@
   },
   "released_fields": [
     {
-      "label": "Ticket reference",
-      "value": "SR-204518"
+      "label": "Topics",
+      "value": [
+        "RESOLUTION_CONFIRMATION",
+        "NEXT_STEPS"
+      ]
     },
     {
       "label": "Closed at",
-      "value": "18 December 2026"
+      "value": "2026-12-18T09:30:00+08:00"
+    },
+    {
+      "label": "Ticket reference",
+      "value": "SR-204518"
     }
   ],
+  "context_hash": "b6e392c957d5fb74ba574dd8e0de7075c62cd06a376de3ec4821d97e2a17ea26",
   "size": {
-    "characters": 7665,
-    "approx_tokens": 1917,
+    "characters": 7742,
+    "approx_tokens": 1936,
     "budget_tokens": null,
     "within_budget": null
-  },
-  "context_hash": "c7cec104ba661b2c98bef08eb7ac17c1e834539353c902fb5e2031bc31f64f98"
+  }
 }

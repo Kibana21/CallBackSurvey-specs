@@ -3,7 +3,7 @@ Service follow-up — standard (synthetic) (version 1)
 [Said] Greeting and purpose — Said once
 [Said] Assistant and recording disclosure — Said once
 [Check] Agrees to continue? — Checked by the platform
-    otherwise: Ends: customer declined. Not a good time: ends politely
+    otherwise: Ends: customer declined to continue. Not a good time: ends politely
 [Section] Opening check (synthetic) — Always (1 questions, 0 mandatory)
     ? Good time to talk [optional] — answer: Yes / No
         if Not a good time: goes to Ended: not a good time
@@ -29,4 +29,4 @@ Service follow-up — standard (synthetic) (version 1)
 [Said] Closing — Said once
 
 Can happen at any point: Wrong number; Not a good time (at the opening); Refusal; Callback request; Opt-out from future calls; Request for a person; Unsupported language; No response; Maximum duration reached
-Ways the conversation can end: Conversation completed; Ended: could not be verified; Ended: customer declined; Ended: human assistance requested; Ended: wrong number; Ended: callback requested; Ended: language not supported; Ended: no response; Ended: time limit; Ended: not a good time
+Ways the conversation can end: Conversation completed; Ended: could not be verified; Ended: customer declined to continue; Ended: human assistance requested; Ended: wrong number; Ended: callback requested; Ended: language not supported; Ended: no response; Ended: time limit; Ended: not a good time

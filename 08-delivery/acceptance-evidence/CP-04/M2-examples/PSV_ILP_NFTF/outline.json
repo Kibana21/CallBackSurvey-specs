@@ -19,10 +19,11 @@
       "kind": "CHECK",
       "title": "Agrees to continue?",
       "note": "Checked by the platform",
-      "otherwise": "Ends: customer declined. Not a good time: ends politely"
+      "otherwise": "Ends: customer declined to continue. Not a good time: ends politely"
     },
     {
       "kind": "SECTION",
+      "ref": "opening",
       "title": "Opening check (synthetic)",
       "when": "Always",
       "questions": 1,
@@ -30,6 +31,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s005",
           "title": "Good time to talk",
           "mandatory": false,
           "answer": "Yes / No",
@@ -37,7 +39,8 @@
           "branches": [
             {
               "when": "Not a good time",
-              "goes_to": "Ended: not a good time"
+              "goes_to": "Ended: not a good time",
+              "ends": true
             }
           ]
         }
@@ -45,6 +48,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "verification",
       "title": "Customer identity verification (synthetic)",
       "when": "Always",
       "questions": 1,
@@ -52,6 +56,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s007",
           "title": "Full name as on the application",
           "mandatory": true,
           "answer": "In the customer's own words",
@@ -69,6 +74,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "purchase",
       "title": "Purchase confirmation (synthetic)",
       "when": "Always",
       "questions": 3,
@@ -76,6 +82,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s010",
           "title": "Purchase confirmed",
           "mandatory": true,
           "answer": "Yes / No",
@@ -84,6 +91,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s011",
           "title": "How often payments are made",
           "mandatory": false,
           "answer": "Every month / Once a year / One single payment",
@@ -92,6 +100,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s012",
           "title": "Who the purchase is for",
           "mandatory": false,
           "answer": "Myself / A family member / Someone else",
@@ -101,6 +110,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "understanding",
       "title": "Product understanding (synthetic)",
       "when": "Always",
       "questions": 3,
@@ -108,6 +118,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s014",
           "title": "Main features explained",
           "mandatory": true,
           "answer": "Yes / No",
@@ -115,13 +126,15 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s015",
           "title": "Understanding of the risks",
           "mandatory": false,
           "answer": "I understand it / I partly understand it / It was not explained",
-          "when": "Only when Product type is Par"
+          "when": "Only when Product type is PAR"
         },
         {
           "kind": "QUESTION",
+          "ref": "s016",
           "title": "What was unclear",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -131,13 +144,15 @@
     },
     {
       "kind": "SECTION",
+      "ref": "investment_linked",
       "title": "Investment-linked plan questions (synthetic)",
-      "when": "Only when Product type is Ilp",
+      "when": "Only when Product type is ILP",
       "questions": 2,
       "mandatory_questions": 1,
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s018",
           "title": "Told the value can fall",
           "mandatory": true,
           "answer": "Yes / No",
@@ -145,6 +160,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s019",
           "title": "Charges explained",
           "mandatory": false,
           "answer": "Clearly / Partly / Not explained",
@@ -154,6 +170,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "replacement",
       "title": "Replacement declaration (synthetic)",
       "when": "Only when Replacement policy is Yes",
       "questions": 4,
@@ -161,6 +178,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s021",
           "title": "Replaced an existing arrangement",
           "mandatory": false,
           "answer": "Yes / No",
@@ -168,12 +186,15 @@
           "branches": [
             {
               "when": "No replacement recalled",
-              "goes_to": "Remote sale follow-up"
+              "goes_to": "Remote sale follow-up",
+              "ends": false,
+              "goes_to_section_ref": "nftf_channel"
             }
           ]
         },
         {
           "kind": "QUESTION",
+          "ref": "s022",
           "title": "Downsides of switching explained",
           "mandatory": true,
           "answer": "In writing / Verbally only / Not explained",
@@ -182,6 +203,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s023",
           "title": "Documents received",
           "mandatory": false,
           "answer": "A written comparison / A replacement declaration form",
@@ -189,6 +211,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s024",
           "title": "Anything else about the switch",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -198,13 +221,15 @@
     },
     {
       "kind": "SECTION",
+      "ref": "nftf_channel",
       "title": "Remote sale follow-up",
-      "when": "Only when Sales channel is Nftf",
+      "when": "Only when Sales channel is NFTF",
       "questions": 2,
       "mandatory_questions": 0,
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s026",
           "title": "How the adviser was in touch",
           "mandatory": false,
           "answer": "On a video call / On the phone / By messages only",
@@ -212,6 +237,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s027",
           "title": "Documents before deciding",
           "mandatory": false,
           "answer": "Yes / No",
@@ -221,6 +247,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "enhanced",
       "title": "Enhanced verification questions (synthetic)",
       "when": "Only when a calculated customer detail has the required value",
       "questions": 2,
@@ -228,6 +255,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s029",
           "title": "Decided in their own time",
           "mandatory": true,
           "answer": "Yes / No",
@@ -235,6 +263,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s030",
           "title": "What made it feel rushed",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -244,6 +273,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "conclusion",
       "title": "Closing question (synthetic)",
       "when": "Always",
       "questions": 1,
@@ -251,6 +281,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s032",
           "title": "Remaining concerns",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -284,7 +315,7 @@
   "endings": [
     "Conversation completed",
     "Ended: could not be verified",
-    "Ended: customer declined",
+    "Ended: customer declined to continue",
     "Ended: human assistance requested",
     "Ended: wrong number",
     "Ended: callback requested",

@@ -1,6 +1,6 @@
 {
   "snapshot_schema_version": 1,
-  "compiler_version": "cp04-snapshot-1",
+  "compiler_version": "cp04-snapshot-2",
   "graph_compiler_version": "cp03-graph-1",
   "test_only": true,
   "source": {
@@ -8,8 +8,8 @@
       "code": "SFU_STANDARD",
       "market_code": "SG",
       "version_no": 1,
-      "version_id": "5f0c1a52-7d1e-4c55-9a70-2b1f0c04a001",
-      "definition_hash": "9a6849ad3cdb6ceb3bffa89b4f2d6d1c262d311c12ffb449d051d2ddcd2716ea",
+      "version_id": "0ddfcd18-d0df-4a30-8604-b2a2c9ced8bd",
+      "definition_hash": "170db83590b3804b52705607007822b0022f7c43cd1bfc9c03a058c0b08cc306",
       "title": "Service follow-up — standard (synthetic)",
       "focus": "Confirm the request was resolved and how satisfied the customer is."
     },
@@ -17,13 +17,13 @@
       "code": "SERVICE_FOLLOW_UP",
       "market_code": "SG",
       "version_no": 1,
-      "version_id": "5f0c1a52-7d1e-4c55-9a70-2b1f0c04a002",
-      "input_schema_hash": "c64ad52b7051981ea320c9590ef8de298527a96c709438eaa50bdb4132deb1a3"
+      "version_id": "74d4b90b-8b5d-4132-8d50-835ce81537e9",
+      "input_schema_hash": "cf86295824637df1d673a4de4ed81e54770513d4d3e3785a260d31cf2df6791a"
     },
     "profile": {
       "code": "FOLLOW_UP_FRIENDLY",
       "version_no": 1,
-      "content_hash": "fb2370804b4a67660bd4eab844d36b34ef1a52ac27d4a45bea397deec4fabe1e"
+      "content_hash": "50f8afaa34236930c37d70493540c1ee8d81202761c1cec67044b4ba836936a0"
     },
     "sections": [
       {
@@ -33,7 +33,7 @@
         "inline": false,
         "module_code": "GEN_OPENING",
         "version_no": 1,
-        "content_hash": "b5cf6fc9be9d14955a600676cf215a8d27990f2e24290dfd98c40630cac5c245"
+        "content_hash": "ecf895cb2c2fcaac0001ab661d43aa80276ee550607f8222be19dc37853a042c"
       },
       {
         "alias": "verification",
@@ -48,7 +48,7 @@
         "inline": false,
         "module_code": "SERVICE_SATISFACTION",
         "version_no": 1,
-        "content_hash": "5b093439e8bebdbfc341d326c42c01732cdfe7931c5b6415bfc0c93675889497"
+        "content_hash": "d9c2931c67704c8f57621bd7d278e829684f0b4f4aea123c92c000b55b25eb35"
       },
       {
         "alias": "next_steps",
@@ -63,20 +63,13 @@
         "inline": false,
         "module_code": "GEN_CONCLUSION",
         "version_no": 1,
-        "content_hash": "8ef77a3d3dc4b7403ae20a9d6fe74d2fe6da89524bcb8f32d59dbe426a886893"
+        "content_hash": "c1afcaa2e56a008cc8269b69f961e9fdf86c82ff84d8b8bf8e235f0755dd3f95"
       }
     ]
   },
   "agent": {
     "name": "Callback Assistant",
     "role": "An automated assistant calling on behalf of the organisation's customer care team.",
-    "organisation_spoken": {
-      "en": "the organisation"
-    },
-    "unit_spoken": {
-      "en": "the customer care team"
-    },
-    "tone": "Friendly and brief.",
     "language": {
       "default": "en",
       "supported": [
@@ -154,17 +147,17 @@
       }
     ],
     "response_handling": {
-      "acknowledgement_style": "Short and varied.",
       "default_max_clarifications": 1,
       "confirm_low_confidence": true,
+      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
+      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question.",
+      "acknowledgement_style": "Short and varied.",
       "filler_response": {
         "en": "Take your time."
       },
       "unclear_response": {
         "en": "Sorry, I did not catch that. Could you say it again?"
-      },
-      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
-      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question."
+      }
     },
     "verification": {
       "required": true,
@@ -179,7 +172,14 @@
         "frame:disclosure",
         "gate:disclosure"
       ]
-    }
+    },
+    "organisation_spoken": {
+      "en": "the organisation"
+    },
+    "unit_spoken": {
+      "en": "the customer care team"
+    },
+    "tone": "Friendly and brief."
   },
   "fields": [
     {
@@ -228,6 +228,13 @@
       "stage": "OPENING",
       "visibility": "ALWAYS",
       "title": "Greeting and purpose",
+      "permitted_tools": [
+        "get_conversation_state",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "description": "Greet the customer and say, in neutral terms, why the call is being made.",
       "wording": [
         {
@@ -251,13 +258,6 @@
           "to": "frame:disclosure"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -267,10 +267,14 @@
       "stage": "OPENING",
       "visibility": "ALWAYS",
       "title": "Assistant and recording disclosure",
-      "description": "Deliver the approved disclosures exactly as written.",
-      "instructions": [
-        "Say both disclosures before anything else is asked."
+      "permitted_tools": [
+        "get_conversation_state",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
       ],
+      "description": "Deliver the approved disclosures exactly as written.",
       "wording": [
         {
           "purpose": "ai_disclosure",
@@ -293,13 +297,6 @@
           "to": "gate:disclosure"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -309,9 +306,15 @@
       "stage": "OPENING",
       "visibility": "ALWAYS",
       "title": "Customer agrees to continue",
-      "gate": {
-        "name": "disclosure"
-      },
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "description": "Ask whether the customer is happy to continue and whether now is a good time.",
       "wording": [
         {
@@ -359,6 +362,9 @@
       "clarification": {
         "max": 1
       },
+      "gate": {
+        "name": "disclosure"
+      },
       "transitions": [
         {
           "kind": "GATE_PASS",
@@ -374,15 +380,6 @@
           "to": "end:END_REFUSED"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -392,6 +389,7 @@
       "stage": "OPENING",
       "visibility": "ALWAYS",
       "title": "Opening check (synthetic)",
+      "permitted_tools": [],
       "section": "opening",
       "transitions": [
         {
@@ -399,7 +397,6 @@
           "to": "step:opening.good_time"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -409,6 +406,15 @@
       "stage": "OPENING",
       "visibility": "ALWAYS",
       "title": "Good time to talk",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "opening",
       "wording": [
         {
@@ -444,7 +450,7 @@
             "op": "is_false"
           },
           "label": "Not a good time",
-          "to": "end:END_REFUSED"
+          "to": "handler:not_available"
         },
         {
           "kind": "DEFAULT",
@@ -459,15 +465,6 @@
           "to": "section:verification"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -477,6 +474,7 @@
       "stage": "IDENTITY",
       "visibility": "ALWAYS",
       "title": "Customer verification",
+      "permitted_tools": [],
       "section": "verification",
       "transitions": [
         {
@@ -484,7 +482,6 @@
           "to": "step:verification.display_name"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -494,6 +491,15 @@
       "stage": "IDENTITY",
       "visibility": "ALWAYS",
       "title": "Name on the request",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "verification",
       "wording": [
         {
@@ -514,16 +520,6 @@
         ],
         "max_length": 100
       },
-      "clarification": {
-        "max": 1
-      },
-      "confirmation": {
-        "low_confidence": true
-      },
-      "on_decline": "END_UNVERIFIABLE",
-      "instructions": [
-        "Never say or hint at the name on file."
-      ],
       "validation": {
         "comparison": {
           "mode": "SERVER_SIDE",
@@ -531,6 +527,13 @@
           "reference_fact": "input:/customer/display_name"
         }
       },
+      "clarification": {
+        "max": 1
+      },
+      "confirmation": {
+        "low_confidence": true
+      },
+      "on_decline": "END_UNVERIFIABLE",
       "transitions": [
         {
           "kind": "DEFAULT",
@@ -545,15 +548,6 @@
           "to": "gate:identity"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -563,6 +557,17 @@
       "stage": "IDENTITY",
       "visibility": "ALWAYS",
       "title": "Customer verified",
+      "permitted_tools": [],
+      "wording": [
+        {
+          "purpose": "verification_failed",
+          "mode": "EXACT",
+          "text": {
+            "en": "[Placeholder wording pending OD-002] I am sorry, I am not able to continue with this call. Thank you for your time. Goodbye."
+          }
+        }
+      ],
+      "description": "Evaluated by the server. A failed attempt asks the verification questions again, up to the limit.",
       "gate": {
         "name": "identity",
         "max_attempts": 2,
@@ -570,7 +575,6 @@
           "step:verification.display_name"
         ]
       },
-      "description": "Evaluated by the server. A failed attempt asks the verification questions again, up to the limit.",
       "transitions": [
         {
           "kind": "GATE_PASS",
@@ -586,7 +590,6 @@
           "to": "end:END_UNVERIFIABLE"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -596,6 +599,7 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Service satisfaction (synthetic)",
+      "permitted_tools": [],
       "section": "service",
       "transitions": [
         {
@@ -603,7 +607,6 @@
           "to": "step:service.issue_resolved"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -613,6 +616,15 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Issue resolved",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "service",
       "wording": [
         {
@@ -656,15 +668,6 @@
           "to": "step:service.satisfaction_score"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -674,6 +677,15 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Satisfaction score",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "service",
       "wording": [
         {
@@ -717,15 +729,6 @@
           "to": "step:service.what_could_improve"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -735,6 +738,15 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "What could be better",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "service",
       "wording": [
         {
@@ -746,6 +758,19 @@
         }
       ],
       "mandatory": false,
+      "applicable_if": {
+        "any": [
+          {
+            "fact": "answer:service.issue_resolved",
+            "op": "is_false"
+          },
+          {
+            "fact": "answer:service.satisfaction_score",
+            "op": "lte",
+            "value": 6
+          }
+        ]
+      },
       "expected_response": {
         "type": "FREE_TEXT",
         "statuses": [
@@ -762,26 +787,13 @@
         "low_confidence": true
       },
       "on_decline": "CONTINUE",
-      "applicable_if": {
-        "any": [
-          {
-            "fact": "answer:service.issue_resolved",
-            "op": "is_false"
-          },
-          {
-            "fact": "answer:service.satisfaction_score",
-            "op": "lte",
-            "value": 6
-          }
-        ]
-      },
       "transitions": [
         {
-          "kind": "APPLICABILITY_SKIP",
+          "kind": "DEFAULT",
           "to": "step:service.contact_again"
         },
         {
-          "kind": "DEFAULT",
+          "kind": "APPLICABILITY_SKIP",
           "to": "step:service.contact_again"
         },
         {
@@ -793,15 +805,6 @@
           "to": "step:service.contact_again"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -811,6 +814,15 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Preferred follow-up",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "service",
       "wording": [
         {
@@ -882,15 +894,6 @@
           "to": "section:next_steps"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -900,6 +903,7 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Next steps",
+      "permitted_tools": [],
       "section": "next_steps",
       "applicable_if": {
         "fact": "input:/follow_up/topics",
@@ -908,15 +912,14 @@
       },
       "transitions": [
         {
-          "kind": "APPLICABILITY_SKIP",
-          "to": "section:conclusion"
-        },
-        {
           "kind": "DEFAULT",
           "to": "step:next_steps.request_summary"
+        },
+        {
+          "kind": "APPLICABILITY_SKIP",
+          "to": "section:conclusion"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -926,6 +929,13 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Request summary",
+      "permitted_tools": [
+        "get_conversation_state",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "next_steps",
       "wording": [
         {
@@ -936,16 +946,16 @@
           },
           "slots": [
             {
-              "token": "input:/service_request/ticket_reference",
-              "fact": "input:/service_request/ticket_reference",
-              "label": "Ticket reference",
+              "token": "input:/service_request/closed_at|date_long",
+              "fact": "input:/service_request/closed_at",
+              "label": "Closed at",
               "exposure": "POST_VERIFICATION",
               "has_fallback": false
             },
             {
-              "token": "input:/service_request/closed_at|date_long",
-              "fact": "input:/service_request/closed_at",
-              "label": "Closed at",
+              "token": "input:/service_request/ticket_reference",
+              "fact": "input:/service_request/ticket_reference",
+              "label": "Ticket reference",
               "exposure": "POST_VERIFICATION",
               "has_fallback": false
             }
@@ -958,13 +968,6 @@
           "to": "step:next_steps.next_steps_clear"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -974,6 +977,15 @@
       "stage": "BODY",
       "visibility": "AFTER_VERIFICATION",
       "title": "Next steps understood",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "next_steps",
       "wording": [
         {
@@ -1014,15 +1026,6 @@
           "to": "section:conclusion"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -1032,6 +1035,7 @@
       "stage": "CONCLUSION",
       "visibility": "AFTER_VERIFICATION",
       "title": "Closing question (synthetic)",
+      "permitted_tools": [],
       "section": "conclusion",
       "transitions": [
         {
@@ -1039,7 +1043,6 @@
           "to": "step:conclusion.anything_else"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1049,6 +1052,15 @@
       "stage": "CONCLUSION",
       "visibility": "AFTER_VERIFICATION",
       "title": "Remaining concerns",
+      "permitted_tools": [
+        "get_conversation_state",
+        "submit_answer",
+        "request_clarification",
+        "request_callback",
+        "record_opt_out",
+        "request_human_handoff",
+        "report_conversation_event"
+      ],
       "section": "conclusion",
       "wording": [
         {
@@ -1090,15 +1102,6 @@
           "to": "gate:completion"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "submit_answer",
-        "request_clarification",
-        "request_callback",
-        "record_opt_out",
-        "request_human_handoff",
-        "report_conversation_event"
-      ],
       "terminal": false
     },
     {
@@ -1108,10 +1111,11 @@
       "stage": "CONCLUSION",
       "visibility": "AFTER_VERIFICATION",
       "title": "Required questions covered",
+      "permitted_tools": [],
+      "description": "Evaluated by the server: every applicable mandatory question is answered or explicitly declined.",
       "gate": {
         "name": "completion"
       },
-      "description": "Evaluated by the server: every applicable mandatory question is answered or explicitly declined.",
       "transitions": [
         {
           "kind": "GATE_PASS",
@@ -1127,7 +1131,6 @@
           "to": "end:END_UNVERIFIABLE"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1137,6 +1140,10 @@
       "stage": "CONCLUSION",
       "visibility": "AFTER_VERIFICATION",
       "title": "Closing",
+      "permitted_tools": [
+        "get_conversation_state",
+        "request_completion"
+      ],
       "instructions": [
         "Do not promise an outcome, a refund or a call from a named person."
       ],
@@ -1162,10 +1169,6 @@
           "to": "end:COMPLETED"
         }
       ],
-      "permitted_tools": [
-        "get_conversation_state",
-        "request_completion"
-      ],
       "terminal": false
     },
     {
@@ -1175,9 +1178,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Wrong number",
-      "handler": {
-        "name": "wrong_number"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1187,25 +1188,25 @@
           }
         }
       ],
+      "handler": {
+        "name": "wrong_number"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:WRONG_PERSON"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
       "id": "handler:not_available",
       "alias": "s022",
       "type": "handler",
+      "permitted_tools": [],
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Not a good time",
-      "handler": {
-        "name": "not_available"
-      },
       "wording": [
         {
           "purpose": "message",
@@ -1215,13 +1216,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "not_available"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:NOT_AVAILABLE"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1231,10 +1234,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Callback request",
-      "handler": {
-        "name": "callback_request",
-        "capture": "PREFERRED_TIME_TEXT"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1251,13 +1251,16 @@
           }
         }
       ],
+      "handler": {
+        "name": "callback_request",
+        "capture": "PREFERRED_TIME_TEXT"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:CALLBACK_REQUESTED"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1267,9 +1270,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Refusal",
-      "handler": {
-        "name": "refusal"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1279,13 +1280,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "refusal"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:END_REFUSED"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1295,9 +1298,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Opt-out from future calls",
-      "handler": {
-        "name": "opt_out"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1307,13 +1308,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "opt_out"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:END_REFUSED"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1323,9 +1326,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Request for a person",
-      "handler": {
-        "name": "human_handoff"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1335,13 +1336,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "human_handoff"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:HANDOFF"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1351,9 +1354,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Unsupported language",
-      "handler": {
-        "name": "unsupported_language"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1363,13 +1364,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "unsupported_language"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:UNSUPPORTED_LANGUAGE"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1379,9 +1382,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "No response",
-      "handler": {
-        "name": "inactivity"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1391,13 +1392,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "inactivity"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:UNRESPONSIVE"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1407,9 +1410,7 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Maximum duration reached",
-      "handler": {
-        "name": "max_duration"
-      },
+      "permitted_tools": [],
       "wording": [
         {
           "purpose": "message",
@@ -1419,13 +1420,15 @@
           }
         }
       ],
+      "handler": {
+        "name": "max_duration"
+      },
       "transitions": [
         {
           "kind": "HANDLER",
           "to": "end:TIMEOUT"
         }
       ],
-      "permitted_tools": [],
       "terminal": false
     },
     {
@@ -1435,13 +1438,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Conversation completed",
+      "permitted_tools": [],
       "ending": {
         "outcome": "COMPLETED",
         "run_status": "COMPLETE",
         "conversation_disposition": "COMPLETED"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1451,13 +1454,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: could not be verified",
+      "permitted_tools": [],
       "ending": {
         "outcome": "END_UNVERIFIABLE",
         "run_status": "UNVERIFIABLE",
         "conversation_disposition": "IDENTITY_UNVERIFIED"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1467,13 +1470,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: customer declined",
+      "permitted_tools": [],
       "ending": {
         "outcome": "END_REFUSED",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "REFUSED"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1483,13 +1486,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Handed over to a person",
+      "permitted_tools": [],
       "ending": {
         "outcome": "HANDOFF",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "INCOMPLETE"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1499,13 +1502,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: wrong number",
+      "permitted_tools": [],
       "ending": {
         "outcome": "WRONG_PERSON",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "WRONG_PERSON"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1515,13 +1518,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: callback requested",
+      "permitted_tools": [],
       "ending": {
         "outcome": "CALLBACK_REQUESTED",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "CALLBACK_REQUESTED"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1531,13 +1534,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: language not supported",
+      "permitted_tools": [],
       "ending": {
         "outcome": "UNSUPPORTED_LANGUAGE",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "UNSUPPORTED_LANGUAGE"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1547,13 +1550,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: no response",
+      "permitted_tools": [],
       "ending": {
         "outcome": "UNRESPONSIVE",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "UNRESPONSIVE"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1563,13 +1566,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: time limit",
+      "permitted_tools": [],
       "ending": {
         "outcome": "TIMEOUT",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "INCOMPLETE"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     },
     {
@@ -1579,13 +1582,13 @@
       "stage": "GLOBAL",
       "visibility": "ALWAYS",
       "title": "Ended: not a good time",
+      "permitted_tools": [],
       "ending": {
         "outcome": "NOT_AVAILABLE",
         "run_status": "INCOMPLETE",
         "conversation_disposition": "INCOMPLETE"
       },
       "transitions": [],
-      "permitted_tools": [],
       "terminal": true
     }
   ],
@@ -1745,12 +1748,12 @@
       "service_recovery"
     ],
     "configuration_ref": {
-      "survey_version_id": "5f0c1a52-7d1e-4c55-9a70-2b1f0c04a001",
+      "survey_version_id": "0ddfcd18-d0df-4a30-8604-b2a2c9ced8bd",
       "pointer": "/evaluation"
     }
   },
   "integrity": {
     "algorithm": "sha256-rfc8785",
-    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4"
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624"
   }
 }

@@ -5,9 +5,9 @@
   "test_only": true,
   "run": {
     "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
-    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4",
-    "state_version": 1,
-    "turn_token": "t-0001"
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 0,
+    "turn_token": "t-0000"
   },
   "tools": [
     "get_conversation_state",
@@ -22,13 +22,6 @@
   "agent": {
     "name": "Callback Assistant",
     "role": "An automated assistant calling on behalf of the organisation's customer care team.",
-    "organisation_spoken": {
-      "en": "the organisation"
-    },
-    "unit_spoken": {
-      "en": "the customer care team"
-    },
-    "tone": "Friendly and brief.",
     "language": {
       "default": "en",
       "supported": [
@@ -106,17 +99,17 @@
       }
     ],
     "response_handling": {
-      "acknowledgement_style": "Short and varied.",
       "default_max_clarifications": 1,
       "confirm_low_confidence": true,
+      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
+      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question.",
+      "acknowledgement_style": "Short and varied.",
       "filler_response": {
         "en": "Take your time."
       },
       "unclear_response": {
         "en": "Sorry, I did not catch that. Could you say it again?"
-      },
-      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
-      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question."
+      }
     },
     "verification": {
       "required": true,
@@ -131,7 +124,14 @@
         "s002",
         "s003"
       ]
-    }
+    },
+    "organisation_spoken": {
+      "en": "the organisation"
+    },
+    "unit_spoken": {
+      "en": "the customer care team"
+    },
+    "tone": "Friendly and brief."
   },
   "global_behaviour": [
     {
@@ -266,30 +266,6 @@
     "awaiting": "CUSTOMER_RESPONSE",
     "say": [
       {
-        "state_id": "s001",
-        "purpose": "greeting",
-        "mode": "PARAPHRASE",
-        "text": "Hello, this is the Callback Assistant from the organisation."
-      },
-      {
-        "state_id": "s001",
-        "purpose": "purpose",
-        "mode": "PARAPHRASE",
-        "text": "[Approved wording pending OD-002] This is a short follow-up call. Before I say what it is about, I need to confirm who I am speaking to."
-      },
-      {
-        "state_id": "s002",
-        "purpose": "ai_disclosure",
-        "mode": "EXACT",
-        "text": "[Approved AI disclosure wording — pending OD-002]"
-      },
-      {
-        "state_id": "s002",
-        "purpose": "recording_disclosure",
-        "mode": "EXACT",
-        "text": "[Approved recording disclosure wording — pending OD-002]"
-      },
-      {
         "state_id": "s003",
         "purpose": "consent_check",
         "mode": "PARAPHRASE",
@@ -348,13 +324,13 @@
       "s010"
     ]
   },
-  "released_fields": [],
   "accepted_answers": [],
+  "released_fields": [],
+  "context_hash": "5ff6840085bcb5214ccc05f1b00337f249467b98ca9da20420000e8f2ac4e0f2",
   "size": {
-    "characters": 8093,
-    "approx_tokens": 2024,
+    "characters": 7502,
+    "approx_tokens": 1876,
     "budget_tokens": null,
     "within_budget": null
-  },
-  "context_hash": "e12b4bf9e920f6ea05de84e75a833839347c0c984d42afca32f8b85c8f7bbaba"
+  }
 }

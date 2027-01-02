@@ -5,9 +5,9 @@
   "test_only": true,
   "run": {
     "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
-    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4",
-    "state_version": 1,
-    "turn_token": "t-0001"
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 0,
+    "turn_token": "t-0000"
   },
   "tools": [
     "get_conversation_state",
@@ -22,13 +22,6 @@
   "agent": {
     "name": "Callback Assistant",
     "role": "An automated assistant calling on behalf of the organisation's customer care team.",
-    "organisation_spoken": {
-      "en": "the organisation"
-    },
-    "unit_spoken": {
-      "en": "the customer care team"
-    },
-    "tone": "Friendly and brief.",
     "language": {
       "default": "en",
       "supported": [
@@ -106,17 +99,17 @@
       }
     ],
     "response_handling": {
-      "acknowledgement_style": "Short and varied.",
       "default_max_clarifications": 1,
       "confirm_low_confidence": true,
+      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
+      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question.",
+      "acknowledgement_style": "Short and varied.",
       "filler_response": {
         "en": "Take your time."
       },
       "unclear_response": {
         "en": "Sorry, I did not catch that. Could you say it again?"
-      },
-      "interruptions": "When the customer interrupts, stop speaking, listen, and continue from the current question. Do not repeat the introduction.",
-      "off_topic": "Acknowledge briefly, do not answer outside the survey, and return to the current question."
+      }
     },
     "verification": {
       "required": true,
@@ -131,7 +124,14 @@
         "s002",
         "s003"
       ]
-    }
+    },
+    "organisation_spoken": {
+      "en": "the organisation"
+    },
+    "unit_spoken": {
+      "en": "the customer care team"
+    },
+    "tone": "Friendly and brief."
   },
   "global_behaviour": [
     {
@@ -308,9 +308,6 @@
         "released": true,
         "title": "Assistant and recording disclosure",
         "description": "Deliver the approved disclosures exactly as written.",
-        "instructions": [
-          "Say both disclosures before anything else is asked."
-        ],
         "wording": [
           {
             "purpose": "ai_disclosure",
@@ -473,7 +470,7 @@
               "op": "is_false"
             },
             "label": "Not a good time",
-            "to": "s032"
+            "to": "s022"
           },
           {
             "kind": "DEFAULT",
@@ -522,9 +519,6 @@
         "released": true,
         "title": "Name on the request",
         "section_title": "Customer verification",
-        "instructions": [
-          "Never say or hint at the name on file."
-        ],
         "mandatory": true,
         "expected_response": {
           "type": "FREE_TEXT",
@@ -581,6 +575,15 @@
         "released": true,
         "title": "Customer verified",
         "description": "Evaluated by the server. A failed attempt asks the verification questions again, up to the limit.",
+        "wording": [
+          {
+            "purpose": "verification_failed",
+            "mode": "EXACT",
+            "text": {
+              "en": "[Placeholder wording pending OD-002] I am sorry, I am not able to continue with this call. Thank you for your time. Goodbye."
+            }
+          }
+        ],
         "transitions": [
           {
             "kind": "GATE_PASS",
@@ -662,11 +665,11 @@
         "mandatory": false,
         "transitions": [
           {
-            "kind": "APPLICABILITY_SKIP",
+            "kind": "DEFAULT",
             "to": "s013"
           },
           {
-            "kind": "DEFAULT",
+            "kind": "APPLICABILITY_SKIP",
             "to": "s013"
           },
           {
@@ -713,12 +716,12 @@
         "released": false,
         "transitions": [
           {
-            "kind": "APPLICABILITY_SKIP",
-            "to": "s017"
-          },
-          {
             "kind": "DEFAULT",
             "to": "s015"
+          },
+          {
+            "kind": "APPLICABILITY_SKIP",
+            "to": "s017"
           }
         ],
         "terminal": false
@@ -1052,6 +1055,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Conversation completed",
+        "ending": {
+          "outcome": "COMPLETED",
+          "run_status": "COMPLETE",
+          "conversation_disposition": "COMPLETED"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1062,6 +1070,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: could not be verified",
+        "ending": {
+          "outcome": "END_UNVERIFIABLE",
+          "run_status": "UNVERIFIABLE",
+          "conversation_disposition": "IDENTITY_UNVERIFIED"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1072,6 +1085,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: customer declined",
+        "ending": {
+          "outcome": "END_REFUSED",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "REFUSED"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1082,6 +1100,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Handed over to a person",
+        "ending": {
+          "outcome": "HANDOFF",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "INCOMPLETE"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1092,6 +1115,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: wrong number",
+        "ending": {
+          "outcome": "WRONG_PERSON",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "WRONG_PERSON"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1102,6 +1130,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: callback requested",
+        "ending": {
+          "outcome": "CALLBACK_REQUESTED",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "CALLBACK_REQUESTED"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1112,6 +1145,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: language not supported",
+        "ending": {
+          "outcome": "UNSUPPORTED_LANGUAGE",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "UNSUPPORTED_LANGUAGE"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1122,6 +1160,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: no response",
+        "ending": {
+          "outcome": "UNRESPONSIVE",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "UNRESPONSIVE"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1132,6 +1175,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: time limit",
+        "ending": {
+          "outcome": "TIMEOUT",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "INCOMPLETE"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1142,6 +1190,11 @@
         "stage": "GLOBAL",
         "released": true,
         "title": "Ended: not a good time",
+        "ending": {
+          "outcome": "NOT_AVAILABLE",
+          "run_status": "INCOMPLETE",
+          "conversation_disposition": "INCOMPLETE"
+        },
         "transitions": [],
         "permitted_tools": [],
         "terminal": true
@@ -1149,11 +1202,11 @@
     ]
   },
   "released_fields": [],
+  "context_hash": "f92ca062f077e63895ad26894cb849a3186b63f4622a9f86e0906567cf356d5d",
   "size": {
-    "characters": 18177,
-    "approx_tokens": 4545,
+    "characters": 19302,
+    "approx_tokens": 4826,
     "budget_tokens": null,
     "within_budget": null
-  },
-  "context_hash": "c2a6bcf02dd009449284fa590134b168aa2ab689b8a58f9c934f4d3006edf11b"
+  }
 }

@@ -1,6 +1,6 @@
 # CP-04 traceability
 
-Revision 0.3.0, 2 Jan 2027: §8 added, the executed status after Milestones 1 and 2. In §1 to §7 the Status column still reads "Planned" as generated at planning; **§8 is the record of what has been run.** Revision 0.2.0, 2 Jan 2027 (owner decisions of 2 Jan 2027; criteria 058..069 added). Generated from the F006 files and checked by script (69 criteria, 69 scenarios). Merged into [traceability-matrix.md](../traceability-matrix.md) as criteria are executed.
+Revision 0.4.0, 2 Jan 2027: §11 added, the owner's Milestone 3 acceptance instruction traced section by section (a specification exercise: no criterion was executed or re-executed for it; §9 and §10, added at the Milestone 2 and 3 closures, are unchanged). Revision 0.3.0, 2 Jan 2027: §8 added, the executed status after Milestones 1 and 2. In §1 to §7 the Status column still reads "Planned" as generated at planning; **§8 is the record of what has been run.** Revision 0.2.0, 2 Jan 2027 (owner decisions of 2 Jan 2027; criteria 058..069 added). Generated from the F006 files and checked by script (69 criteria, 69 scenarios). Merged into [traceability-matrix.md](../traceability-matrix.md) as criteria are executed.
 
 ## 1. Functional requirements → criteria → scenarios
 
@@ -160,3 +160,103 @@ Test modules: **U** = `tests/unit/conversation/`, **I** = `tests/integration/con
 | 054 | I `test_api.py` (the standard start request holds only the survey version and the customer) | Passed (backend) |
 | 064 | U `test_context.py`, I `test_api.py` (the flow operation for `survey.read`, titles and sentences only) | In part: the screen is Milestone 3 |
 | 050, 053, 055, 056, 057, 067 | — | Not started: Playground screens (Milestone 3) |
+
+## 9. Executed status after the Milestone 2 closure and Milestone 3 (2 Jan 2027)
+From the final gates of Milestone 3 (figures in [M3-evidence.md](../acceptance-evidence/CP-04/M3-evidence.md) §9 to §11). This section replaces the "In part" rows of §8 where the missing part was the screen or S-14. **B** = the browser suite `e2e/m3/u-playground.spec.ts` against the real backend and engine; **F** = frontend unit tests. No criterion is proposed as accepted: acceptance is the owner's.
+
+| Criteria (AC-F006-) | Executed by | Status |
+|---|---|---|
+| 031, 032 | I `test_modes.py`: S-01..S-13, S-15, and now S-14 twice (the exact survey, which the platform refuses as not fit for the program, with that rule set aside inside the test; and the authorable form on a calculated field) | Passed in the three modes. Recorded finding: the exact S-14 survey cannot be run through authored configuration |
+| 030 | As §8, plus I `test_budget_runtime.py` (behaviour through a whole conversation) | Passed as specified. Limitations recorded in architecture §17 |
+| 033 | As §8, plus B (no delivery-mode word on a standard screen; the choice exists only in the closed advanced options of an authorised tester) | Passed |
+| 045 | B (start, replies with the control that fits, a conditional section, a route, callback, opt-out, a fresh test), F static check (no rule in the browser) | Passed |
+| 047 | B (summary after completion, failed verification, outstanding mandatory, declined, callback, human assistance, not needed, could not be determined) | Passed |
+| 048 | B (generated prompt and JSON in three modes, canonical JSON, copy, save as file, size with an estimate label, delivery mode chosen for a test; absent for a maker) | Passed. Not built: a screen to send a raw tool call |
+| 049 | B (technical responses; execution trace with the rejected-actions filter) | Passed |
+| 050 | `pnpm check` (design-system tests), B (axe serious/critical 0, zero CSP violations, captures at 1280, 1440, 1920, 1024 and 390 px) | Passed. Captures inspected by eye: the set named in the evidence §16 |
+| 053 | B, measured: 3 primary actions from the Playground; 2 from a survey in Survey Studio | Passed |
+| 054, 055 | I `test_api.py`; B (no JSON or prompt is typed anywhere; the advanced views are read-only) | Passed |
+| 056 | The CP-03 browser journeys and their action counts unchanged in the full suite; the schemas unchanged; B (the one optional button) | Passed |
+| 057 | B (denied-terms scan on every standard screen, including the flow; the advanced row closed by default and absent without the permission; one navigation entry), F | Passed |
+| 064 | B (a supervisor with `survey.read` and no test permission reads the flow as a picture and a list) | Passed |
+| 067 | B (the largest fixture, 42 turns at 1280×800: reply controls in view, page not scrolled, newest turn in view, focus on the reply control after every turn, earlier parts folded) | Passed |
+| 068 | I `test_api.py`, I `test_playground_api.py`, B (notice on setup, conversation and summary) | Passed |
+| 070–074 | I `test_playground_api.py`, B | Passed |
+| 006 | As §8 | In part, unchanged: how a model phrases anything needs a model |
+| 051 | As §8 | In part, unchanged: the adapter capability refusal is Milestone 4 |
+
+## 10. Executed status after the Milestone 3 closure (2 Jan 2027)
+From the final gates of the closure (figures in [M3-closure.md](../acceptance-evidence/CP-04/M3-closure.md) §13). **U** = backend unit `tests/unit/conversation/test_closure_views.py`; **I** = backend API `tests/integration/conversation/test_closure_api.py`; **F** = frontend `tests/component/cp04-closure.test.tsx` and the design-system tests; **B** = the browser suites `e2e/m3/u-playground.spec.ts` and `e2e/m3/zz-closure.spec.ts` against the real backend and engine. Nothing is proposed as accepted; acceptance is the owner's.
+
+| Criteria (AC-F006-) | Executed by | Status |
+|---|---|---|
+| 075 | U (one title on three questions, across an inline section and two modules; a correction moves the marks and keeps both revisions), I (the path and the flow of one version agree by reference), B (a survey with a duplicated title, saved and tested from Survey Studio: "Asked in this test" and "Still to come", then "Current question", each on its own) | Passed |
+| 076 | U (the partition of every question; an unresolved section counted once; an early ending; failed verification), I (counts, the four results, earlier answers of a changed answer, never for a question checked privately), B (screens 421, 432, 506) | Passed |
+| 077 | U, I (`progress.steps` counts, `ENDED_HERE`, the verification result), B (progress panel and its fold on small screens) | Passed |
+| 078 | I (a reply whose response was lost, sent again three times: one event, one revision; a stale reply; a channel event sent again; ending twice; reload), B (the response dropped after the service recorded it, resolved by "Try again" and by "Check where the conversation is"; 429; 503; three clicks, one request; reload), F (no message claims that nothing was recorded) | Passed |
+| 079 | B (1920×1080, 1440×900, 1280×800: reply area inside the window, not cut off inside its panel, page not scrolled, with a connection notice and on a held and a withdrawn version; 1024×768 and 390×844: controls reachable, progress folded; focus and Escape) | Passed |
+| 080 | I (the persona's roles are exactly two existing ones; tests and flow allowed; five advanced operations 403; no draft; another person's test 404), B (three actions; no Advanced testing tab; its address shows the conversation) | Passed. The role combination awaits the owner's confirmation |
+| 081 | B (unsaved change: the link is replaced by "Save and test conversation" with its reason; the draft is saved and is what is tested) | Passed |
+| 082 | I (`kind` on preview values; a listed test's customer, `ended_at`, `completed`; only the caller's own), F (dates, date-times, numbers, lists, missing values; status words), B (setup, recent tests with local time and UTC title, "Published" and never "Live", hold and withdrawal beside the status) | Passed |
+| 083 | B (legend; sections closed by default; conditional sections; alternative endings; an answer followed to its destination with focus moved; the list view), U (references and branch targets in the outline) | Passed |
+| 084 | I (the value on file in no response, error or log, before and after verification, in three modes and both forms; the shortcut refused elsewhere and never deciding), B and F (wording; Copy and Save as file hold the same text) | Passed |
+| 085 | I (`SURVEY_NOT_TESTABLE` in the three modes and with no mode, nothing stored, no rule set aside); the engine's second line as in §9 (`test_modes.py`, two tests, one of which deliberately sets the authoring rule aside) | Passed |
+| 045, 047 to 050, 053 to 057, 064, 067, 068, 070 to 074 | As §9, re-run in the final gates with the refined screens | Passed |
+| 006, 051 | As §8 | In part, unchanged |
+
+### The owner's closure instruction, section by section
+| § | Subject | Where it is answered |
+|---|---|---|
+| 1 | Baseline; no other writer; uncommitted work preserved | Closure record header; the Milestone 3 work is underneath every change |
+| 2 | Scope and the temporary CP00-001 exception | Decisions record §12; closure record header |
+| 3 | The business experience; action counts | Closure §5, §14, §23 |
+| 4 | Design system retained; extensions central and documented | Design system §4.4; closure §16 |
+| 5 | Landing and setup | Closure §5.1; AC-F006-082 |
+| 6 | Conversation experience | Closure §5.2, §5.6; design system §4.4 |
+| 7 | Layout and control visibility | Closure §5.2; AC-F006-079 |
+| 8 | Progress | AC-F006-077 |
+| 9 | Flow visualisation | Closure §5.5; AC-F006-083 |
+| 10 | Path highlighting by stable identifiers | AC-F006-075 |
+| 11, 12 | Summary and its semantics | Closure §5.4; AC-F006-076 |
+| 13 | Held and withdrawn versions | Closure §5.7; AC-F006-068, 082 |
+| 14 | Unsaved drafts | AC-F006-081 |
+| 15 | Verification controls | AC-F006-084 |
+| 16 | Connection loss, retries, recovery | Closure §5.3; contracts document §9; AC-F006-078 |
+| 17 | Additive API changes | Contracts README; decisions record M3-C1 |
+| 18 | Standards and Compliance access | AC-F006-080; decisions record M3-C5 and §12.1 item 1 |
+| 19 | Advanced testing retained; no raw-action screen | Closure §5.9, §8; decisions record M3-C3 |
+| 20 | Opening and spoken wording | [CP-04-opening-and-wording-readiness.md](../reviews/CP-04-opening-and-wording-readiness.md) |
+| 21 | S-14 | AC-F006-085 |
+| 22 | Context budget and provider readiness | Architecture §17.1 (design only) |
+| 23 | Regression and visual evidence | Closure §6, §13 |
+| 24 | Business usability evidence | Closure §23 |
+| 25 | Database and infrastructure restrictions | Decisions record M3-C9; closure §9, §12 |
+| 26 | Closure evidence | [M3-closure.md](../acceptance-evidence/CP-04/M3-closure.md) |
+| 27 | SPIKE-01 for approval | [SPIKE-01-focused-proposal.md](../reviews/SPIKE-01-focused-proposal.md) 0.3.0; closure §22 |
+| 28 | Handover and stop | Closure §21 to §23; local services restored |
+
+## 11. The owner's Milestone 3 acceptance instruction of 2 Jan 2027, section by section
+An acceptance and specification exercise. **No test was run and no criterion changed status because of it**; the executed status of every criterion is as §8 to §10 record. "Kind" says whether the answer is an acceptance, an approved design (not built), existing implementation, a proposal, or unresolved.
+
+| § | Subject | Where it is answered | Kind |
+|---|---|---|---|
+| 1 | Baseline; no other active writer; uncommitted work preserved | Handover; specification documents only were changed | Observed |
+| 2 | Milestone 3 acceptance; limitations acknowledged; CP-04 not accepted | [M3-acceptance.md](../acceptance-evidence/CP-04/M3-acceptance.md); decisions record M3-A1, M3-A2 | Acceptance |
+| 3 | Standards and Compliance persona | Decisions record M3-A3; plan §4a F-1; AC-F006-080 (status unchanged: passed; the role combination is now confirmed for synthetic demonstration only) | Existing; future |
+| 4 | Business vocabulary | Decisions record M3-A4; plan §4a F-2; AC-F006-082 | Existing; future |
+| 5 | Program field value labels | Decisions record M3-A5; plan §4a F-3 | Future |
+| 6 | Opening conversation decisions | [Readiness review §7](../reviews/CP-04-opening-and-wording-readiness.md); decisions record M3-A6; plan §4a F-4, F-5; AC-F006-074 | Approved design; proposal; unresolved (order, wording) |
+| 7 | Context-budget architecture | [Architecture §17.2](../../02-architecture/conversation-execution.md); decisions record M3-A7; plan §4a F-6 | Approved design; not implemented |
+| 8 | SPIKE-01 scope | [Proposal 0.4.0](../reviews/SPIKE-01-focused-proposal.md); decisions record M3-A8 | Approved in principle |
+| 9 | Three-mode comparison | [Scenario matrix](../reviews/SPIKE-01-scenario-matrix.md) §1, §6 | Proposal |
+| 10 | Experiment size and timebox | Scenario matrix §3, §7; proposal §6 | Proposal |
+| 11 | Experimental harness design | [Harness design](../reviews/SPIKE-01-harness-design.md) | Proposal; nothing built |
+| 12 | Pricing and spending cap | [Cost worksheet](../reviews/SPIKE-01-cost-worksheet.md) | Estimate; cap recommended, not approved |
+| 13 | Credential and security restrictions; fifth temporary CP00-001 exception | Decisions record §13; observed throughout (no provider call, no credential access, `GoogleLive/` not opened, no `.env.local` modified) | Observed |
+| 14 | Approval checklist | [Approval checklist](../reviews/SPIKE-01-owner-approval-checklist.md) | For the owner |
+| 15 | Preserve the existing application | No code, test, migration, dependency or configuration changed | Observed |
+| 16 | Deliverables | The ten documents named in the handover | |
+| 17 | Stop | SPIKE-01 not executed; Milestone 4 and CP-05 not started; CP-04 not accepted | Observed |
+
+New future acceptance criteria will be needed when F-4 to F-6 are authorised (the opening outcomes, the new end reason, the budget behaviour, the shortening marker). **None is added now**: criteria are written with the plan of the batch that implements them, so that no criterion exists without an authorised scope.
+

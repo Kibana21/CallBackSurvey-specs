@@ -306,3 +306,44 @@ The eleven operations of §2 are implemented and are in `openapi.yaml` 0.5.0-pro
 **Access, as enforced by the server and tested.** Test tier operations need `call.test` within the survey's market and the caller's own test. Flow needs `survey.read` within the market. Advanced needs `config.admin`; a holder may open any test of the organisation. The `advanced` member of a start request needs both `call.test` and `config.admin`. Refusals are audited; another person's test, an unknown test and a survey outside scope are all `404`. Every successful response is `Cache-Control: no-store`.
 
 **A matter of role design, for the owner.** The seeded Platform Admin role holds `config.admin` and neither `call.test` nor `survey.read`. A Platform Admin can therefore read the canonical workflow, provider-safe contexts and traces, and cannot start a test or read the business flow; choosing a delivery mode for a test needs a person who also holds a role with `call.test`. No role or permission was changed.
+
+## 8. As built in Milestone 3 (2 Jan 2027; contract `openapi.yaml` 0.6.0-proposed)
+The Conversation Playground uses the Milestone 2 operations. What was added is listed here; each addition is read-only or additive, needs no table or schema change, and was approved by the owner on 2 Jan 2027 (the saved-customer list as decision M2-F2; the additive members on request) or is recorded as found during the work.
+
+| Addition | What it is | Why |
+|---|---|---|
+| `listSurveyTestCustomers` (Test tier) | The saved synthetic customers a tester can choose for a survey version: the test examples of the live survey selection of the program version the survey runs with, filtered to those that fit its customer fields; name, whether survey selection gives it this survey, at most six labelled values. Also the survey's status and the program version, so the page needs no other read to set a test up | Owner decision M2-F2. The one existing store of saved examples; nothing new is stored |
+| Preview rule | A value is previewed only when its field is classified `INTERNAL` or `CONFIDENTIAL`, is not compared by a verification question of this survey and is not kept to the backend. Personal fields never | "Do not expose verification reference values or unauthorised customer fields" |
+| `transcript` on a test | The conversation so far: each entry says who spoke, the words, the part of the conversation, and for the customer what kind of reply it was. Rebuilt by the engine from the recorded actions of the run (the same replay that proves recovery). A verification answer is only "Checked privately" | A reloaded page must show the conversation without having kept it |
+| `progress.steps` on a test | The parts of the conversation in order with a status: done, current, upcoming, not needed, could not be determined, not reached; and a short detail ("Verified", "2 of 4 answered") | Progress in business words, with no identifier |
+| `customer` on a test and a summary | The name of the saved example, or "Entered for this test". Never a value | The summary names the synthetic customer scenario |
+| `flow_path.could_not_be_decided` | Question titles whose applicability is unresolved, apart from `not_asked` | R4-1 in the flow picture |
+| `answered[].control` | The control that fits each earlier answer | A changed answer is picked, not typed |
+| `survey.survey_id`, `survey.survey_version_id` | Identifiers for links only (the survey in Survey Studio, its conversation flow). Never displayed | "Return to Survey Studio"; the flow tab |
+| `customer.same_as_test_id` on a start | The customer of the caller's own earlier test; read on the server, never returned | Repeat a test without entering anything again |
+| Reply kind `ON_FILE` | At a question checked privately: the answer on file (`true`) or a different one (`false`), supplied by the service | Found in the persona review: with a saved example a tester cannot know the verification answer, because it is never shown (Q4-13) |
+| `ends_as: NOT_AVAILABLE` on a `GraphEdge` | Marks a route the engine ends as "not a good time" | M2-F4. One rule, `graph.is_unavailability_route`, now used by the compiler and the picture |
+
+Not built in Milestone 3: a screen for `sendTestToolCall` ("send a raw action" of the mockup). The operation exists and is tested; the Playground's advanced area shows recorded actions and does not send raw ones.
+
+**Problem codes:** none added. A survey that cannot be tested is `409 SURVEY_NOT_TESTABLE` from the new operation as from the others.
+
+## 9. As built at the Milestone 3 closure (2 Jan 2027; contract `openapi.yaml` 0.7.0-proposed)
+Owner approval: the closure instruction of 2 Jan 2027 confirms the four members added beyond advance approval in §8 (the `ON_FILE` reply, `answered[].control`, the two link identifiers, `ends_as`) and approves, as additive changes: the simulated verification reply, per-answer control metadata, survey link identifiers, routing-picture ending metadata, conversation history, section progress, customer labels and repeating with the same synthetic customer. The members added at the closure are listed in [README.md](README.md) ("CP-04 Milestone 3 closure"). None needs a table, a migration, a permission or an operation.
+
+**Idempotency of a tester's reply, as verified at the closure** (`tests/integration/conversation/test_closure_api.py`; AC-F006-078):
+
+| Situation | What the service does |
+|---|---|
+| The request never reached the service | Nothing is recorded. The reply sent again is the reply |
+| The request was recorded and its response was lost | The same reply with the same turn token returns 200 with `last_reply.repeated: true` and the current conversation. No second event or revision is written |
+| The same reply sent several times | As above, every time |
+| A different reply to a turn that has passed (another tab) | 409 `STALE_TURN` with `current`; nothing is recorded |
+| A channel event ("the conversation is cut off") sent again after it ended the test | 409 (`STALE_TURN` with the ended conversation, or `TEST_ENDED`); nothing is recorded |
+| Ending a test twice | 200 both times; the second changes nothing |
+| The same start request (same `client_request_id`) | The same test is returned; a second is never created |
+
+The call identifier of a reply is derived from the turn token and the reply itself, so no request identifier is kept by the page and no state machine exists in the browser.
+
+**The flow references.** `ref` of a question is its state alias in the compiled workflow (`s` and three digits); `ref` of a section is the section's alias in the survey. Both are scoped to the survey version, appear in the Flow tier (`survey.read`) and the Test tier (`call.test`) only as opaque members for marking, and are never displayed. The Milestone 2 statement that the business-readable flow carries no alias is amended accordingly: no alias appears in any member a person reads, nor in the text form of the outline.
+

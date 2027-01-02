@@ -233,6 +233,23 @@ Behaviour that changed without a contract change: a test example that expects a 
 
 Examples added (synthetic, Singapore): `module.PRODUCT_UNDERSTANDING.v2.json`, `survey.PSV_GENERAL.selection.json`, `survey.PSV_ILP_NFTF.selection.json`. No existing example file was changed.
 
+## CP-04 Milestone 3 closure (0.7.0-proposed, 2 Jan 2027)
+Additive members only, approved by the owner in the closure instruction; no operation, table, migration or problem code. The twelve CP-04 operations and their permissions are unchanged.
+
+| Where | Added | Why |
+|---|---|---|
+| `ConversationTurn.flow_path` | `asked_refs`, `not_asked_refs`, `could_not_be_decided_refs`, `current_ref`, `sections[]` (`ref`, `status`) | The path of a test by opaque, version-scoped reference, so questions that share a title are never confused (AC-F006-075). The title lists stay for earlier readers |
+| `ConversationPartProgress` (new shared schema for `progress.steps[]` and `summary.sections[]`) | `ref`, `verification`, `questions` (`total`, `answered`, `declined`, `unclear`, `not_applicable`, `unresolved`, `to_ask`, `mandatory_to_answer`); status `ENDED_HERE` | Section progress in counts, a part the conversation ended in, and the verification result apart from the part being finished (AC-F006-077) |
+| `ConversationTestSummary` | `result`, `counts`, `sections`, `not_reached`, `verification.status`, `questions_asked[].status`, `questions_asked[].earlier_answer_labels`, `could_not_be_decided[].within_unresolved_section` and `.questions_inside` | Each question counted once; four separate results; a changed answer with what it was before (AC-F006-076) |
+| `SurveyTestCustomers.items[].preview[]` | `kind` (`TEXT`, `YES_NO`, `NUMBER`, `DATE`, `DATE_TIME`, `LIST`) | How a stored value may be presented; the value is unchanged (AC-F006-082) |
+| `ConversationTestPage.items[]` | `customer`, `ended_at`, `completed` | A person's recent tests: whose customer, when, and whether it completed (AC-F006-082) |
+| `ConversationFlow.steps[]` (open members) | `ref` on a section and on a question; on an answer branch `ends`, `goes_to_ref`, `goes_to_section_ref` | Marking the path, and following an answer to where it leads (AC-F006-075, 083) |
+
+Changed wording in Playground responses only: `survey.status_label` says "Published" and "Awaiting approval" (was "Live", "Waiting for approval"). `questions_asked[].changed_label` is now present only when the customer corrected the answer (it was present for any second revision, including one the platform recorded when a question became applicable).
+
+## CP-04 Milestone 3 (0.6.0-proposed, 2 Jan 2027)
+One operation added, `listSurveyTestCustomers` (`GET /api/v1/survey-versions/{version_id}/test-customers`, `call.test`; owner decision M2-F2), making twelve CP-04 operations. Additive members, all optional to older readers and none changing an approved rule: on a test (`ConversationTurn`) `progress.steps`, `customer`, `transcript`, `flow_path.could_not_be_decided`, `answered[].control` and the link identifiers `survey.survey_id` and `survey.survey_version_id`; on a summary `customer`; on a start request `customer.same_as_test_id`; the reply kind `ON_FILE`; and `ends_as` on a `GraphEdge` of the CP-03 routing picture (read model only; the stored graph is unchanged). Details: [cp04-api-and-tool-contracts.md](cp04-api-and-tool-contracts.md) §8. The examples in `examples/cp04/` are now generated from the real compiler, context builder and engine by `make examples-cp04`, and a backend test validates each against its schema and against freshly generated output (M2-F8).
+
 ## CP-04 (0.5.0-proposed, Milestone 2, 2 Jan 2027)
 Eleven operations with `x-checkpoint: CP-04`, all staff (`StaffOIDC`), described in [cp04-api-and-tool-contracts.md](cp04-api-and-tool-contracts.md) §2 and §7. No earlier operation is changed.
 
@@ -252,6 +269,6 @@ Eleven operations with `x-checkpoint: CP-04`, all staff (`StaffOIDC`), described
 
 Problem codes added to the catalogue: `SURVEY_NOT_TESTABLE`, `STALE_TURN`, `TEST_ENDED`, `CONTEXT_BUDGET_EXCEEDED`, `DELIVERY_MODE_NOT_SUPPORTED` (declared, not yet returned), and `SURVEY_VERSION_UNAVAILABLE` (the operational start gate; never returned for a test). Conflicts of these operations use `ConversationTestProblem`, which adds `current` and the budget figures to the problem members.
 
-Schemas beside the contract: `conversation-schemas/workflow-snapshot.v1.schema.json` (canonical, internal), `conversation-schemas/conversation-context.v1.schema.json` (provider-safe; terminal states now carry `ending`), `conversation-schemas/conversation-tools.v1.json`. Generated examples of real output are in `08-delivery/acceptance-evidence/CP-04/M2-examples/` and example requests and responses in `M2-api-examples.md` beside it; the hand-written examples in `examples/cp04/` predate the compiler and the builder.
+Schemas beside the contract: `conversation-schemas/workflow-snapshot.v1.schema.json` (canonical, internal), `conversation-schemas/conversation-context.v1.schema.json` (provider-safe; terminal states now carry `ending`), `conversation-schemas/conversation-tools.v1.json`. Generated examples of real output are in `08-delivery/acceptance-evidence/CP-04/M2-examples/` and example requests and responses in `M2-api-examples.md` beside it; the examples in `examples/cp04/` were hand-written at planning and are generated since Milestone 3 (see above).
 
 Token figures anywhere in these documents and responses are estimates (characters ÷ 4).

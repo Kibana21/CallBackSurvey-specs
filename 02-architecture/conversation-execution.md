@@ -2,8 +2,8 @@
 
 | Item | Value |
 |---|---|
-| Revision | 0.4.0, 2 Jan 2027: §16 added, the Milestone 1 closure and Milestone 2 as built. Revision 0.3.0, 2 Jan 2027: §15 added, notes from the Milestone 1 implementation. Revision 0.2.0, 2 Jan 2027: owner decisions of 2 Jan 2027 recorded ([decisions record](../08-delivery/reviews/CP-04-owner-decisions.md)). Revision 0.1.0-proposed, 1 Jan 2027 |
-| Status | **Baseline approved by the owner on 2 Jan 2027 with refinements (D4-01..D4-14; Q4-2..Q4-13; R4-1..R4-7). Milestone 1 is accepted for local synthetic functional use only ([closure](../08-delivery/acceptance-evidence/CP-04/M1-closure.md)). Milestone 2 (context builder, delivery modes, staff API, internal interface) was implemented on 2 Jan 2027 and awaits the owner's review ([evidence](../08-delivery/acceptance-evidence/CP-04/M2-evidence.md)); §15 and §16 record what was built and learned. Milestones 3–4 are not started.** Provider-dependent choices stay provisional until SPIKE-01; the tool contracts are provisional until Milestone 4 |
+| Revision | 0.5.0, 2 Jan 2027: §17.2 added, the owner's decisions on the runtime context-budget design given with the Milestone 3 acceptance (design only; nothing implemented). §17 (Milestone 2 closure) and §17.1 (Milestone 3 closure) were added on 2 Jan 2027 without a revision entry and are unchanged. Revision 0.4.0, 2 Jan 2027: §16 added, the Milestone 1 closure and Milestone 2 as built. Revision 0.3.0, 2 Jan 2027: §15 added, notes from the Milestone 1 implementation. Revision 0.2.0, 2 Jan 2027: owner decisions of 2 Jan 2027 recorded ([decisions record](../08-delivery/reviews/CP-04-owner-decisions.md)). Revision 0.1.0-proposed, 1 Jan 2027 |
+| Status | **Baseline approved by the owner on 2 Jan 2027 with refinements (D4-01..D4-14; Q4-2..Q4-13; R4-1..R4-7). Milestone 1 is accepted for local synthetic functional use only ([closure](../08-delivery/acceptance-evidence/CP-04/M1-closure.md)). Milestone 2 (context builder, delivery modes, staff API, internal interface) was implemented on 2 Jan 2027 and awaits the owner's review ([evidence](../08-delivery/acceptance-evidence/CP-04/M2-evidence.md)); §15 and §16 record what was built and learned. Milestones 3–4 are not started.** *Status at revision 0.5.0:* Milestones 1 to 3 are accepted for local synthetic functional use only ([M3 acceptance](../08-delivery/acceptance-evidence/CP-04/M3-acceptance.md)); Milestone 4 is not started; CP-04 is not accepted. Provider-dependent choices stay provisional until SPIKE-01; the tool contracts are provisional until Milestone 4 |
 | Elaborates | [conversation-engine.md](conversation-engine.md) (v0.2.0, provisional), which stays unchanged. Where the two differ, this document is the proposal and the difference is listed in §12 |
 | Companions | [conversation-snapshot-compiler.md](conversation-snapshot-compiler.md), [cp04-data-model.md](../03-data/cp04-data-model.md), [cp04-api-and-tool-contracts.md](../04-contracts/cp04-api-and-tool-contracts.md), [F006](../05-features/F006-conversation-engine/spec.md), [owner decisions](../08-delivery/reviews/CP-04-owner-decisions.md) |
 | Provider dependence | None. Sections marked **[SPIKE-01]** hold a provider-dependent choice that stays open until the SPIKE-01 report is approved |
@@ -425,3 +425,121 @@ There is no separate `interpreter.py`: the interpretation of typed text is about
 **The program version of a test**, when none is named: for a draft, the live version of the program it is written against; for a published survey (which names no program), the one live program version of its market whose customer fields satisfy what the survey needs. If several fit, the request must name one.
 
 **Released customer fields.** A context lists, by label, the fields the conversation uses in wording or in a readable condition, at their sharing level: immediate from the start, after-verification only once the gate has passed, backend-only never. A field with no value is left out.
+
+## 17. Context budget through a whole conversation: behaviour recorded at the Milestone 2 closure (2 Jan 2027)
+Recorded and tested as it exists (`tests/integration/conversation/test_budget_runtime.py`); nothing was changed. **These are limitations to resolve in Milestone 4 with the SPIKE-01 findings, before any real model is used.**
+
+1. **The budget is decided once, at the start**, against the structure of the survey with everything released. That figure does not include what only a running conversation adds: the answers accepted so far and the customer fields released after verification.
+2. **A later context can be larger than the figure the start was decided on.** Measured on the largest fixture (estimated tokens, characters ÷ 4): step by step, decided on 1,897, largest delivery during the run 2,046; hybrid, decided on 9,131, a session start at the end 9,197; full workflow, 8,893 and 8,936.
+3. **No delivery of a run is checked against a budget**, and no budget is stored on a run (only a fallback, when one happened, is recorded as an event). A run is therefore never refused part-way, and it is also never told that a delivery exceeded the figure.
+4. **Nothing is ever shortened to fit.** A context asked for with a budget that is too small is refused with its size, at any point of the conversation. Protected instructions, privacy rules and the mandatory structure of the workflow are complete in every context, however long the conversation.
+5. **Customer content is data and is limited to 500 characters per value** in a provider-safe context (compiler rule V-7). A longer value is cut without a marker. Answers of the fixtures are limited to 500 characters by their own questions, so this is not reached today; a survey with a longer free-text limit would reach it.
+6. **A corrected answer replaces the earlier value** in a context; it does not accumulate. The one verification release is the largest update and lies inside the figure decided at the start; failed verification releases nothing whatever the budget.
+
+To decide before a model is used: whether the start figure must include a worst-case allowance for answers and released fields; whether a delivery over budget mid-run is refused, recorded or falls back; whether a cut customer value is marked. **A proposed answer to each is in §17.1; it is a design for the owner's decision and nothing of it is built.**
+
+### 17.1 Runtime context-budget design (proposed 2 Jan 2027, Milestone 3 closure; design only, not implemented)
+**Status.** Requested by the owner at the Milestone 3 closure. **The owner approved its direction on 2 Jan 2027 with decisions and refinements: see §17.2, which prevails where the two differ.** Nothing below exists in code: §17 items 1 to 6 remain the behaviour as built. **Runtime budget enforcement is a mandatory readiness gate: no provider-dependent conversation (SPIKE-01 findings applied, Milestone 4, CP-05) runs until this design, or the owner's amendment of it, is implemented and tested.** STEP_BY_STEP stays the platform default; FULL_WORKFLOW and HYBRID stay available; the one deterministic engine is authoritative in every mode and no second engine, provider architecture, table or dependency is introduced by this design.
+
+**Principles.**
+1. A budget never changes what the engine decides. It only decides whether a context may be delivered to a model in a given mode.
+2. Nothing protected is ever shortened to fit: mandatory instructions, privacy and staged-release rules, tool rules, workflow states and transitions, exact wording, and the recorded customer response are always complete or the delivery does not happen.
+3. Two kinds of figure are never mixed. **Estimated tokens** are characters ÷ 4 of the generated document (what exists today; labelled `token_count_is_estimate`). **Provider-measured tokens** are the usage a provider reports for a real session (none exists; first obtained in SPIKE-01). Admission and enforcement use the estimate with a safety margin until a measured ratio for the provider and model is recorded; reports always show both, each labelled.
+4. Every budget decision is recorded as a run event, so a trace shows what was measured, against what limit, and what was done.
+
+**The design, item by item.**
+
+| Concern | As built today | Proposed |
+|---|---|---|
+| Initial context size | `contexts.largest_context` measures the session start with everything released; compared once when the run is created (`service._create_run`) and only when a budget is given | Keep as the **admission check**, and add to it the allowances below (answers, released fields, tool definitions). A start that cannot fit is refused (`CONTEXT_BUDGET_EXCEEDED`) or, only where the request explicitly permits, starts step by step with the existing `CONTEXT_MODE_FALLBACK` event |
+| Accumulated conversation context | Not measured. A model session also accumulates everything already delivered and everything said; the backend does not see that total | Keep a **running session total** per run: the sum of the estimated size of every delivery (session start, each update, each tool result) since the session was opened, plus the provider-measured figure when the adapter reports one. The total is compared with the session limit before each delivery |
+| Per-turn updates | Built and measured (largest fixture: about 350 to 420 estimated tokens step by step and hybrid, about 160 full workflow); not compared with anything | Every update is measured before delivery and compared with (a) a per-delivery limit and (b) the remaining session allowance |
+| Verification-stage release | The largest single update (largest fixture: 4,766 full workflow, 4,949 hybrid, 347 step by step; estimates). Inside the start figure. Failed verification releases nothing | Reserved at admission, so a passed verification can never be the delivery that is refused. The release stays all-or-nothing: it is never split or abbreviated to fit. Failed verification releases nothing whatever the budget (unchanged) |
+| Tool definitions and results | Not counted. The eight tool definitions are about 11,200 characters (about 2,800 estimated tokens) as published; a tool result carries the directive | Tool definitions are counted once at admission in the provider's own translated form. Each tool result is a delivery and is measured like an update |
+| Accepted answers | Appear in later contexts; not in the start figure (§17 item 1) | Admission adds a **worst-case allowance**: for every question that can apply, the largest value its answer type permits (an option label, a number, or the free-text limit of the question, capped by the model-facing limit below) |
+| Corrections | A corrected answer replaces the earlier value in the context; it does not accumulate (§17 item 6) | Unchanged in the context. The running session total still grows, because the model has already been given the earlier value; the correction delivery is measured like any update. Original revisions stay in the append-only response history whatever the budget |
+| Long free-text responses | See the review of the 500-character limit below | See below |
+| Session duration | The 900 s conversation cap exists as a channel rule; no relation to context size | The adapter declares the provider's session-duration and context limits in its capability record. The engine's time limit is unchanged. A session that approaches the provider's limit is ended and re-established by the adapter (next row); the conversation does not end for that reason alone |
+| Reconnection and recovery | A run can be replayed from its events; a session start can be built at any point (`SESSION_START` at the current position; largest fixture at the end of a run: 1,963 / 8,936 / 9,197 estimated tokens) | A new session after a drop or a planned re-establishment starts from a freshly built `SESSION_START` for the current state, measured and admitted like the first one. The running session total restarts at that figure. Nothing is replayed to the model from memory of the old session; greeting and verification are not repeated (rule R4-3 already holds in the engine) |
+| Provider-specific context limits | None recorded | Each adapter's capability record states: context limit, session-duration limit, whether instructions can be updated mid-session, and the measured characters-per-token ratio. The effective budget of a run is the smaller of the provider limit (with margin) and any approved platform setting. No figure is assumed for a provider that has not been measured |
+| Explicit delivery-mode fallback | Only at the start, only when the request permits it, recorded | Stays explicit and recorded. Two points only: at the start (as built) and at a session re-establishment (a run admitted in FULL_WORKFLOW or HYBRID may be re-established in STEP_BY_STEP when that was permitted in advance by approved setting). The mode is never switched silently in the middle of a live session, and the backend result is the same in every mode |
+| Behaviour when a runtime budget is exceeded | Nothing happens: no delivery is checked (§17 item 3) | In order: (1) the over-budget delivery is **not sent** and a `CONTEXT_BUDGET_EXCEEDED` run event records mode, estimated and measured size, limit and the delivery kind; (2) if a fallback was permitted in advance, the adapter re-establishes the session step by step from the current state and the event records it; (3) otherwise the conversation ends as not completed with a technical end reason, the run keeps every accepted answer, and the summary says why. It never ends as completed, never drops a state and never continues on a shortened context |
+
+**Review of the 500-character customer-content limit (compiler rule V-7).** As built, `context.clean` removes control characters from every customer-supplied string placed in a provider-safe context and cuts it at 500 characters (`VALUE_LIMIT = 500`); a list is cut at 50 items. **The cut value carries no marker**, so a model, and a person reading the advanced view, cannot tell it from the whole value. The accepted response itself is not affected: it is stored whole and encrypted as a response revision, and the summary, the technical responses and evaluation read the stored value. The tool contract accepts an answer of up to 4,000 characters, and a free-text question may be authored with a limit above 500, so the cut is reachable by configuration although no fixture reaches it.
+
+Proposed: (a) the stored accepted response is always the whole value, whatever the budget (unchanged); (b) a model-facing value that is shorter than the stored value is **explicitly marked** in the context, as a separate member beside the value (for example `shortened: true` with the original length), never by an ellipsis inside the customer's words, and the readable prompt says the same in a sentence; (c) the advanced views and the trace show that a shortened form was delivered; (d) the worst-case allowance at admission uses the model-facing limit, not the authored one; (e) the limit stays a platform constant unless the owner decides a different value. Whether 500 is the right figure is a decision for after SPIKE-01 measures how models use long free text.
+
+**What this design deliberately does not do.** It adds no summarisation of the conversation, no dropping of earlier states, no abbreviation of instructions and no per-provider rewriting of the workflow. If a survey cannot fit a provider in any permitted mode, the answer is a refusal that names the size and the limit, not a smaller survey.
+
+**Decisions needed from the owner before implementation:** the safety margin applied to estimates before measured ratios exist; whether fallback at re-establishment is permitted at all or only at the start; the end reason and wording when a budget ends a conversation; the marker's exact contract form (an additive change to `conversation-context.v1`); whether the 500-character limit changes. **Inputs needed from SPIKE-01:** measured tokens against estimates per mode; whether mid-session updates are possible (otherwise every update is a tool result); provider context and session limits; the cost of re-establishing a session.
+
+### 17.2 Owner decisions on the runtime context-budget design (2 Jan 2027, given with the Milestone 3 acceptance)
+**Status.** The owner approved the direction of §17.1 with the decisions and refinements below ([decisions record §13](../08-delivery/reviews/CP-04-owner-decisions.md), M3-A7). **This is approval of the architecture direction. It is not an authorisation to implement a provider adapter, and nothing below exists in code: §17 items 1 to 6 remain the behaviour as built. Runtime budget enforcement is not implemented today.** Where §17.1 and this section differ, this section is the decision.
+
+**17.2.1 Delivery mode.** STEP_BY_STEP remains the default; FULL_WORKFLOW and HYBRID remain supported alternatives; there is one authoritative deterministic engine. The delivery mode changes only what information is supplied to the model. It never changes survey logic, verification, applicability, mandatory questions, routing, accepted responses, completion or recorded business outcomes.
+
+**17.2.2 Safety margin.** An initial design assumption of **25% context-window headroom**: a delivery is admitted only if the estimated occupancy after it is at most 75% of the model's context limit. It is a **documented technical runtime setting**, not a business survey configuration option and not something an author sees. Characters ÷ 4 is an approximation only. **The estimate and the margin together do not guarantee that a provider will accept a context.** Actual provider token counts, or a supported token-counting capability, are used wherever the provider offers them; where it does not (a count-tokens capability is published as not supported for at least one candidate Live model), the check relies on usage reported after each turn. The figure is calibrated from SPIKE-01 measurements for the selected model.
+
+**17.2.3 What the runtime budget must account for.**
+
+| Component | Source of the figure |
+|---|---|
+| Session-start instructions | Context builder (measured per delivery) |
+| Tool definitions | The published contract, in the provider's translated form |
+| Provider-specific tool schema overhead | Unknown until measured [SPIKE-01] |
+| Current question; workflow context | Context builder |
+| Post-verification release | Context builder; reserved at admission |
+| Customer answers; corrections | Worst-case allowance at admission; measured at delivery |
+| Tool results | Measured per delivery |
+| Accumulated conversation history | Provider-reported where available; otherwise the running sum of deliveries |
+| Audio input and output | Provider-reported; estimated from duration meanwhile [SPIKE-01] |
+| Provider-added context | Unknown until measured [SPIKE-01] |
+| Reconnection and session recovery | The fresh session start at the current state, admitted like a first start |
+| Output generation allowance | A reserved allowance per turn; size from SPIKE-01 |
+
+Three quantities are kept apart and never substituted for one another:
+
+| Quantity | Meaning | Used for |
+|---|---|---|
+| **Context-window occupancy** | What the provider's session currently holds | The budget decision |
+| **Accumulated usage** | The running total of what has been transmitted in both directions | Trend and diagnosis. **Not** a measure of occupancy: a provider may compress, drop or re-count context |
+| **Billed token consumption** | What the provider charges, which for a real-time session re-counts earlier turns | Cost. Never used as occupancy |
+
+Sufficient capacity is **reserved** for the mandatory privacy instructions and the staged release. The budget is **rechecked before every delivery, including the verification release.** The initial reservation is not assumed to guarantee a later delivery: long responses, accumulated audio and corrections can consume it, so §17.1's statement that a passed verification "can never be the delivery that is refused" is withdrawn. If the release cannot be delivered, §17.2.5 applies; the release is still never split or abbreviated.
+
+**17.2.4 Fallback.** An explicit change of delivery mode is permitted only (a) at initial session creation and (b) at a controlled session re-establishment, and only when an approved configuration setting permits it. The mode is never switched silently inside an active provider session. When a session is re-established: its context is rebuilt from authoritative persisted state; completed greeting and verification stages are not repeated; no accepted response is lost; no already executed action is repeated; and **no second business conversation is created merely because a provider session was replaced** (one run, several provider sessions recorded under it). Every fallback and recovery decision is traceable as a run event.
+
+**17.2.5 Budget exceeded.** If the next context cannot be delivered:
+1. No unsafe or incomplete context is sent.
+2. An explicitly permitted recovery or fallback is attempted.
+3. If none is available, the conversation ends safely as **incomplete for a technical reason**.
+
+Every previously accepted answer is preserved. The conversation is never marked completed, and the ending is never classified as a customer refusal or a customer-caused failure.
+
+*End reason.* A suitable one exists: **`TECHNICAL_FAILURE`** (run status `INCOMPLETE`, disposition `INCOMPLETE`), which already carries a `failure_code`. Proposed: use it with a new controlled failure code **`CONTEXT_BUDGET_EXCEEDED`**. No new end reason, status or disposition is needed. `failure_code` is free text of at most 40 characters in the run record, so no migration is expected; the additive change is to the documented list of controlled failure codes and to the `CONTEXT_BUDGET_EXCEEDED` run event of §17.1. To be confirmed in the implementing batch.
+
+*Business-facing wording (the owner's example, adopted as the proposal):* "The conversation could not be completed because of a technical limitation. Responses already recorded have been retained."
+
+**17.2.6 Shortened model-facing customer values.** The 500-character model-facing limit is retained provisionally and reassessed after SPIKE-01. The full accepted customer response always remains stored intact. When a model-facing representation is shorter than the stored value, the context carries an **explicit structured marker** that says shortening occurred and gives the original length, without exposing any further protected data (no part of the removed text, no hash of it). The same applies to a shortened list (the 50-item limit) and to any other shortened representation. **Mandatory instructions, protected workflow content, privacy rules, exact required wording and recorded customer responses are never silently shortened to fit a model budget.**
+
+*Additive schema changes required (proposed; none made):*
+
+| Contract | Change |
+|---|---|
+| `conversation-context.v1` | An optional marker beside a customer-supplied value, for example `{"shortened": true, "original_length": 1840, "delivered_length": 500}`, and for a list `{"shortened": true, "original_count": 72, "delivered_count": 50}`. The schema closes its objects (`additionalProperties: false`), so this is a schema revision, additive and optional |
+| Readable prompt | One sentence saying the value was shortened and its original length |
+| Advanced views and trace | Show that a shortened form was delivered |
+| Run events | `CONTEXT_BUDGET_EXCEEDED`, and the fields recording a fallback or re-establishment decision |
+| Controlled failure codes | `CONTEXT_BUDGET_EXCEEDED` |
+
+**17.2.7 Implementation boundary.** This resolves the apparent contradiction between §17.1 ("no provider-dependent conversation runs until this design is implemented and tested") and the SPIKE-01 prerequisite list ("the spike may run with budgets observed and logged rather than enforced"). **SPIKE-01 is a controlled research experiment, not operational execution.** It does not need the operational budget policy implemented, because it supplies the measurements that policy depends on. It does need hard safety, session and spending limits of its own. The gate in §17.1 applies to operational provider integration (Milestone 4 onward).
+
+| Stage | What belongs to it |
+|---|---|
+| **Designed before SPIKE-01** (done on paper by §17.1 and this section) | The three quantities; the components of the budget; the 25% headroom as the starting assumption; admission, recheck, fallback and budget-exceeded behaviour; the marker's proposed form; the end reason |
+| **Enforced by the isolated experiment, for safety** ([harness design §9](../08-delivery/reviews/SPIKE-01-harness-design.md)) | Nothing is sent that the context builder did not produce; nothing is shortened; no delivery over the model's published context limit with the headroom; a hard time limit per session; a session ceiling; a per-session and a campaign spending limit; no silent mode switch; abort rules for privacy violations |
+| **Measured by SPIKE-01** | Provider tokens against characters ÷ 4, per mode; tool-schema overhead; audio tokens; provider-added context; occupancy against accumulated usage against billed tokens; whether mid-session updates are possible; context and session limits; the cost and behaviour of re-establishing a session; how models use long free text (the 500-character limit) |
+| **Implemented and tested in Milestone 4, before operational provider integration** | Admission with allowances; the running session figures; the recheck before every delivery; explicit fallback at creation and re-establishment; the budget-exceeded ending and its wording; the shortening marker and the schema revision; the run events; the adapter capability record with measured limits and ratio; the calibrated headroom |
+
+**Still unresolved:** the calibrated headroom and the size of the output allowance (after SPIKE-01); whether 500 characters changes (after SPIKE-01); the exact form of the marker and of the fallback setting (Milestone 4 design, for approval); whether a budget ending should offer the customer a callback (owner and compliance).
+

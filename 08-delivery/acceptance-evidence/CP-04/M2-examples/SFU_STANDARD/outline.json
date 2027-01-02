@@ -19,10 +19,11 @@
       "kind": "CHECK",
       "title": "Agrees to continue?",
       "note": "Checked by the platform",
-      "otherwise": "Ends: customer declined. Not a good time: ends politely"
+      "otherwise": "Ends: customer declined to continue. Not a good time: ends politely"
     },
     {
       "kind": "SECTION",
+      "ref": "opening",
       "title": "Opening check (synthetic)",
       "when": "Always",
       "questions": 1,
@@ -30,6 +31,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s005",
           "title": "Good time to talk",
           "mandatory": false,
           "answer": "Yes / No",
@@ -37,7 +39,8 @@
           "branches": [
             {
               "when": "Not a good time",
-              "goes_to": "Ended: not a good time"
+              "goes_to": "Ended: not a good time",
+              "ends": true
             }
           ]
         }
@@ -45,6 +48,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "verification",
       "title": "Customer verification",
       "when": "Always",
       "questions": 1,
@@ -52,6 +56,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s007",
           "title": "Name on the request",
           "mandatory": true,
           "answer": "In the customer's own words",
@@ -69,6 +74,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "service",
       "title": "Service satisfaction (synthetic)",
       "when": "Always",
       "questions": 4,
@@ -76,6 +82,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s010",
           "title": "Issue resolved",
           "mandatory": true,
           "answer": "Yes / No",
@@ -84,6 +91,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s011",
           "title": "Satisfaction score",
           "mandatory": false,
           "answer": "A number from 0 to 10",
@@ -91,6 +99,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s012",
           "title": "What could be better",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -98,6 +107,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s013",
           "title": "Preferred follow-up",
           "mandatory": false,
           "answer": "Yes, by phone / Yes, by email / No, thank you",
@@ -105,7 +115,9 @@
           "branches": [
             {
               "when": "No further contact",
-              "goes_to": "Closing question (synthetic)"
+              "goes_to": "Closing question (synthetic)",
+              "ends": false,
+              "goes_to_section_ref": "conclusion"
             }
           ]
         }
@@ -113,6 +125,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "next_steps",
       "title": "Next steps",
       "when": "Only when Topics includes Next steps",
       "questions": 1,
@@ -125,6 +138,7 @@
         },
         {
           "kind": "QUESTION",
+          "ref": "s016",
           "title": "Next steps understood",
           "mandatory": false,
           "answer": "Yes / No",
@@ -134,6 +148,7 @@
     },
     {
       "kind": "SECTION",
+      "ref": "conclusion",
       "title": "Closing question (synthetic)",
       "when": "Always",
       "questions": 1,
@@ -141,6 +156,7 @@
       "steps": [
         {
           "kind": "QUESTION",
+          "ref": "s018",
           "title": "Remaining concerns",
           "mandatory": false,
           "answer": "In the customer's own words",
@@ -174,7 +190,7 @@
   "endings": [
     "Conversation completed",
     "Ended: could not be verified",
-    "Ended: customer declined",
+    "Ended: customer declined to continue",
     "Ended: human assistance requested",
     "Ended: wrong number",
     "Ended: callback requested",

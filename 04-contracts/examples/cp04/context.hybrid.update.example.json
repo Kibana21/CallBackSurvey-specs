@@ -5,9 +5,9 @@
   "test_only": true,
   "run": {
     "run_id": "0b6f2d0e-3a41-4f0a-8c1d-5c2e7a9d0001",
-    "snapshot_hash": "4fd20074dc5a76cd771347cb585df3942b2f68f73d57cfd94413579b3b46a0e4",
-    "state_version": 9,
-    "turn_token": "t-0009"
+    "snapshot_hash": "bbed8cfd604a5cbd7fcbed71ce489ccfba41f1ffc131b0943f1d4e458d432624",
+    "state_version": 4,
+    "turn_token": "t-0004"
   },
   "tools": [
     "get_conversation_state",
@@ -59,19 +59,40 @@
     ],
     "outstanding_mandatory": []
   },
-  "released_fields": [],
   "accepted_answers": [
+    {
+      "state_id": "s005",
+      "status": "ANSWERED",
+      "value": true
+    },
     {
       "state_id": "s010",
       "status": "ANSWERED",
       "value": false
     }
   ],
+  "released_fields": [
+    {
+      "label": "Topics",
+      "value": [
+        "RESOLUTION_CONFIRMATION",
+        "NEXT_STEPS"
+      ]
+    },
+    {
+      "label": "Closed at",
+      "value": "2026-12-18T09:30:00+08:00"
+    },
+    {
+      "label": "Ticket reference",
+      "value": "SR-204518"
+    }
+  ],
+  "context_hash": "b42236d889e332bf91e258f642149b849f55ee5040bd07ab785310c4fc6b1f2e",
   "size": {
-    "characters": 1216,
-    "approx_tokens": 304,
+    "characters": 1443,
+    "approx_tokens": 361,
     "budget_tokens": null,
     "within_budget": null
-  },
-  "context_hash": "a827ca942e05fefe8b7c464e2cc2f0d9c02881f19960b9f83e0643168a0b2f12"
+  }
 }

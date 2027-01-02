@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: "CallBackSurvey \u2014 initial API contract"
-  version: 0.5.0-proposed
-  description: Revision 0.5.0-proposed (CP-04 Milestone 2, 2 Jan 2027) adds the eleven CP-04 operations (x-checkpoint CP-04) for synthetic conversation tests, the business-readable conversation flow and the advanced workflow, context and trace reads; no earlier operation is changed. Revision 0.4.0-proposed (CP-03A, 1 Jan 2027; for owner approval, nothing implemented) adds the CP-03 operations (x-checkpoint CP-03) for program configuration, question modules, conversation profiles, Survey Studio, assignment rule sets and simulator, version governance, hold and withdrawal, and case assignment; CP-01 and CP-02 operations are unchanged apart from two additive response enum values. Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) finalises the CP-02 intake, case-management and source-registry operations (generic envelope with program-specific JSON variables, ADR-017; tailored responses; source vs staff projections). Revision 0.2.0-proposed added CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
+  version: 0.7.0-proposed
+  description: Revision 0.7.0-proposed (CP-04 Milestone 3 closure, 2 Jan 2027; additive only, approved by the owner) adds to a test `flow_path.*_refs`, `flow_path.current_ref`, `flow_path.sections`, and on each part of `progress.steps` the members `ref`, `verification` and `questions` with the status `ENDED_HERE`; to a summary `result`, `counts`, `sections`, `not_reached`, `verification.status`, `questions_asked[].status` and `earlier_answer_labels`, and on unresolved rows `within_unresolved_section` and `questions_inside`; to a saved customer preview `kind`; to a listed test `customer`, `ended_at` and `completed`; and to the conversation flow an opaque `ref` on sections and questions with `ends`, `goes_to_ref` and `goes_to_section_ref` on answer branches. No operation, table or problem code is added and no earlier member is removed. Revision 0.6.0-proposed (CP-04 Milestone 3, 2 Jan 2027) adds one read operation, `listSurveyTestCustomers` (saved synthetic customers for a test; owner decision M2-F2), and additive members the Conversation Playground needs (`progress.steps`, `customer`, `transcript`, `flow_path.could_not_be_decided`, `answered[].control` and the link identifiers `survey.survey_id` and `survey.survey_version_id` on a test; `ends_as` on a routing-picture edge; `customer` on a summary; `customer.same_as_test_id` on a start request); no earlier operation is changed. Revision 0.5.0-proposed (CP-04 Milestone 2, 2 Jan 2027) adds the eleven CP-04 operations (x-checkpoint CP-04) for synthetic conversation tests, the business-readable conversation flow and the advanced workflow, context and trace reads; no earlier operation is changed. Revision 0.4.0-proposed (CP-03A, 1 Jan 2027; for owner approval, nothing implemented) adds the CP-03 operations (x-checkpoint CP-03) for program configuration, question modules, conversation profiles, Survey Studio, assignment rule sets and simulator, version governance, hold and withdrawal, and case assignment; CP-01 and CP-02 operations are unchanged apart from two additive response enum values. Revision 0.3.0-proposed (CP-02A, 31 Dec 2026) finalises the CP-02 intake, case-management and source-registry operations (generic envelope with program-specific JSON variables, ADR-017; tailored responses; source vs staff projections). Revision 0.2.0-proposed added CP-01 foundation contracts (health, principal, access administration, audit, audit integrity). Staff operations are called by the Next.js BFF with the staff OIDC access token as bearer; the browser never calls these operations directly. Target public and case-management API. x-checkpoint specifies earliest
     planned implementation. CP-02 intake validates program schema and does not dial.
     Result endpoint is designed now but becomes available CP-06. Example auth URLs
     are non-production placeholders. Internal authoring, review, media and runtime
@@ -5472,6 +5472,56 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/survey-versions/{version_id}/test-customers:
+    parameters:
+    - $ref: '#/components/parameters/ConfigVersionId'
+    get:
+      operationId: listSurveyTestCustomers
+      summary: Saved synthetic customers a tester can choose for a survey version
+      description: 'Test tier (`call.test`), read only (owner decision M2-F2, 2 Jan 2027). The test examples of the live survey selection of the program version the survey is run with, and only those that fit that program version''s customer fields. Names and a few permitted values: never a real case, another program''s data, a personal field, a field a verification question is checked against or a field kept to the backend. No new store: the examples are the ones saved in Survey selection. 409 `SURVEY_NOT_TESTABLE` when the version cannot be compiled (for example a draft with a validation error).'
+      x-checkpoint: CP-04
+      x-permissions:
+      - call.test
+      security:
+      - StaffOIDC: []
+      parameters:
+      - $ref: '#/components/parameters/CorrelationIdHeader'
+      - name: program_version_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: 'Default: the program version a test of this survey version runs with.'
+      responses:
+        '200':
+          description: Saved synthetic customers
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurveyTestCustomers'
+        '400':
+          $ref: '#/components/responses/MalformedRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/ConversationTestConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/survey-versions/{version_id}/conversation-flow:
     parameters:
     - $ref: '#/components/parameters/ConfigVersionId'
@@ -9575,6 +9625,11 @@ components:
           - string
           - 'null'
           maxLength: 200
+        ends_as:
+          type: string
+          enum:
+          - NOT_AVAILABLE
+          description: 'Read model only (0.6.0, CP-04 Milestone 2 closure item M2-F4). Present on a route from a question of the opening section to the "customer declined" ending: the conversation engine ends such a route politely as "not a good time" (unavailability, not a refusal; owner decision Q4-6). The stored graph is unchanged.'
       required:
       - edge_id
       - from
@@ -10607,7 +10662,7 @@ components:
           format: uuid
         customer:
           type: object
-          description: Exactly one of `variables` and `saved_example_id`.
+          description: Exactly one of `variables`, `saved_example_id` and `same_as_test_id`.
           properties:
             variables:
               type: object
@@ -10616,7 +10671,11 @@ components:
               type: string
               minLength: 1
               maxLength: 64
-              description: A synthetic customer saved as a test example of the program's live survey selection.
+              description: A synthetic customer saved as a test example of the program's live survey selection (`listSurveyTestCustomers`).
+            same_as_test_id:
+              type: string
+              format: uuid
+              description: Repeat with the synthetic customer of an earlier test of the caller's own. The record is read on the server and is never returned. Another person's test is 422 `unknown_test`.
           additionalProperties: false
         client_request_id:
           oneOf:
@@ -10662,8 +10721,9 @@ components:
           - EVENT
           - CONFIRM
           - CORRECTION
+          - ON_FILE
         value:
-          description: 'ANSWER, CORRECTION: a value of the question''s type.'
+          description: 'ANSWER, CORRECTION: a value of the question''s type. ON_FILE (0.6.0; a verification question in a test): `true`, the simulated customer gives the answer on file, or `false`, a different answer. The value on file is read by the service and is never returned, so a tester can pass or fail verification without knowing or seeing it.'
           oneOf:
           - type: boolean
           - type: number
@@ -10743,6 +10803,14 @@ components:
         survey:
           type: object
           properties:
+            survey_id:
+              type: string
+              format: uuid
+              description: For links only (the survey in Survey Studio). Never displayed.
+            survey_version_id:
+              type: string
+              format: uuid
+              description: For links only (the conversation flow of this version). Never displayed.
             title:
               type: string
             version_no:
@@ -10759,6 +10827,8 @@ components:
               - WITHDRAWN
               - NOT_PUBLISHED
           required:
+          - survey_id
+          - survey_version_id
           - title
           - version_no
           - status_label
@@ -10802,10 +10872,16 @@ components:
               - CLARIFICATION
               - DELIVERY
               - NOTHING
+            steps:
+              type: array
+              description: The parts of the conversation in order, by the survey's own titles, and where this test is.
+              items:
+                $ref: '#/components/schemas/ConversationPartProgress'
           required:
           - status
           - phase
           - awaiting
+          - steps
           additionalProperties: false
         assistant_turns:
           type: array
@@ -10909,12 +10985,15 @@ components:
                 type: string
               answer_label:
                 type: string
+              control:
+                $ref: '#/components/schemas/AnswerControl'
             required:
             - ref
             - question
             - answer_label
+            - control
             additionalProperties: false
-          description: Earlier answers the tester may correct. Verification answers are never listed.
+          description: Earlier answers the tester may correct, each with the control that fits its question. Verification answers are never listed.
         how_it_ended:
           type: object
           properties:
@@ -10958,15 +11037,103 @@ components:
               type: array
               items:
                 type: string
+            could_not_be_decided:
+              type: array
+              description: Questions whose applicability is unresolved. Never merged with `not_asked`.
+              items:
+                type: string
             current:
               oneOf:
               - type: string
               - type: 'null'
+            asked_refs:
+              type: array
+              description: The same path by the opaque, version-scoped `ref` of each question (as the conversation flow carries it), so two questions with the same title are never confused. Never displayed. The title lists above are kept for earlier readers.
+              items:
+                type: string
+                pattern: ^s[0-9]{3}$
+            not_asked_refs:
+              type: array
+              items:
+                type: string
+                pattern: ^s[0-9]{3}$
+            could_not_be_decided_refs:
+              type: array
+              items:
+                type: string
+                pattern: ^s[0-9]{3}$
+            current_ref:
+              oneOf:
+              - type: string
+                pattern: ^s[0-9]{3}$
+              - type: 'null'
+            sections:
+              type: array
+              description: Where this test is in each section of the survey, by the section's opaque `ref`.
+              items:
+                type: object
+                properties:
+                  ref:
+                    type: string
+                  status:
+                    $ref: '#/components/schemas/ConversationPartStatus'
+                required:
+                - ref
+                - status
+                additionalProperties: false
           required:
           - asked
           - not_asked
+          - could_not_be_decided
           - current
+          - asked_refs
+          - not_asked_refs
+          - could_not_be_decided_refs
+          - current_ref
+          - sections
           additionalProperties: false
+        customer:
+          $ref: '#/components/schemas/TestCustomerLabel'
+        transcript:
+          type: array
+          description: The conversation so far, rebuilt by the engine from the recorded actions of the test, so a reloaded page shows it without having kept anything. A verification answer appears only as "Checked privately".
+          items:
+            type: object
+            properties:
+              who:
+                type: string
+                enum:
+                - ASSISTANT
+                - CUSTOMER
+                - EVENT
+              text:
+                type: string
+                maxLength: 4000
+              group:
+                type: string
+                description: The part of the conversation the entry belongs to (a title of `progress.steps`, or how the conversation ended).
+              exact:
+                type: boolean
+              question:
+                type: string
+                description: The title of the question asked, or of the question whose answer was changed.
+              kind:
+                type: string
+                enum:
+                - ANSWER
+                - DECLINE
+                - UNCLEAR
+                - EVENT
+                - CORRECTION
+              checked_privately:
+                type: boolean
+              note:
+                type: string
+            required:
+            - who
+            - text
+            - group
+            additionalProperties: false
         version_unavailable_during_run:
           type: boolean
         advanced:
@@ -10993,7 +11160,233 @@ components:
       - answered
       - turn_token
       - flow_path
+      - customer
+      - transcript
       - version_unavailable_during_run
+      additionalProperties: false
+    ConversationPartStatus:
+      type: string
+      description: Where a test is in one part of the conversation. ENDED_HERE means the conversation ended inside the part, with questions of it never reached.
+      enum:
+      - DONE
+      - CURRENT
+      - UPCOMING
+      - NOT_NEEDED
+      - COULD_NOT_BE_DECIDED
+      - NOT_REACHED
+      - ENDED_HERE
+    ConversationPartProgress:
+      type: object
+      description: One part of the conversation (the greeting, a section of the survey, the closing) and where a test is in it. Counts are of the part's own questions as the conversation stands. There is no total across the survey and no percentage, because what applies can still change.
+      properties:
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/ConversationPartStatus'
+        detail:
+          type: string
+        ref:
+          type: string
+          description: Only for a section of the survey. Opaque and version-scoped; never displayed.
+        verification:
+          type: string
+          description: Only on the part that holds the verification check, once it is decided. A finished verification part is not a verified customer.
+          enum:
+          - PASSED
+          - FAILED
+        questions:
+          type: object
+          properties:
+            total:
+              type: integer
+            answered:
+              type: integer
+            declined:
+              type: integer
+            unclear:
+              type: integer
+            not_applicable:
+              type: integer
+            unresolved:
+              type: integer
+            to_ask:
+              type: integer
+              description: Questions of the part the conversation has not reached.
+            mandatory_to_answer:
+              type: integer
+              description: Mandatory questions of the part that count as not covered as things stand.
+          required:
+          - total
+          - answered
+          - declined
+          - unclear
+          - not_applicable
+          - unresolved
+          - to_ask
+          - mandatory_to_answer
+          additionalProperties: false
+      required:
+      - title
+      - status
+      additionalProperties: false
+    AnswerControl:
+      type: object
+      description: The control that fits a question's answer type. What to offer, never which answer is right.
+      properties:
+        kind:
+          type: string
+          enum:
+          - YES_NO
+          - CHOICE
+          - MULTI_CHOICE
+          - NUMBER
+          - TEXT
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              value:
+                type: string
+              label:
+                type: string
+            required:
+            - value
+            - label
+            additionalProperties: false
+        minimum:
+          oneOf:
+          - type: number
+          - type: 'null'
+        maximum:
+          oneOf:
+          - type: number
+          - type: 'null'
+        whole_number:
+          type: boolean
+        max_length:
+          oneOf:
+          - type: integer
+          - type: 'null'
+      required:
+      - kind
+      additionalProperties: false
+    TestCustomerLabel:
+      type: object
+      description: How the synthetic customer of a test is named for the tester. Never a value of the record.
+      properties:
+        label:
+          type: string
+          description: The name of the saved example, or "Entered for this test".
+      required:
+      - label
+      additionalProperties: false
+    SurveyTestCustomers:
+      type: object
+      description: The saved synthetic customers a tester can choose for a survey version. Names and a few permitted values only.
+      properties:
+        survey:
+          type: object
+          properties:
+            survey_id:
+              type: string
+              format: uuid
+              description: For links only (the survey in Survey Studio). Never displayed.
+            survey_version_id:
+              type: string
+              format: uuid
+              description: For links only (the conversation flow of this version). Never displayed.
+            title:
+              type: string
+            version_no:
+              type: integer
+            status_label:
+              type: string
+            test_only:
+              type: boolean
+            operational_use:
+              type: string
+              enum:
+              - AVAILABLE
+              - ON_HOLD
+              - WITHDRAWN
+              - NOT_PUBLISHED
+          required:
+          - survey_id
+          - survey_version_id
+          - title
+          - version_no
+          - status_label
+          - test_only
+          - operational_use
+          additionalProperties: false
+        program:
+          type: object
+          description: The program version the survey is run with; its customer fields define a synthetic customer entered by hand.
+          properties:
+            title:
+              type: string
+            program_version_id:
+              type: string
+              format: uuid
+            version_no:
+              type: integer
+          required:
+          - title
+          - program_version_id
+          - version_no
+          additionalProperties: false
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              saved_example_id:
+                type: string
+                minLength: 1
+                maxLength: 64
+              label:
+                type: string
+              selects_this_survey:
+                type: boolean
+                description: The saved example expects survey selection to give this customer this survey.
+              preview:
+                type: array
+                maxItems: 6
+                description: A few labelled values. Never a personal field, a field a verification question is checked against, or a field kept to the backend.
+                items:
+                  type: object
+                  properties:
+                    label:
+                      type: string
+                    value:
+                      type: string
+                      maxLength: 80
+                    kind:
+                      type: string
+                      description: How the stored value may be presented. The value itself is unchanged.
+                      enum:
+                      - TEXT
+                      - YES_NO
+                      - NUMBER
+                      - DATE
+                      - DATE_TIME
+                      - LIST
+                  required:
+                  - label
+                  - value
+                  - kind
+                  additionalProperties: false
+            required:
+            - saved_example_id
+            - label
+            - selects_this_survey
+            - preview
+            additionalProperties: false
+      required:
+      - survey
+      - program
+      - items
       additionalProperties: false
     ConversationTestPage:
       type: object
@@ -11017,11 +11410,23 @@ components:
                 - title
                 - version_no
                 additionalProperties: false
+              customer:
+                $ref: '#/components/schemas/TestCustomerLabel'
               started_at:
                 type: string
                 format: date-time
+              ended_at:
+                oneOf:
+                - type: string
+                  format: date-time
+                - type: 'null'
               ended:
                 type: boolean
+              completed:
+                description: Whether the conversation completed. Null while it is in progress. Completed is never a pass.
+                oneOf:
+                - type: boolean
+                - type: 'null'
               how_it_ended_label:
                 oneOf:
                 - type: string
@@ -11029,8 +11434,11 @@ components:
             required:
             - test_id
             - survey
+            - customer
             - started_at
+            - ended_at
             - ended
+            - completed
             - how_it_ended_label
             additionalProperties: false
         next_cursor:
@@ -11075,9 +11483,43 @@ components:
             - detail_label
             additionalProperties: false
           - type: 'null'
+        result:
+          type: object
+          description: Four different things, never merged. A completed conversation is not a verified customer and is never a compliance pass.
+          properties:
+            test_ran:
+              type: boolean
+              description: False only when the test itself stopped for a technical reason or was interrupted.
+            conversation_completed:
+              type: boolean
+            verification:
+              type: string
+              enum:
+              - NOT_REQUIRED
+              - NOT_EVALUATED
+              - PASSED
+              - FAILED
+            evaluation:
+              type: string
+              description: No evaluation of the answers takes place in a test conversation.
+              enum:
+              - NOT_PERFORMED_IN_A_TEST
+          required:
+          - test_ran
+          - conversation_completed
+          - verification
+          - evaluation
+          additionalProperties: false
         verification:
           type: object
           properties:
+            status:
+              type: string
+              enum:
+              - NOT_REQUIRED
+              - NOT_EVALUATED
+              - PASSED
+              - FAILED
             label:
               type: string
             attempts_used:
@@ -11085,10 +11527,82 @@ components:
             attempts_allowed:
               type: integer
           required:
+          - status
           - label
           - attempts_used
           - attempts_allowed
           additionalProperties: false
+        counts:
+          type: object
+          description: Every question of the survey is in exactly one of asked, not_applicable, unresolved (on its own or inside an unresolved section) or not_reached. A zero never implies anything about another count.
+          properties:
+            questions_in_survey:
+              type: integer
+            asked:
+              type: integer
+            answered:
+              type: integer
+            declined:
+              type: integer
+            unclear:
+              type: integer
+            changed:
+              type: integer
+            mandatory_outstanding:
+              type: integer
+            mandatory_declined:
+              type: integer
+            not_applicable:
+              type: integer
+            unresolved_sections:
+              type: integer
+              description: Sections whose applicability could not be determined. Counted as sections.
+            unresolved_questions_in_those_sections:
+              type: integer
+              description: The questions inside those sections. Listed, and never added to `unresolved_questions`.
+            unresolved_questions:
+              type: integer
+              description: Questions whose own applicability could not be determined, outside any unresolved section.
+            not_reached:
+              type: integer
+              description: Questions the conversation never evaluated. Nothing is claimed about whether they would have applied.
+          required:
+          - questions_in_survey
+          - asked
+          - answered
+          - declined
+          - unclear
+          - changed
+          - mandatory_outstanding
+          - mandatory_declined
+          - not_applicable
+          - unresolved_sections
+          - unresolved_questions_in_those_sections
+          - unresolved_questions
+          - not_reached
+          additionalProperties: false
+        sections:
+          type: array
+          description: The parts of the conversation and what happened in each, as in `progress.steps` of the test.
+          items:
+            $ref: '#/components/schemas/ConversationPartProgress'
+        not_reached:
+          type: array
+          description: Questions the conversation never evaluated (it has not reached them, or it ended first).
+          items:
+            type: object
+            properties:
+              section:
+                type: string
+              question:
+                type: string
+              mandatory:
+                type: boolean
+            required:
+            - section
+            - question
+            - mandatory
+            additionalProperties: false
         questions_asked:
           type: array
           items:
@@ -11104,14 +11618,26 @@ components:
                 type: boolean
               answer_label:
                 type: string
+              status:
+                type: string
+                enum:
+                - ANSWERED
+                - DECLINED
+                - UNCLEAR
               status_label:
                 type: string
               changed_label:
                 type: string
+              earlier_answer_labels:
+                type: array
+                description: The answers given before the current one, oldest first, when the customer changed the answer. Never present for a question that is checked privately.
+                items:
+                  type: string
             required:
             - section
             - question
             - mandatory
+            - status
             - status_label
             additionalProperties: false
         not_needed:
@@ -11136,6 +11662,7 @@ components:
             additionalProperties: false
         could_not_be_decided:
           type: array
+          description: A row with `question` null is a whole section. A question row inside such a section carries `within_unresolved_section` true and is not counted again.
           items:
             type: object
             properties:
@@ -11149,6 +11676,10 @@ components:
                 type: boolean
               reason_label:
                 type: string
+              within_unresolved_section:
+                type: boolean
+              questions_inside:
+                type: integer
             required:
             - section
             - question
@@ -11205,12 +11736,19 @@ components:
           type: array
           items:
             type: string
+        customer:
+          $ref: '#/components/schemas/TestCustomerLabel'
       required:
       - survey
+      - customer
       - simulation
       - ended
       - how_it_ended
+      - result
       - verification
+      - counts
+      - sections
+      - not_reached
       - questions_asked
       - not_needed
       - could_not_be_decided

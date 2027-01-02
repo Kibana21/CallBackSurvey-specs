@@ -54,7 +54,7 @@ The full catalogue is seeded in CP-01. Permissions marked for later checkpoints 
 | profile.edit | Edit and submit draft conversation profiles (further profile types at later checkpoints) | CP-03 |
 | assignment.edit | Edit and submit draft assignment rule sets and their test scenarios | CP-03 |
 | assignment.simulate | Run the assignment simulator on synthetic inputs | CP-03 |
-| call.test | Start or stop authorised synthetic test conversations: text tests in the Conversation Playground from CP-04, browser test attempts from CP-05. Synthetic and test configurations only (description extended by owner decision, 2 Jan 2027; role assignment unchanged; first used by the Conversation Playground in CP-04 Milestone 2/3, when the seeded catalogue entry is updated with it) | CP-05 |
+| call.test | Start or stop authorised synthetic test conversations: text tests in the Conversation Playground from CP-04, browser test attempts from CP-05. Synthetic and test configurations only | CP-04 |
 | call.reconcile | Reconcile UNKNOWN attempts; record irrecoverable disposition | CP-05 |
 | config.admin | Operational limits, provider/model configuration references | CP-05 |
 | evidence.read | View transcripts, response revisions and evidence metadata | CP-05 |
